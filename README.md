@@ -41,3 +41,9 @@
 ## 安装
 
 见 [`docs/01-安装说明.md`](docs/01-安装说明.md)（含简体中文 / 繁體中文 / English / 日本語）。
+
+# 分支：feature/i18n
+
+本分支聚焦多语言：简体中文 / 繁體中文 / English / 日本語。
+
+语言字典见 `i18n.js`，安装语言见 `package.json` 的 `nsis.installerLanguages`，说明见 `docs/01-安装说明.md`。
