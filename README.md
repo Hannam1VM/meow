@@ -41,3 +41,9 @@
 ## 安装
 
 见 [`docs/01-安装说明.md`](docs/01-安装说明.md)（含简体中文 / 繁體中文 / English / 日本語）。
+
+# 分支：feature/md-reader
+
+本分支聚焦 MD 阅读编辑器：Markdown 渲染预览 / 编辑 / 保存、桌面拖拽 .md 打开、面板拖出为独立窗口（毛玻璃）。
+
+渲染器见 `md-view.js` / `md-render.js`，拖拽与浮动面板逻辑见 `index.html`。
