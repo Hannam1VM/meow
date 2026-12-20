@@ -65,7 +65,11 @@
         "zh_CN",
         "zh_TW",
         "en_US",
-        "ja_JP"
+        "ja_JP",
+        "ko_KR",
+        "fr_FR",
+        "de_DE",
+        "es_ES"
       ],
       "language": "2052"
     },

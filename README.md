@@ -1,5 +1,5 @@
 <p align="right">
-[English] | [简体中文] | [繁體中文] | [日本語]
+简体中文 | [繁體中文] | [English] | [日本語] | [한국어] | [Français] | [Deutsch] | [Español]
 </p>
 
 <p align="center"><a href="https://github.com/Hannam1VM/meow"><img src="app.png" alt="MEOW" width="300" /></a></p>
@@ -17,7 +17,7 @@
 [![version](https://img.shields.io/badge/version-1.0.0--beta-blue)](https://github.com/Hannam1VM/meow)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
-[![i18n](https://img.shields.io/badge/i18n-4%20languages-purple)](#优势)
+[![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
 [![license](https://img.shields.io/badge/license-ISC-orange)](LICENSE)
 
 </div>
@@ -28,7 +28,7 @@
 2. **免贴链接:** 自动扫描章节例题、作业与考试，无需逐个手动粘贴网址。
 3. **答案可靠:** 客观题采用双答案交叉校验，正确答案、我的答案、得分与解析一并导出。
 4. **乱码还原:** 内置字体反混淆，动态字体自动解密；换终端缺依赖时回退到缓存映射，照常运行。
-5. **四语界面:** 简体中文、繁体中文、English、日本語，界面与运行日志同步切换。
+5. **八语界面:** 简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español，界面与运行日志同步切换。
 6. **后台静默:** 标签在后台打开提取，不打断你正在做的事，完成时有桌面通知。
 7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
 8. **结果归位:** 按课程例题 / 作业 / 考试分类写入 `bin/`，不覆盖项目源码。
@@ -79,7 +79,7 @@ macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](版�
 | `main.js` / `preload.js` | 主进程 | Electron 窗口、IPC、更新与 MD 读写 |
 | `core.js` | 核心 | CDP 接管 Edge、扫描提取、字体解密 |
 | `index.html` | 界面 | IDE 风格 UI、滑块、MD 阅读器、浮动面板 |
-| `i18n.js` / `main-i18n.js` | 国际化 | 四语言界面与日志 |
+| `i18n.js` / `main-i18n.js` | 国际化 | 八语言界面与日志 |
 | `md-render.js` / `md-view.js` | 渲染 | 结果生成与 Markdown 阅读 |
 | `config/` | 配置 | 默认配置、语言清单、更新参数 |
 | `docs/` | 文档 | 多语言安装与使用说明 |
