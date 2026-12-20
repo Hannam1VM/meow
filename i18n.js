@@ -14,7 +14,7 @@
   var DICT = {
     'zh-CN': {
       'brand.sub': '提取器',
-      'wait.label': '等待', 'wait.tip': '每个页面最长加载等待时间，题多/网慢可调大；中间为推荐值 9000ms',
+      'wait.label': '等待时间（ms）', 'wait.tip': '每个页面最长加载等待时间（毫秒），题多/网慢可调大；中间竖线为推荐值 9000ms',
       'wait.low': '低', 'wait.mid': '中', 'wait.high': '高',
       'notify': '完成通知', 'notify.tip': '完成后在桌面右下角弹出通知，窗口不会自动收起',
       'status.unknown': '未检测', 'status.notlogged': '未登录',
@@ -102,7 +102,7 @@
 
     'zh-TW': {
       'brand.sub': '提取器',
-      'wait.label': '等待', 'wait.tip': '每個頁面最長載入等待時間，題多/網慢可調大；中間為推薦值 9000ms',
+      'wait.label': '等待時間（ms）', 'wait.tip': '每個頁面最長載入等待時間（毫秒），題多/網慢可調大；中間豎線為推薦值 9000ms',
       'wait.low': '低', 'wait.mid': '中', 'wait.high': '高',
       'notify': '完成通知', 'notify.tip': '完成後在桌面右下角彈出通知，視窗不會自動收起',
       'status.unknown': '未偵測', 'status.notlogged': '未登入',
@@ -190,7 +190,7 @@
 
     'en': {
       'brand.sub': 'Extractor',
-      'wait.label': 'Wait', 'wait.tip': 'Max page load wait; increase for slow networks. Middle = recommended 9000ms',
+      'wait.label': 'Wait time (ms)', 'wait.tip': 'Max page load wait in milliseconds; increase for slow networks. Middle mark = recommended 9000ms',
       'wait.low': 'Low', 'wait.mid': 'Mid', 'wait.high': 'High',
       'notify': 'Notify', 'notify.tip': 'Desktop notification when done; window stays open',
       'status.unknown': 'Not checked', 'status.notlogged': 'Not logged in',
@@ -277,7 +277,7 @@
 
     'ja': {
       'brand.sub': '抽出ツール',
-      'wait.label': '待機', 'wait.tip': 'ページごとの最大読み込み待ち時間。遅い場合は大きく。中央は推奨値 9000ms',
+      'wait.label': '待機時間（ms）', 'wait.tip': 'ページごとの最大読み込み待ち時間（ミリ秒）。遅い場合は大きく。中央の線が推奨値 9000ms',
       'wait.low': '低', 'wait.mid': '中', 'wait.high': '高',
       'notify': '完了通知', 'notify.tip': '完了時にデスクトップ右下へ通知。ウィンドウは閉じません',
       'status.unknown': '未確認', 'status.notlogged': '未ログイン',

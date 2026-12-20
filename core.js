@@ -976,7 +976,11 @@ async function scanHomeworkExams(seedPage, waitMs) {
       const st = exWithStatus.find((x) => x.answerId === e.answerId);
       if (st && st.pending) { skippedExams++; continue; } // 待批阅不允许查看
       if (!courseId || !classId) continue;
-      const url = `https://mooc1.chaoxing.com/exam-ans/exam/test/reVersionPaperMarkContentNew?courseId=${courseId}&classId=${classId}&p=1&id=${e.answerId}&ut=s&newMooc=true&qbanksystem=1${cpi ? '&cpi=' + cpi : ''}`;
+      // 新版泛雅/学习通：直接访问批改页会因缺少 openc 令牌报「没有访问权限[3004]」，
+      // 必须经 mycourse/transfer 中转，由服务器动态签发 openc 才能打开带答案的考试详情。
+      // refer 里编码真正的批改页地址（id=answerId），实测可正常打开并带出题目/得分/正确答案。
+      const detailPath = `/exam-ans/exam/test/reVersionPaperMarkContentNew?courseId=${courseId}&classId=${classId}&p=1&id=${e.answerId}&ut=s&newMooc=true&qbanksystem=1${cpi ? '&cpi=' + cpi : ''}`;
+      const url = `https://mooc1.chaoxing.com/exam-ans/mycourse/transfer?moocId=${courseId}&clazzid=${classId}&ut=s&refer=${encodeURIComponent(detailPath)}`;
       items.push({ kind: '考试', title: e.title || '考试', url, examId: e.examId, answerId: e.answerId });
     }
   }

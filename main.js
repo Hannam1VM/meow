@@ -46,9 +46,9 @@ function createWindow() {
     title: 'MEOW · 学习通提取器',
     icon: ICON_PATH,
     backgroundColor: '#101010',
-    // 原生标题栏跟随主题：隐藏默认白条，用 titleBarOverlay 画深色/浅色标题栏 + 系统按钮
+    // 无系统标题栏：窗口按钮改为工具栏内自绘的细线图标，与 IDE 风格统一，避免遮挡下方按钮
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#101010', symbolColor: '#c9c9c9', height: 34 },
+    titleBarOverlay: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -57,6 +57,8 @@ function createWindow() {
     },
   });
   win.setMenuBarVisibility(false);
+  // 隐藏系统窗口按钮（原按钮浮在工具栏上方会遮挡下方配置行），改由工具栏内自绘细线按钮，保留原生边框可缩放
+  try { if (win.setWindowButtonVisibility) win.setWindowButtonVisibility(false); } catch (_) {}
   win.loadFile(path.join(__dirname, 'index.html'));
 
   // 记住窗口尺寸，供下次打开时完整展示功能页
@@ -309,6 +311,22 @@ ipcMain.handle('open-external', async (event, url) => { await shell.openExternal
 // 后台运行：最小化窗口（提取在主进程异步进行，不阻塞）
 ipcMain.handle('window-minimize', async () => {
   if (win && !win.isDestroyed()) win.minimize();
+  return { ok: true };
+});
+
+// 自绘窗口按钮：最大化 / 还原
+ipcMain.handle('window-maximize', async () => {
+  if (!win || win.isDestroyed()) return { ok: false, maximized: false };
+  if (win.isMaximized()) win.restore(); else win.maximize();
+  return { ok: true, maximized: win.isMaximized() };
+});
+
+// 自绘窗口按钮：请求关闭（走应用内退出确认弹窗）
+ipcMain.handle('window-request-close', async () => {
+  if (win && !win.isDestroyed()) {
+    if (win.isMinimized()) win.restore();
+    win.webContents.send('ask-exit');
+  }
   return { ok: true };
 });
 

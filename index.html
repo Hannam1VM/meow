@@ -60,7 +60,14 @@
   .lx-tip.below .lx-tip-arr{top:-4px;} .lx-tip.above .lx-tip-arr{bottom:-4px;}
 
   /* ---------- 顶部工具栏 ---------- */
-  .toolbar{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--canvas);border-bottom:1px solid var(--hairline);flex:none;min-height:44px;flex-wrap:wrap;}
+  .toolbar{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--canvas);border-bottom:1px solid var(--hairline);flex:none;min-height:44px;flex-wrap:nowrap;-webkit-app-region:drag;app-region:drag;}
+  .toolbar button,.toolbar input,.toolbar label,.toolbar .cfg-wrap,.toolbar .sortwrap,.toolbar .run-wrap,.toolbar .stat,.toolbar .dot,.toolbar .brand{-webkit-app-region:no-drag;app-region:no-drag;}
+  /* 自绘窗口按钮：细线风格，与工具栏图标同一行 */
+  .winbtns{display:flex;align-items:center;gap:2px;margin-left:2px;flex:none;-webkit-app-region:no-drag;app-region:no-drag;}
+  .winbtns button{width:36px;height:30px;padding:0;justify-content:center;align-items:center;border:none;background:transparent;color:var(--mute);border-radius:5px;}
+  .winbtns button .ic{width:15px;height:15px;stroke-width:1.6;}
+  .winbtns button:hover{background:var(--hover);color:var(--ink);}
+  .winbtns button.wb-close:hover{background:var(--red);color:#fff;}
   .toolbar .brand{font-weight:700;color:var(--ink);font-size:14px;padding-right:8px;display:flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:.3px;}
   .toolbar .brand .logo{width:22px;height:22px;flex:none;}
   .toolbar .brand .sub{font-weight:400;color:var(--mute);font-size:11px;}
@@ -70,15 +77,21 @@
   .dot.on{background:var(--primary);box-shadow:0 0 6px var(--sel);}
   .stat{font-size:11px;color:var(--mute);white-space:nowrap;font-family:var(--mono);}
 
-  /* 等待时间三挡滑块 */
-  .sortwrap{display:flex;align-items:center;gap:7px;position:relative;white-space:nowrap;}
+  /* 等待时间滑块：自由连续滑动，中间竖线标识推荐值 */
+  .sortwrap{display:flex;align-items:center;gap:8px;position:relative;white-space:nowrap;}
   .sortwrap .lb{font-size:11.5px;color:var(--mute);}
   .sortwrap .track{position:relative;display:flex;flex-direction:column;align-items:center;}
-  .sortwrap input[type=range]{width:104px;height:4px;accent-color:var(--primary);cursor:pointer;}
-  .sortwrap .ticks{display:flex;justify-content:space-between;width:104px;font-size:9px;color:var(--mute);margin-top:1px;letter-spacing:.3px;}
+  .sortwrap .rangecap{position:relative;width:118px;height:18px;display:flex;align-items:center;}
+  .sortwrap input[type=range]{width:118px;height:4px;accent-color:var(--primary);cursor:pointer;margin:0;}
+  /* mid 竖线标识：半透明白色，位于推荐值位置 */
+  .sortwrap .midmark{position:absolute;left:50%;top:1px;width:2px;height:16px;transform:translateX(-50%);background:rgba(255,255,255,.55);border-radius:1px;pointer-events:none;box-shadow:0 0 3px rgba(255,255,255,.25);}
+  body[data-theme="light"] .sortwrap .midmark{background:rgba(0,0,0,.35);box-shadow:none;}
+  .sortwrap .ticks{display:flex;justify-content:space-between;width:118px;font-size:9px;color:var(--mute);margin-top:1px;letter-spacing:.3px;}
   .sortwrap .ticks b{font-weight:600;transition:color .15s;}
   .sortwrap .ticks b.act{color:var(--primary-soft);}
-  .sortwrap .num{width:60px;}
+  /* 数字框：去掉上下箭头，可键盘输入 */
+  .sortwrap .num{width:62px;-moz-appearance:textfield;appearance:textfield;}
+  .sortwrap .num::-webkit-outer-spin-button,.sortwrap .num::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0;}
   .sortpop{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);background:var(--ux-ink);color:var(--ux-page);font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:120;}
   .sortwrap:hover .sortpop,.sortwrap:focus-within .sortpop{opacity:1;}
 
@@ -336,14 +349,17 @@
   </span>
   <span class="sep"></span>
   <!-- 等待时间：三挡滑块，9000ms 居中为 mid，浮窗提示，支持键盘输入 -->
-  <span class="sortwrap" data-tip="等待档位：低 / 中 / 高，中间 9000ms 为推荐值；可在右侧直接输入毫秒">
-    <span class="lb" data-i18n="wait.label">等待</span>
+  <span class="sortwrap" data-i18n-tip="wait.tip">
+    <span class="lb" data-i18n="wait.label">等待时间（ms）</span>
     <span class="track">
       <span class="sortpop" id="sortPop">9000 ms · mid</span>
-      <input type="range" id="waitSlider" min="0" max="2" step="1" value="1">
+      <span class="rangecap">
+        <input type="range" id="waitSlider" min="0" max="100" step="1" value="50">
+        <i class="midmark" id="waitMidMark" aria-hidden="true"></i>
+      </span>
       <span class="ticks"><b data-v="0">low</b><b data-v="1" class="act">mid</b><b data-v="2">high</b></span>
     </span>
-    <input type="number" class="num" id="waitMs" value="9000" min="1000" max="60000" step="500">
+    <input type="number" class="num" id="waitMs" value="9000" min="1000" max="60000" step="100">
   </span>
   <label class="chk" data-i18n-tip="notify.tip"><input type="checkbox" id="bgRun" checked><span data-i18n="notify">完成通知</span></label>
   <span class="dot" id="dot"></span><span class="stat" id="statusText" data-i18n="status.unknown">未检测</span>
@@ -354,7 +370,7 @@
   <div class="run-group" data-i18n-tip="config.tip">
     <div class="cfg-wrap">
       <button class="cfg-btn" id="cfgBtn" data-i18n-tip="config.btn.tip">
-        <span class="cfg-ico"><svg class="ic"><path d="M12 3l7 4v10l-7 4-7-4V7z"/></svg></span>
+        <span class="cfg-ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7z"/></svg></span>
         <span id="cfgLabel">全部</span><span class="caret">▾</span>
       </button>
       <div class="cfg-menu" id="cfgMenu">
@@ -366,20 +382,25 @@
       </div>
     </div>
     <div class="run-wrap">
-      <button class="run-tri" id="btnRun" data-tip="执行提取" data-k="F10"><svg class="ic f"><path d="M7 4l12 8-12 8z"/></svg></button>
+      <button class="run-tri" id="btnRun" data-tip="执行提取" data-k="F10"><svg class="ic f" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></button>
       <span class="tip" id="runTip">执行提取 "全部"<span class="kbd">F10</span></span>
     </div>
-    <button class="stop-btn" id="btnStop" data-i18n-tip="run.stop.tip" disabled><svg class="ic f"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+    <button class="stop-btn" id="btnStop" data-i18n-tip="run.stop.tip" disabled><svg class="ic f" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+  </div>
+  <div class="winbtns">
+    <button id="winMin" data-tip="最小化" aria-label="最小化"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="winMax" data-tip="最大化 / 还原" aria-label="最大化"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
+    <button id="winClose" class="wb-close" data-tip="关闭" aria-label="关闭"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 </div>
 
 <div class="body">
   <div class="iconbar">
-    <div class="ib act" data-i18n-tip="ib.project"><svg class="ic lg"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg></div>
-    <div class="ib" id="ibLog" data-i18n-tip="ib.log"><svg class="ic lg"><path d="M4 5h16M4 10h16M4 15h10M4 20h13"/></svg></div>
+    <div class="ib act" data-i18n-tip="ib.project"><svg class="ic lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg></div>
+    <div class="ib" id="ibLog" data-i18n-tip="ib.log"><svg class="ic lg" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M4 20h13"/></svg></div>
     <div class="grow"></div>
-    <div class="ib" id="btnSettings" data-i18n-tip="ib.settings"><svg class="ic lg"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1L4.2 17l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8L4.2 7 7 4.2l.1.1a1.6 1.6 0 0 0 1.8.3A1.6 1.6 0 0 0 9.9 3V3h4v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1L19.8 7l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21v4h-.2a1.6 1.6 0 0 0-1.4 1z"/></svg></div>
-    <div class="ib" id="ibHelp" data-i18n-tip="ib.help"><svg class="ic lg"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.8.6-1.5 1.1-1.5 2.5M12 17h.01"/></svg></div>
+    <div class="ib" id="btnSettings" data-i18n-tip="ib.settings"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1L4.2 17l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8L4.2 7 7 4.2l.1.1a1.6 1.6 0 0 0 1.8.3A1.6 1.6 0 0 0 9.9 3V3h4v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1L19.8 7l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21v4h-.2a1.6 1.6 0 0 0-1.4 1z"/></svg></div>
+    <div class="ib" id="ibHelp" data-i18n-tip="ib.help"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.8.6-1.5 1.1-1.5 2.5M12 17h.01"/></svg></div>
   </div>
   <div class="splitter vsplit" data-target="treePane" data-dir="h"></div>
 
@@ -388,20 +409,20 @@
     <div class="pane-head" data-pane="tree"><span data-i18n="tree.title">项目</span><span class="spacer"></span>
       <span class="mini" id="btnExportAll" data-i18n-tip="tree.exportAll.tip"><span data-i18n="tree.exportAll">导出全部</span></span>
       <span class="mini" id="btnClearRes" data-i18n-tip="tree.clear.tip"><span data-i18n="tree.clear">清空</span></span>
-      <span class="ph-btn" data-detach="tree" data-tip="拖出为独立窗口"><svg class="ic sm"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
+      <span class="ph-btn" data-detach="tree" data-tip="拖出为独立窗口"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
     </div>
     <div id="tree" class="pane-body"><div class="empty-tree" id="treeInit">还没有结果。选好运行配置，点提取按钮开始。</div></div>
-    <div class="pane-stub" id="stubTree"><svg class="ic lg"><path d="M14 4h6v6M4 20l8-8"/></svg><span>项目面板已拖出为独立窗口</span><span class="mini" data-dock="tree" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
+    <div class="pane-stub" id="stubTree"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span>项目面板已拖出为独立窗口</span><span class="mini" data-dock="tree" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
   </div>
   <div class="splitter vsplit" data-target="workPane" data-dir="h"></div>
 
   <!-- 工作区 / MD 阅读器 -->
   <div class="work" id="workPane">
     <div class="pane-head" data-pane="editor"><span data-i18n="md.openTitle">MD 阅读器</span><span class="spacer"></span>
-      <span class="ph-btn" data-detach="editor" data-tip="拖出为独立窗口"><svg class="ic sm"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
+      <span class="ph-btn" data-detach="editor" data-tip="拖出为独立窗口"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
     </div>
     <div class="mdbar">
-      <button id="btnOpenMd" data-tip="打开本地 md 文件"><svg class="ic sm"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="md.openFile">打开文件</span></button>
+      <button id="btnOpenMd" data-tip="打开本地 md 文件"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="md.openFile">打开文件</span></button>
       <span class="mtitle" id="mdTitle"></span>
       <span class="spacer"></span>
       <button id="btnMdPreview" class="act" data-i18n="md.preview">预览</button>
@@ -421,7 +442,7 @@
         <span style="color:var(--primary)" data-i18n="welcome.l7">全程只读页面，不贴链接、不填写、不提交作业。</span>
       </div>
     </div>
-    <div class="pane-stub" id="stubEditor"><svg class="ic lg"><path d="M14 4h6v6M4 20l8-8"/></svg><span>阅读器已拖出为独立窗口</span><span class="mini" data-dock="editor" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
+    <div class="pane-stub" id="stubEditor"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span>阅读器已拖出为独立窗口</span><span class="mini" data-dock="editor" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
 
     <!-- 进度条：放在 MD 阅读器与运行日志之间 -->
     <div class="progstrip" id="progStrip">
@@ -447,7 +468,7 @@
         <span class="spacer"></span>
         <button id="btnClearLog" data-i18n-tip="log.clear.tip"><span data-i18n="log.clear">清屏</span></button>
         <button id="btnToggleLog" data-i18n-tip="log.toggle.tip"><span data-i18n="log.hide">隐藏</span></button>
-        <span class="ph-btn" data-detach="log" data-tip="拖出为独立窗口"><svg class="ic sm"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
+        <span class="ph-btn" data-detach="log" data-tip="拖出为独立窗口"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
       </div>
       <div class="log" id="log"></div>
       <div class="pane-stub" id="stubLog" style="height:60px"><span>日志已拖出为独立窗口</span><span class="mini" data-dock="log" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
@@ -468,19 +489,19 @@
 
 <!-- 浮动窗口层 + 拖拽遮罩 -->
 <div class="float-layer" id="floatLayer"></div>
-<div class="dropmask" id="dropMask"><div class="box"><svg class="ic"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v6M9 15l3-3 3 3"/></svg><span data-i18n="md.dropHint">把 .md 文件拖到这里打开阅读</span></div></div>
+<div class="dropmask" id="dropMask"><div class="box"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v6M9 15l3-3 3 3"/></svg><span data-i18n="md.dropHint">把 .md 文件拖到这里打开阅读</span></div></div>
 
 <!-- 设置面板 -->
 <div class="overlay" id="settingsOverlay">
   <div class="settings">
-    <div class="sh"><svg class="ic lg"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8M4.6 9a1.6 1.6 0 0 0-.3-1.8"/></svg><span data-i18n="settings.title">设置</span><span class="spacer"></span><button class="ico-btn" id="btnCloseSettings" data-i18n-tip="settings.close">×</button></div>
+    <div class="sh"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8M4.6 9a1.6 1.6 0 0 0-.3-1.8"/></svg><span data-i18n="settings.title">设置</span><span class="spacer"></span><button class="ico-btn" id="btnCloseSettings" data-i18n-tip="settings.close">×</button></div>
     <div class="sb">
       <div class="set-row">
         <div class="label"><div class="t" data-i18n="set.theme">外观主题</div><div class="d" data-i18n="set.theme.d">深色适合长时间使用，浅色适合明亮环境</div></div>
         <div class="seg ico" id="segTheme">
-          <button data-val="light"><svg class="ic"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><span data-i18n="set.theme.light">浅色</span></button>
-          <button data-val="dark"><svg class="ic"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span data-i18n="set.theme.dark">深色</span></button>
-          <button data-val="system"><svg class="ic"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="set.theme.system">跟随系统</span></button>
+          <button data-val="light"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg><span data-i18n="set.theme.light">浅色</span></button>
+          <button data-val="dark"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg><span data-i18n="set.theme.dark">深色</span></button>
+          <button data-val="system"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="set.theme.system">跟随系统</span></button>
         </div>
       </div>
       <div class="set-row">
@@ -517,11 +538,11 @@
       <div class="set-row" style="display:block">
         <div class="label" style="margin-bottom:6px"><div class="t" data-i18n="update.title">软件更新</div><div class="d" data-i18n="update.desc">选择新的更新包直接更新，无需重新下载完整安装包</div></div>
         <div class="upd-card">
-          <div class="ver"><svg class="ic"><path d="M12 3v12M8 11l4 4 4-4M4 20h16"/></svg><span data-i18n="update.current">当前版本</span><b id="curVer">1.0.0-beta</b></div>
+          <div class="ver"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M4 20h16"/></svg><span data-i18n="update.current">当前版本</span><b id="curVer">1.0.0-beta</b></div>
           <div class="pkg" id="updPkg" data-i18n="update.noPackage">未选择更新包</div>
           <div class="acts">
-            <button id="btnPickUpdate"><svg class="ic sm"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="update.select">选择更新包</span></button>
-            <button id="btnApplyUpdate" disabled><svg class="ic sm"><path d="M12 3v12M8 11l4 4 4-4"/></svg><span data-i18n="update.apply">应用更新</span></button>
+            <button id="btnPickUpdate"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="update.select">选择更新包</span></button>
+            <button id="btnApplyUpdate" disabled><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/></svg><span data-i18n="update.apply">应用更新</span></button>
             <button id="btnOpenUpdateDir" data-tip="打开更新包目录">更新目录</button>
           </div>
         </div>
@@ -648,20 +669,36 @@ function renderAllText() {
   document.getElementById('treeInit') && (document.getElementById('treeInit').textContent = (cfg.lang&&cfg.lang!=='zh-CN') ? T('empty.0') : '还没有结果。选好运行配置，点提取按钮开始。');
 }
 
-/* ---------- 等待滑块：低/中/高，9000ms 居中 ---------- */
-const WAIT_LEVELS = { 0:3000, 1:9000, 2:30000 };
+/* ---------- 等待滑块：自由连续滑动，9000ms 居中（mid 竖线标识），中间有轻微阻尼停顿感 ---------- */
+const WAIT_MIN = 1000, WAIT_MID = 9000, WAIT_MAX = 60000;
+// 位置 pos(0-100) → 毫秒：分段线性，50 恰好=9000；low 段 1000→9000，high 段 9000→60000
+function posToMs(pos) {
+  pos = Math.max(0, Math.min(100, Number(pos) || 0));
+  // 中间阻尼：接近 50 的几格吸附到 9000，形成"停顿感"，但不锁死整段
+  if (pos >= 48 && pos <= 52) return WAIT_MID;
+  if (pos < 50) return Math.round((WAIT_MIN + (pos / 50) * (WAIT_MID - WAIT_MIN)) / 100) * 100;
+  return Math.round((WAIT_MID + ((pos - 50) / 50) * (WAIT_MAX - WAIT_MID)) / 100) * 100;
+}
+// 毫秒 → 位置(0-100)
+function msToPos(ms) {
+  ms = Math.max(WAIT_MIN, Math.min(WAIT_MAX, Number(ms) || WAIT_MID));
+  if (ms <= WAIT_MID) return (ms - WAIT_MIN) / (WAIT_MID - WAIT_MIN) * 50;
+  return 50 + (ms - WAIT_MID) / (WAIT_MAX - WAIT_MID) * 50;
+}
 function levelOf(ms) { return ms <= 5000 ? 0 : (ms <= 15000 ? 1 : 2); }
 function levelName(lv) { return ['low','mid','high'][lv]; }
-function setWaitValue(ms) {
-  ms = Math.max(1000, Math.min(60000, Number(ms) || 9000));
+// syncSlider=false 时只同步数字与提示，不改滑块位置（避免键盘输入时滑块跳动）
+function setWaitValue(ms, syncSlider) {
+  ms = Math.max(WAIT_MIN, Math.min(WAIT_MAX, Number(ms) || WAIT_MID));
   $('waitMs').value = ms;
-  $('waitSlider').value = levelOf(ms);
+  if (syncSlider !== false) $('waitSlider').value = msToPos(ms);
   const lv = levelOf(ms);
   $('sortPop').textContent = ms + ' ms · ' + levelName(lv);
   document.querySelectorAll('.ticks b').forEach(b => b.classList.toggle('act', Number(b.dataset.v) === lv));
 }
-$('waitSlider').addEventListener('input', (e) => { setWaitValue(WAIT_LEVELS[Number(e.target.value)]); });
+$('waitSlider').addEventListener('input', (e) => { setWaitValue(posToMs(e.target.value), false); });
 $('waitMs').addEventListener('change', (e) => { setWaitValue(e.target.value); });
+$('waitMs').addEventListener('input', (e) => { setWaitValue(e.target.value, false); });
 
 /* ---------- 真实日志 ---------- */
 function log(msg, level) {
@@ -719,8 +756,8 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- 项目树 ---------- */
-const ICO_FOLDER = '<svg class="ic sm"><path d="M3 7h6l2 2h10v10H3z"/></svg>';
-const ICO_FILE = '<svg class="ic sm"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+const ICO_FOLDER = '<svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>';
+const ICO_FILE = '<svg class="ic sm" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
 function lucianEmpty(filtered) {
   const h0 = filtered ? T('empty.filtered.0') : T('empty.0');
   const h1 = filtered ? T('empty.filtered.1') : T('empty.1');
@@ -905,8 +942,8 @@ function detachPane(name) {
   const w = Math.max(280, Math.min(560, rect.width)), h = Math.max(220, Math.min(520, rect.height || 360));
   const x = Math.max(0, Math.min(window.innerWidth - w - 10, rect.left)), y = Math.max(0, Math.min(window.innerHeight - h - 10, 90));
   win.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
-  win.innerHTML = '<div class="float-head"><svg class="ic sm"><path d="M14 4h6v6M4 20l8-8"/></svg><span>'+p.title+'</span><span class="spacer"></span>'+
-    '<span class="fh-btn" data-dock="'+name+'" title="'+T('panel.dock')+'"><svg class="ic sm"><path d="M10 14L4 8l6-6M4 8h9a7 7 0 0 1 7 7v5"/></svg></span>'+
+  win.innerHTML = '<div class="float-head"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span>'+p.title+'</span><span class="spacer"></span>'+
+    '<span class="fh-btn" data-dock="'+name+'" title="'+T('panel.dock')+'"><svg class="ic sm" viewBox="0 0 24 24"><path d="M10 14L4 8l6-6M4 8h9a7 7 0 0 1 7 7v5"/></svg></span>'+
     '<span class="fh-btn" data-floatclose="'+name+'" title="'+T('panel.close')+'">×</span></div>'+
     '<div class="float-body"></div><div class="rz"></div>';
   $('floatLayer').appendChild(win);
@@ -1054,6 +1091,10 @@ window.api.onAskExit(() => { $('exitOverlay').classList.add('open'); });
 $('exitStay').onclick = closeExit;
 $('exitYes').onclick = () => { closeExit(); window.api.confirmQuit(); };
 $('exitOverlay').onclick = (e) => { if (e.target === $('exitOverlay')) closeExit(); };
+/* 自绘窗口按钮：最小化 / 最大化-还原 / 关闭（走退出确认） */
+$('winMin').onclick = () => window.api.minimize();
+$('winMax').onclick = async () => { const r = await window.api.maximize(); if (r && r.maximized) $('winMax').setAttribute('data-tip', '还原'); };
+$('winClose').onclick = () => window.api.requestClose();
 document.addEventListener('keydown', (e) => {
   if (e.key === 'F10') { e.preventDefault(); if (!running) runScan(); }
   if (e.key === 'Escape') { if ($('exitOverlay').classList.contains('open')) closeExit(); else if ($('settingsOverlay').classList.contains('open')) closeSettings(); }
