@@ -41,3 +41,9 @@
 ## 安装
 
 见 [`docs/01-安装说明.md`](docs/01-安装说明.md)（含简体中文 / 繁體中文 / English / 日本語）。
+
+# 分支：config/settings
+
+本分支聚焦配置与设置系统：主题（深色/浅色/跟随系统）、界面语言、等待三挡滑块（low/mid/high，9000ms 居中）、仅带答案、完成通知、弹窗处理、增量更新配置。
+
+配置文件见 `config/defaults.json`，设置界面见 `index.html` 的 `#settingsOverlay`。
