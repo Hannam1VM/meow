@@ -22,6 +22,9 @@ _ui_test.js
 meow-ui-*.png
 meow-toolbar.png
 
+# 工具（gh CLI 等，不入库）
+.tools/
+
 # 系统
 .DS_Store
 Thumbs.db
