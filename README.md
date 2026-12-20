@@ -35,9 +35,14 @@
 
 ## 快速安装
 
-支持 `Windows x64` 与 `Linux x64`，从 [Releases](https://github.com/Hannam1VM/meow/releases) 下载对应安装包。
+支持 `Windows x64` 与 `Linux x64`，从 [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.0.0-beta) 下载对应安装包：
 
-Windows 双击运行 `MEOW-v1.0.0-beta-Setup-x64.exe`，按向导安装（可选目录，自动创建桌面与开始菜单快捷方式）。
+- Windows x64：[MEOW-v1.0.0-beta-Setup-x64.exe](https://github.com/Hannam1VM/meow/releases/download/v1.0.0-beta/MEOW-v1.0.0-beta-Setup-x64.exe)
+- Linux x64：[MEOW-v1.0.0-beta-Linux-x64.tar.gz](https://github.com/Hannam1VM/meow/releases/download/v1.0.0-beta/MEOW-v1.0.0-beta-Linux-x64.tar.gz)
+
+> 安装包通过 GitHub Release 分发（单文件上限 2GB），不要用网页直接往仓库里拖文件——网页上传有 25MB 限制。
+
+Windows 双击运行安装包，按向导安装（可选目录，自动创建桌面与开始菜单快捷方式）。
 
 Linux 解压后直接运行：
 
