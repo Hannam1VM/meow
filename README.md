@@ -106,3 +106,15 @@ MEOW 构建在 Electron 之上，用 Playwright CDP 接管本地 Edge，字体�
 最后把它打包成 Windows 和 Linux 安装包，建了仓库、分好分支，传到了 GitHub 私有仓库。回头看，这更像是一个把"麻烦"慢慢拆成"可解"的过程：遇到一个问题，解决它，再顺手把下一个也解决掉。代码留下了，那些纠结和小心思也留在了提交记录里。
 
 如果你也是被题目淹没的人，希望它能帮你省下一点时间。
+
+## Star 历史
+
+下面这张图由 star-history.com 自动生成，随时间推移记录项目的 Star 增长。图表是动态的，会随着新的 Star 自动更新。
+
+<a href="https://www.star-history.com/?repos=Hannam1VM%2Fmeow&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&legend=top-left" />
+ </picture>
+</a>
