@@ -1,25 +1,88 @@
-# MEOW
+<p align="right">
+[English] | [简体中文] | [繁體中文] | [日本語]
+</p>
 
-**M**ining & **E**xtracting **O**nline **W**ork —— 学习通题目与答案提取器（只读页面，批量提取，不贴链接、不填写、不提交）。
+<p align="center"><a href="https://github.com/Hannam1VM/meow"><img src="app.png" alt="MEOW" width="300" /></a></p>
 
-版本：`1.0.0-beta`　许可证：ISC
+<p align="center">新一代学习通题目与答案提取工具<br>只读页面，批量提取，不贴链接、不填写、不提交</p>
 
----
+<div align="center">
 
-## 仓库分类结构
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 版本说明：[v1.0 beta](版本说明.md)
+
+</div>
+
+<div align="center">
+
+[![version](https://img.shields.io/badge/version-1.0.0--beta-blue)](https://github.com/Hannam1VM/meow)
+[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
+[![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
+[![i18n](https://img.shields.io/badge/i18n-4%20languages-purple)](#优势)
+[![license](https://img.shields.io/badge/license-ISC-orange)](LICENSE)
+
+</div>
+
+## 优势
+
+1. **只读提取:** 仅读取页面已有的题目与答案，不填写、不提交、不绕过任何风控。
+2. **免贴链接:** 自动扫描章节例题、作业与考试，无需逐个手动粘贴网址。
+3. **答案可靠:** 客观题采用双答案交叉校验，正确答案、我的答案、得分与解析一并导出。
+4. **乱码还原:** 内置字体反混淆，动态字体自动解密；换终端缺依赖时回退到缓存映射，照常运行。
+5. **四语界面:** 简体中文、繁体中文、English、日本語，界面与运行日志同步切换。
+6. **后台静默:** 标签在后台打开提取，不打断你正在做的事，完成时有桌面通知。
+7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
+8. **结果归位:** 按课程例题 / 作业 / 考试分类写入 `bin/`，不覆盖项目源码。
+
+## 快速安装
+
+支持 `Windows x64` 与 `Linux x64`，从 [Releases](https://github.com/Hannam1VM/meow/releases) 下载对应安装包。
+
+Windows 双击运行 `MEOW-v1.0.0-beta-Setup-x64.exe`，按向导安装（可选目录，自动创建桌面与开始菜单快捷方式）。
+
+Linux 解压后直接运行：
+
+```shell
+tar -xzf MEOW-v1.0.0-beta-Linux-x64.tar.gz
+cd meow-linux-x64 && chmod +x meow && ./meow
+```
+
+macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](版本说明.md)。更详细的引导见[安装说明](docs/01-安装说明.md)。
+
+## 界面与交互
+
+![MEOW 图标](app.png)
+
+- PyCharm 风格深色 IDE 布局：项目树、阅读编辑器、运行日志三栏可拖拽调整。
+- 运行配置下拉菜单与三角形执行按钮，鼠标悬停显示当前配置提示，F10 一键运行。
+- 启动加载页、软件内自绘退出确认弹窗，统一绿白像素猫视觉。
+- 等待挡位滑块（low / mid / high，9000ms 居中），支持键盘直接输入毫秒。
+- 面板可拖出为独立窗口，毛玻璃质感，可随时停靠回主窗口。
+- 主题三档：深色 / 浅色 / 跟随系统。
+
+## 功能一览
+
+- 课程例题 / 作业 / 考试三类扫描，结果按类别实时写入 `bin/`。
+- 完形填空逐空列出选项单词；填空题、问答题、判断题均支持。
+- Markdown 阅读编辑器：预览、编辑、保存；桌面拖拽 `.md` 直接打开。
+- 环境与部署页：自检 Edge、调试端口、Python、解密依赖与字体缓存，可手动指定浏览器路径。
+- 解密环境降级：依赖不全时直接使用缓存映射，不中断提取。
+- 卸载页：打开软件目录 / 结果目录 / 卸载程序，安全清除登录态与设置。
+
+## 仓库结构
 
 | 路径 | 类别 | 说明 |
 | --- | --- | --- |
-| `main.js` / `preload.js` | 主进程 | Electron 窗口、IPC、更新、MD 读写 |
-| `core.js` | 核心 | CDP 接管 Edge、扫描、提取、字体解密 |
-| `index.html` | 界面 | IDE 风格 UI、三挡滑块、MD 阅读器、浮动面板 |
-| `i18n.js` | 国际化 | 简体中文 / 繁體中文 / English / 日本語 |
-| `md-render.js` / `md-view.js` | 渲染 | 结果生成 Markdown / Markdown 阅读渲染 |
+| `main.js` / `preload.js` | 主进程 | Electron 窗口、IPC、更新与 MD 读写 |
+| `core.js` | 核心 | CDP 接管 Edge、扫描提取、字体解密 |
+| `index.html` | 界面 | IDE 风格 UI、滑块、MD 阅读器、浮动面板 |
+| `i18n.js` / `main-i18n.js` | 国际化 | 四语言界面与日志 |
+| `md-render.js` / `md-view.js` | 渲染 | 结果生成与 Markdown 阅读 |
 | `config/` | 配置 | 默认配置、语言清单、更新参数 |
 | `docs/` | 文档 | 多语言安装与使用说明 |
+| `fonts/` | 资源 | 字体解密数据与缓存映射 |
+| `releases/` | 安装包 | Windows 与 Linux 安装包 |
 | `scripts/` | 脚本 | 图标生成等构建脚本 |
-| `resources/` | 资源 | 字体解密数据与缓存 |
-| `splash.html` / `app.png` / `app.ico` | 资源 | 启动页、图标 |
+| `splash.html` / `app.png` / `app.ico` | 资源 | 启动页与图标 |
 
 ## 分支说明
 
@@ -28,16 +91,18 @@
 - `feature/i18n` —— 多语言模块。
 - `feature/md-reader` —— MD 阅读编辑器与拖拽打开。
 
-## 功能
+## 技术栈
 
-- 免贴链接：自动扫描章节例题 / 作业 / 考试的题目、做题记录与正确答案。
-- 三挡等待滑块（low / mid / high，9000ms 居中），可键盘直接输入毫秒。
-- MD 阅读编辑器：预览 / 编辑 / 保存；桌面拖拽 `.md` 直接打开。
-- 面板可拖出为独立窗口（项目树 / 阅读器 / 日志），毛玻璃质感，可停靠回。
-- 增量更新：选择更新包（.zip）直接覆盖程序文件，无需重下完整安装包。
-- 四种语言：简体中文 / 繁體中文 / English / 日本語（界面 + 安装向导）。
-- 主题：深色 / 浅色 / 跟随系统；题目导出无 emoji。
+MEOW 构建在 Electron 之上，用 Playwright CDP 接管本地 Edge，字体反混淆由 Python 脚本配合字体样本完成。界面视觉参考 Lucian UX/UI Prompt 的深色电光绿风格，图标为绿底白猫耳的像素风设计。
 
-## 安装
+## 心路历程
 
-见 [`docs/01-安装说明.md`](docs/01-安装说明.md)（含简体中文 / 繁體中文 / English / 日本語）。
+最开始只是想给自己省点事：学习通的题目一页页翻、答案一段段抄，太慢。于是有了最初那个"左边贴链接、右边出结果"的小程序。后来发现手动贴链接依旧累，就让它自己去扫章节、作业和考试；再后来，页面里藏起来的第二个标签页、iframe、弹窗，一个个冒出来，只能逐个啃。
+
+最棘手的是乱码。题目里的字被自定义字体替换过，复制出来是一串看不懂的符号。为了还原它，翻字体文件、比对字形、写解密脚本，几经反复才做到换一台终端也能靠缓存映射解开。那一阵子经常盯着十六进制发呆，解出第一个字的时候，比写完整个界面还高兴。
+
+界面也改了很多版。从朴素的两个输入框，到 PyCharm 风格的深色 IDE，再到绿白像素猫、启动页、退出弹窗、浮动面板和多语言。每一处细节——按钮是否居中、图标是否被裁切、滑块有没有上下箭头——都反复调过。它不是一开始就长这样，而是被一次次"这里不太对"磨出来的。
+
+最后把它打包成 Windows 和 Linux 安装包，建了仓库、分好分支，传到了 GitHub 私有仓库。回头看，这更像是一个把"麻烦"慢慢拆成"可解"的过程：遇到一个问题，解决它，再顺手把下一个也解决掉。代码留下了，那些纠结和小心思也留在了提交记录里。
+
+如果你也是被题目淹没的人，希望它能帮你省下一点时间。
