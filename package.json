@@ -1,0 +1,119 @@
+{
+  "name": "meow",
+  "version": "1.0.0-beta",
+  "description": "MEOW · 学习通提取器（Mining & Extracting Online Work）—— 只读页面，批量提取题目与答案",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
+    "dist:mac": "electron-builder --mac",
+    "test": "node _test_core.js"
+  },
+  "build": {
+    "appId": "com.workbuddy.meow",
+    "productName": "MEOW",
+    "copyright": "Copyright © 2026 WorkBuddy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "core.js",
+      "index.html",
+      "md-render.js",
+      "md-view.js",
+      "i18n.js",
+      "splash.html",
+      "app.png",
+      "app.ico",
+      "decipher.py",
+      "ref_bits.npy",
+      "ref_chars.json",
+      "fonts/**/*",
+      "node_modules/**/*"
+    ],
+    "asarUnpack": [
+      "decipher.py",
+      "ref_bits.npy",
+      "ref_chars.json",
+      "fonts/**/*"
+    ],
+    "win": {
+      "icon": "app.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "MEOW-v${version}-Setup-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MEOW",
+      "installerLanguages": [
+        "zh_CN",
+        "zh_TW",
+        "en_US",
+        "ja_JP"
+      ],
+      "language": "2052"
+    },
+    "linux": {
+      "icon": "app.png",
+      "target": [
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "MEOW-v${version}-Linux-${arch}.${ext}",
+      "category": "Education"
+    },
+    "mac": {
+      "icon": "app.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "MEOW-v${version}-macOS-${arch}.${ext}",
+      "category": "public.app-category.education"
+    },
+    "compression": "store"
+  },
+  "homepage": "https://github.com/workbuddy/meow",
+  "keywords": [
+    "meow",
+    "chaoxing",
+    "extractor",
+    "education"
+  ],
+  "author": {
+    "name": "WorkBuddy",
+    "email": "meow@workbuddy.cn"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "playwright-core": "^1.55.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  }
+}

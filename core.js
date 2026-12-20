@@ -1,0 +1,1105 @@
+'use strict';
+/**
+ * core.js — 学习通题目提取核心（自包含，供桌面 GUI 调用）
+ * 通过 CDP 接管已登录的 Edge；只读取页面，不填写不提交。
+ */
+const { chromium } = require('playwright-core');
+const path = require('path');
+const fs = require('fs');
+const { execFileSync, spawn } = require('child_process');
+
+/** 异步执行 python 脚本并通过 stdin 传入 JSON（execFile 不支持 input，改用 spawn 手写 stdin） */
+function runPythonStdin(py, script, payload, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    let out = '', err = '', done = false;
+    const child = spawn(py, [script], { env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+    const timer = setTimeout(() => { if (!done) { done = true; child.kill(); reject(new Error('python timeout')); } }, timeoutMs || 30000);
+    child.stdout.on('data', (d) => { out += d.toString(); });
+    child.stderr.on('data', (d) => { err += d.toString(); });
+    child.on('error', (e) => { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+    child.on('close', () => { if (!done) { done = true; clearTimeout(timer); resolve({ stdout: out, stderr: err }); } });
+    child.stdin.on('error', () => {});
+    child.stdin.end(JSON.stringify(payload));
+  });
+}
+
+const CDP = process.env.CX_CDP || 'http://127.0.0.1:9222';
+// 打包成 asar 后，Python 子进程无法读取 asar 虚拟文件系统里的脚本/字体，
+// 这些资源在 build.asarUnpack 中解包到 app.asar.unpacked，需把路径重定向过去。
+const RES_BASE = __dirname.replace(/app\.asar([\\/]|$)/, 'app.asar.unpacked$1');
+const AUTH_FILE = path.join(__dirname, '.cx-auth.json'); // 登录态：Electron 内 fs 可透明读写 asar 内文件
+const DECIPHER_PY = path.join(RES_BASE, 'decipher.py'); // 字体反混淆解密器（Python 子进程要读真实文件）
+const FONT_DIR = path.join(RES_BASE, 'fonts'); // 历史字体缓存（Python 子进程要读真实文件）
+const normUrl = (u) => (u || '').split('#')[0].replace(/\/+$/, '');
+function urlMatch(a, b) { const x = normUrl(a), y = normUrl(b); return x === y || x.includes(y) || y.includes(x); }
+
+/* ============ 注入页面执行的工具库（序列化后 eval） ============ */
+function pageLib() {
+  const norm = (s) => (s || '').replace(/\u00a0/g, ' ').replace(/\r/g, '').replace(/\s+/g, ' ').trim();
+
+  const letterOf = (el) => {
+    if (!el) return '';
+    const d = el.getAttribute && (el.getAttribute('data') || el.getAttribute('data-letter'));
+    if (d && /^[A-Za-z]$/.test(d.trim())) return d.trim().toUpperCase();
+    const t = norm(el.innerText);
+    let m = t.match(/^([A-Za-z])\s*[\.\、\:：\)\）]/) || t.match(/^([A-Za-z])\s/);
+    if (m) return m[1].toUpperCase();
+    if (/^[A-Za-z]$/.test(t)) return t.toUpperCase();
+    return t ? t.charAt(0).toUpperCase() : '';
+  };
+
+  const questionNodes = () => {
+    const sel = '.questionLi, .TiMu, div[id^="question"][typename], .questionItem, .question-item, '
+      + 'div[class*="TiMu"], .zy-question, .tiku-question, li[data-questionid], li[data-qid]';
+    let nodes = [...document.querySelectorAll(sel)];
+    nodes = nodes.filter((n) => {
+      const t = norm(n.innerText);
+      if (t.length < 6) return false;
+      if (n.querySelector('.answerBg,input[type=radio],input[type=checkbox],textarea,input[type=text],[contenteditable=true],iframe[id^=ueditor]')) return true;
+      if (n.querySelector('.rightAnswerContent,.stuAnswerContent,[class*=rightAnswer],[class*=stuAnswer],[class*=analysis],[class*=jieda]')) return true;
+      if (/\/view|YiPiYue|selectWorkQuestion|answerDetail|studentstudy/.test(location.href)) return true;
+      if (/[?？]|\(\s*\)|（\s*）|【\s*】/.test(t) && t.length < 1600) return true;
+      return false;
+    });
+    // 兜底：章节页/题库页常无标准 class，按"1.【单选题】..."题号文本识别最小容器
+    if (!nodes.length) {
+      nodes = [...document.querySelectorAll('div,li,section,article')].filter((n) => {
+        const t = norm(n.innerText);
+        return /^\d+\s*[.、．]\s*【?\s*(单选题|多选题|判断题|填空题|简答题|不定项选择题|多项选择)/.test(t) && t.length < 2000;
+      });
+    }
+    nodes = nodes.filter((n) => !nodes.some((o) => o !== n && n.contains(o)));
+    return nodes;
+  };
+
+  const optionsOf = (node) => {
+    if (node.querySelector('.answerBg')) {
+      return [...node.querySelectorAll('.answerBg')].map((o) => {
+        const num = o.querySelector('.num_option, .num_option_dx');
+        const body = o.querySelector('.answer_p') || o;
+        return { el: o, letter: letterOf(num) || letterOf(o), text: norm(body.innerText) };
+      });
+    }
+    const ins = [...node.querySelectorAll('input[type=radio],input[type=checkbox]')];
+    if (ins.length) {
+      return ins.map((inp) => {
+        const box = inp.closest('li') || inp.closest('label') || inp.parentElement;
+        return { el: inp, letter: letterOf(box), text: norm(box && box.innerText), _input: inp };
+      });
+    }
+    return [...node.querySelectorAll('li,p,div')].filter((e) => /^[A-Za-z]\s*[\.\、\:：）\)]/.test(norm(e.innerText)))
+      .slice(0, 8).map((e) => ({ el: e, letter: letterOf(e), text: norm(e.innerText) }));
+  };
+
+  const hiddenAnswer = (node) => {
+    const qid = (node.id || '').replace('question', '');
+    const el = node.querySelector('input#answer' + qid) || node.querySelector('input[name="answer' + qid + '"]');
+    return el ? (el.value || '') : '';
+  };
+
+  const textFields = (node) => [...node.querySelectorAll('textarea,input[type=text],[contenteditable=true]')]
+    .filter((e) => !e.disabled && e.type !== 'hidden');
+
+  // 把"我的答案：A ✓ 25.0 分" / "正确答案：A" 清洗成纯答案 "A"
+  const cleanAns = (s) => {
+    if (!s) return '';
+    const t = norm(s).replace(/^(我的答案|正确答案|标准答案|参考答案|答案)\s*[:：]?\s*/, '');
+    const letters = t.match(/[A-Da-d]{1,6}/g);
+    if (letters) return letters.join('').toUpperCase();
+    const mark = t.match(/[√×对错]{1,4}/);
+    return mark ? mark[0] : t.slice(0, 40);
+  };
+
+  const answerOf = (node) => {
+    const pick = (sel) => { const e = node.querySelector(sel); return e ? norm(e.innerText) : ''; };
+    let right = cleanAns(pick('.rightAnswerContent, .rightAnswer, .correctAnswer, [class*=rightAnswer]'));
+    let mine = cleanAns(pick('.stuAnswerContent, .myAnswer, [class*=stuAnswer], [class*=myAnswer]'));
+    let analysis = pick('.analyzeContent, .analysisContent, .answerAnalysis, [class*=analysis], [class*=jieda], [class*=ji_da]');
+    let score = pick('.totalScore, [class*=totalScore]').replace(/分$/, '').trim();
+    const src = [];
+    if (right) src.push('page-right');
+    if (mine) src.push('page-stu');
+    if (analysis) src.push('page-analysis');
+
+    const correctMarks = [];
+    [...node.querySelectorAll('.answerBg, li, [class*=option], [class*=Option]')].forEach((o) => {
+      const cls = (typeof o.className === 'string' ? o.className : '') + ' ' + (o.getAttribute('data-correct') || '');
+      const label = o.querySelector('.num_option, .num_option_dx') || o;
+      const letter = letterOf(label);
+      const looksRight = /\b(right|correct|true|dui)\b/i.test(cls) || o.getAttribute('data-correct') === 'true';
+      if (looksRight && letter) correctMarks.push(letter);
+    });
+    if (!right && correctMarks.length) { right = correctMarks.join(''); src.push('option-mark'); }
+
+    const full = norm(node.innerText);
+    // 我的答案：截图里是"我的答案：C"，可能带得分"25.0 分"
+    if (!mine) {
+      const m = full.match(/我的答案\s*[:：]\s*([A-Da-d]{1,6}|[√×对错]{1,4})/);
+      if (m) { mine = m[1].toUpperCase(); src.push('inline-mine'); }
+    }
+    if (!right) {
+      const m = full.match(/(?:正确答案|参考答案|标准答案|答案)\s*[:：]?\s*([A-Da-d]{1,4}|[√×对错]{1,4}|[^\s，。；,;]{1,40})/);
+      if (m) { right = m[1].toUpperCase(); src.push('inline-text'); }
+    }
+    // 若题目带"我的答案"且标记正确（绿色对勾/正确），可推断正确答案=我的答案
+    if (!right && mine && /正确|√|对/.test(full) && !/错误|×|错/.test(full)) {
+      right = mine; src.push('inferred-from-mine-correct');
+    }
+    if (!analysis) {
+      const m = full.match(/(?:答案解析|解析|详解|点拨)\s*[:：]?\s*(.{4,600})/);
+      if (m) { analysis = m[1]; src.push('inline-analysis'); }
+    }
+    const hidden = hiddenAnswer(node);
+    if (!right && hidden) { right = hidden.toUpperCase(); src.push('hidden-field'); }
+
+    return {
+      right: right || null, mine: mine || null, analysis: analysis || null,
+      score: score || null, source: [...new Set(src)].join('+') || 'none',
+    };
+  };
+
+  const detectPageType = () => {
+    const url = location.href;
+    const text = (document.body.innerText || '').slice(0, 2000);
+    const nodes = questionNodes();
+    let answerNodes = 0;
+    nodes.forEach((n) => { if (n.querySelector('.rightAnswerContent,[class*=rightAnswer],.stuAnswerContent')) answerNodes++; });
+    if (/\/work\/view|YiPiYue|selectWorkQuestion|answerDetail/.test(url) || answerNodes > 0 || /正确答案|我的答案|答案解析/.test(text)) return 'review';
+    if (/dowork|doHomeWorkNew|doHomework/.test(url)) return 'do';
+    if (/题库|tiku|zujuan|练习|practice|question/.test(url)) return 'bank';
+    if (nodes.length) return 'unknown-with-questions';
+    return 'unknown';
+  };
+
+  const template = () => (document.querySelector('.questionLi') ? 'mooc2' : (document.querySelector('.TiMu') ? 'legacy' : 'generic'));
+
+  const collect = () => {
+    const nodes = questionNodes();
+    const qs = nodes.map((node, i) => {
+      const titleEl = node.querySelector('h3, h2, .mark_name, .Zy_TItle, .Cy_TItle, .qtContent, .TiMuTitle, .questionTitle, [class*=title]');
+      const opts = optionsOf(node);
+      const optTexts = opts.map((o) => o.text);
+      const judge = optTexts.length === 2 && optTexts.every((t) => /^(正确|错误|对|错|√|×|true|false|是|否)$/i.test(t.replace(/^[A-Da-d]\s*[\.\、\:：）\)]\s*/, '')));
+      const type = opts.length
+        ? (judge ? 'judge' : ((node.getAttribute('typename') || '').includes('多选') || opts.some((o) => o._input && o._input.type === 'checkbox') ? 'multi' : 'single'))
+        : 'text';
+      const ans = answerOf(node);
+      const fields = textFields(node);
+      const ue = [...node.querySelectorAll('iframe')].find((f) => /ueditor/i.test(f.id || f.className));
+      return {
+        index: i + 1,
+        qid: (node.id || '').replace('question', ''),
+        typename: (node.getAttribute('typename') || '').trim(),
+        type,
+        question: norm((titleEl || node).innerText).slice(0, 1600),
+        options: opts.map((o) => ({ letter: o.letter, text: o.text })),
+        texts: fields.map((e) => (e.isContentEditable ? norm(e.innerText) : e.value || '')),
+        editorText: ue && ue.contentDocument && ue.contentDocument.body ? norm(ue.contentDocument.body.innerText) : null,
+        answer: ans.right || ans.mine || ans.analysis || ans.score ? ans : null,
+        needsAnswer: !ans.right,
+      };
+    });
+    const withAnswer = qs.filter((q) => q.answer);
+    return {
+      url: location.href, title: document.title, pageType: detectPageType(), template: template(),
+      count: qs.length, answerCount: withAnswer.length,
+      answerSources: [...new Set(withAnswer.map((q) => q.answer.source).filter(Boolean))],
+      error: /长时间没有操作|没有此页面访问权限|重新进入课程|3003/.test((document.body.innerText || '').slice(0, 800))
+        ? 'NO_PERMISSION_3003（会话超时或无访问权限：请在 Edge 重新进入课程后重试）'
+        : (/3004/.test((document.body.innerText || '').slice(0, 500)) ? 'NO_PERMISSION_3004（链接可能缺 enc 或已失效）' : null),
+      questions: qs,
+    };
+  };
+
+  return { norm, letterOf, questionNodes, optionsOf, hiddenAnswer, textFields, answerOf, detectPageType, template, collect };
+}
+
+async function connect() {
+  const browser = await chromium.connectOverCDP(CDP);
+  const ctx = browser.contexts()[0];
+  if (!ctx) throw new Error('CDP 连接无可用 context');
+  return { browser, ctx };
+}
+
+/** 在后台创建标签页（不激活、不抢焦点），避免提取时不断跳出干扰用户正常使用。
+ *  用 CDP 的 Target.createTarget + background:true；失败则降级为普通 newPage。 */
+async function newBackgroundPage(ctx) {
+  try {
+    const browser = ctx.browser();
+    if (!browser || !browser.newBrowserCDPSession) return await ctx.newPage();
+    const before = new Set(ctx.pages());
+    const cdp = await browser.newBrowserCDPSession();
+    let targetId = null;
+    try {
+      const r = await cdp.send('Target.createTarget', { url: 'about:blank', background: true });
+      targetId = r.targetId;
+    } finally {
+      await cdp.detach().catch(() => {});
+    }
+    if (!targetId) return await ctx.newPage();
+    const deadline = Date.now() + 6000;
+    while (Date.now() < deadline) {
+      const added = ctx.pages().find((p) => !before.has(p));
+      if (added) return added;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    try {
+      const cdp2 = await browser.newBrowserCDPSession();
+      await cdp2.send('Target.closeTarget', { targetId });
+      await cdp2.detach().catch(() => {});
+    } catch (_) {}
+  } catch (_) {}
+  return await ctx.newPage();
+}
+
+/** 保存当前浏览器登录态（含会话 cookie），下次启动可直接注入，避免重复扫码 */
+async function saveAuth() {
+  try {
+    const { browser, ctx } = await connect();
+    const state = await ctx.storageState();
+    fs.writeFileSync(AUTH_FILE, JSON.stringify(state), 'utf8');
+    await browser.close().catch(() => {});
+    return { ok: true, cookies: (state.cookies || []).length, file: AUTH_FILE };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+
+/** 把已保存的登录态注入当前浏览器 context */
+async function restoreAuth() {
+  try {
+    if (!fs.existsSync(AUTH_FILE)) return { ok: false, error: '尚无已保存的登录态' };
+    const state = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
+    const { browser, ctx } = await connect();
+    const cookies = (state.cookies || []).filter((c) => /chaoxing\.com$/.test(c.domain));
+    if (cookies.length) await ctx.addCookies(cookies);
+    await browser.close().catch(() => {});
+    return { ok: true, cookies: cookies.length };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+
+/** 给页面挂上自动关闭 alert/confirm 的监听（detect 多终端提示是 alert，会卡住提取）
+ *  options.accept=true 时点「确认」而不是取消——用于"重新进入课程/访问权限"这类需要确认的提示。 */
+function silenceDialogs(page, options) {
+  const opt = options || {};
+  const handler = async (d) => {
+    try {
+      // 显式指定优先；否则 confirm 默认点「确认」，alert/beforeunload 关闭
+      const accept = typeof opt.accept === 'boolean' ? opt.accept : (d.type() === 'confirm');
+      if (accept) await d.accept();
+      else await d.dismiss();
+    } catch (_) {}
+  };
+  page.on('dialog', handler);
+  return () => page.off('dialog', handler);
+}
+
+/** 检测学习通"长时间没有操作 / 没有访问权限 [3003]"拦截页 */
+function permissionErrorFromText(text) {
+  const t = String(text || '').slice(0, 800);
+  if (/长时间没有操作/.test(t) || /没有此页面访问权限/.test(t) || /重新进入课程/.test(t) || /\[?3003\]?/.test(t)) {
+    return 'NO_PERMISSION_3003（会话超时或无访问权限：请在 Edge 重新进入课程 / 重新登录后重试）';
+  }
+  if (/3004/.test(t)) return 'NO_PERMISSION_3004（链接可能缺 enc 或已失效）';
+  return null;
+}
+
+/* ============ 字体反混淆（学习通用自定义字体把汉字码位换成生僻字） ============
+ * 检测页面里的 font-cxsecret 内嵌字体，调 decipher.py 用字形比对拿到
+ * 乱码字->真实字映射，再把结果对象里所有文本替换回来。每套字体映射随机，
+ * 因此按当前页面字体动态解密。无 Python 环境或解密失败时静默跳过（返回原文）。
+ */
+function findPython() {
+  const cands = [
+    process.env.CX_PYTHON,
+    path.join(process.env.LOCALAPPDATA || '', '..', '..', '.workbuddy', 'binaries', 'python', 'versions'),
+  ].filter(Boolean);
+  // 1) 环境变量指定
+  if (process.env.CX_PYTHON && fs.existsSync(process.env.CX_PYTHON)) return process.env.CX_PYTHON;
+  // 2) 扫描 WorkBuddy 内置 python
+  try {
+    const base = path.join(process.env.USERPROFILE || process.env.HOME || '', '.workbuddy', 'binaries', 'python', 'versions');
+    if (fs.existsSync(base)) {
+      for (const d of fs.readdirSync(base).sort().reverse()) {
+        for (const name of ['python.exe', 'python3.exe']) {
+          const p = path.join(base, d, name);
+          if (fs.existsSync(p)) return p;
+        }
+      }
+    }
+  } catch (_) {}
+  // 3) PATH 里的 python
+  for (const name of ['python', 'python3', 'py']) {
+    try {
+      const out = execFileSync(name, ['-c', 'import sys;print(sys.executable)'], { encoding: 'utf8', timeout: 5000 }).trim();
+      if (out) return name;
+    } catch (_) {}
+  }
+  return null;
+}
+
+let _pyCache;
+function pyBin() { if (_pyCache === undefined) _pyCache = findPython(); return _pyCache; }
+
+/** 从页面所有 frame 里找所有可疑字体（内嵌 base64 或远程 ttf/woff URL） */
+async function findCipherFonts(page) {
+  const out = [];
+  for (const f of page.frames()) {
+    try {
+      const found = await f.evaluate(async () => {
+        let all = '';
+        document.querySelectorAll('style').forEach((s) => { all += '\n' + (s.textContent || ''); });
+        try {
+          for (const sh of document.styleSheets) {
+            let rs; try { rs = sh.cssRules; } catch (_) { continue; }
+            for (const ru of rs) { try { all += '\n' + (ru.cssText || ''); } catch (_) {} }
+          }
+        } catch (_) {}
+        const b64s = [];
+        // 1) 所有内嵌 base64 字体（不依赖 font-family 名字，避免页面改名导致漏抓）
+        const re = /base64,\s*(AAEAAA[A-Za-z0-9+/=\s]*?)(?:['")]|;|\s*$)/gi;
+        let m;
+        while ((m = re.exec(all))) {
+          const b64 = m[1].replace(/\s+/g, '');
+          if (b64.length > 3000) b64s.push(b64);
+        }
+        // 2) 远程字体：@font-face 里带 cxsecret 或 data 的 src URL
+        const urls = [];
+        for (const block of (all.match(/@font-face\s*\{[^}]*\}/gi) || [])) {
+          const u = block.match(/url\(['"]?([^'")]+)['"]?\)/i);
+          if (!u) continue;
+          if (!/cxsecret|data:/i.test(block)) continue;
+          if (!urls.includes(u[1])) urls.push(u[1]);
+        }
+        for (const u of urls) {
+          try {
+            const r = await fetch(u, { credentials: 'include' });
+            if (!r.ok) continue;
+            const buf = await r.arrayBuffer();
+            let s = '';
+            const bytes = new Uint8Array(buf);
+            for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            const b64 = btoa(s);
+            if (b64.length > 3000) b64s.push(b64);
+          } catch (_) {}
+        }
+        return [...new Set(b64s)];
+      });
+      for (const b64 of (found || [])) if (!out.includes(b64)) out.push(b64);
+    } catch (_) {}
+  }
+  return out;
+}
+
+/** 兼容旧调用：取第一个字体 */
+async function findCipherFont(page) {
+  const list = await findCipherFonts(page);
+  return list[0] || null;
+}
+
+/** 调 decipher.py 得到映射（带缓存：同一 base64 只解一次；异步，避免阻塞主进程） */
+const _mapCache = {};
+const _mapPending = {};
+async function decipherMap(fontBase64) {
+  if (_mapCache[fontBase64]) return _mapCache[fontBase64];
+  if (_mapPending[fontBase64]) return _mapPending[fontBase64];
+  const py = pyBin();
+  if (!py || !fs.existsSync(DECIPHER_PY)) return null;
+  _mapPending[fontBase64] = (async () => {
+    try {
+      const { stdout } = await runPythonStdin(py, DECIPHER_PY, { font_base64: fontBase64 }, 30000);
+      const r = JSON.parse(String(stdout).trim().split('\n').pop());
+      if (r && r.ok && r.map) { _mapCache[fontBase64] = r.map; return r.map; }
+    } catch (e) { /* 解密失败保留原文 */ }
+    return null;
+  })();
+  try { return await _mapPending[fontBase64]; }
+  finally { delete _mapPending[fontBase64]; }
+}
+
+/** 列出 fonts/ 里历史抓到的字体（base64），按修改时间倒序 */
+let _cachedFontCache;
+function cachedFontB64s() {
+  if (_cachedFontCache !== undefined) return _cachedFontCache;
+  const out = [];
+  try {
+    if (fs.existsSync(FONT_DIR)) {
+      for (const name of fs.readdirSync(FONT_DIR).filter((n) => /\.ttf$/i.test(n))) {
+        const p = path.join(FONT_DIR, name);
+        try { out.push({ name, b64: fs.readFileSync(p).toString('base64') }); } catch (_) {}
+      }
+    }
+  } catch (_) {}
+  _cachedFontCache = out;
+  return out;
+}
+
+/** 文本里出现的乱码字符集合 */
+function garbledChars(str) {
+  return [...new Set((String(str || '').match(/[\u5460-\u56FF\u6000-\u60FF\u6D00-\u6DFF\u8620-\u86FF\u9000-\u9FFF]/g) || []))];
+}
+
+/** 简单可读度评分：常见汉字/词出现越多，越可能解密正确 */
+function readability(str) {
+  const common = '的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严龙飞系确率利息数据时间系统处理正确错误答案选下列一个可以进行因为所以如果操作系统进程内存文件设备磁盘调度算法缓冲是否';
+  let n = 0;
+  for (const c of common) if (str.includes(c)) n++;
+  return n;
+}
+
+/**
+ * 为样本挑最佳解密映射：优先当前页在线字体；失败时用 fonts/ 缓存字体逐个试，
+ * 按“覆盖的乱码字符数 + 还原后可读度”打分，避免用错字体把正常文字也改坏。
+ */
+async function chooseDecipherMap(sample, liveB64) {
+  const garbled = garbledChars(sample);
+  if (!garbled.length) return null;
+  const liveList = Array.isArray(liveB64) ? liveB64 : (liveB64 ? [liveB64] : []);
+  const candidates = [];
+  for (const b64 of liveList) candidates.push({ b64, live: true });
+  for (const c of cachedFontB64s()) candidates.push({ ...c, live: false });
+  // 并行解多个候选字体（限并发 3，避免同时起太多 python），显著缩短后台耗时
+  const maps = new Array(candidates.length).fill(null);
+  for (let i = 0; i < candidates.length; i += 3) {
+    const batch = candidates.slice(i, i + 3);
+    const got = await Promise.all(batch.map((c) => decipherMap(c.b64)));
+    got.forEach((m, j) => { maps[i + j] = m; });
+  }
+  let best = null, bestScore = -1;
+  candidates.forEach((c, i) => {
+    const map = maps[i];
+    if (!map) return;
+    const covered = garbled.filter((ch) => map[ch]).length;
+    if (covered < 2) return;
+    const decoded = String(sample).replace(/[\s\S]/g, (ch) => map[ch] || ch);
+    const score = covered * 100 + readability(decoded);
+    if (score > bestScore) { bestScore = score; best = { map, covered, live: c.live, b64: c.b64 }; }
+  });
+  return best;
+}
+
+/** 把在线抓到的新字体存入 fonts/，供以后离线兜底（异步，不阻塞主进程） */
+async function rememberFont(b64, chapterId) {
+  try {
+    if (!fs.existsSync(FONT_DIR)) fs.mkdirSync(FONT_DIR, { recursive: true });
+    const h = require('crypto').createHash('md5').update(b64).digest('hex').slice(0, 8);
+    const name = `cx_${chapterId || 'page'}_${h}.ttf`;
+    const p = path.join(FONT_DIR, name);
+    if (!fs.existsSync(p)) fs.writeFileSync(p, Buffer.from(b64, 'base64'));
+    const map = await decipherMap(b64);
+    if (map) fs.writeFileSync(p + '.map.json', JSON.stringify(map, null, 2), 'utf8');
+    _cachedFontCache = undefined;
+  } catch (_) {}
+}
+
+/** 递归替换对象里所有字符串字段中的乱码字 */
+function applyMapDeep(obj, map) {
+  if (!map || !Object.keys(map).length) return obj;
+  const repl = (s) => (typeof s === 'string' ? s.replace(/[\s\S]/g, (c) => map[c] || c) : s);
+  const walk = (v) => {
+    if (typeof v === 'string') return repl(v);
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const k of Object.keys(v)) o[k] = walk(v[k]);
+      return o;
+    }
+    return v;
+  };
+  return walk(obj);
+}
+
+/** 粗略判断字符串是否含乱码（生僻字被当汉字用的迹象） */
+function looksGarbled(str) {
+  if (typeof str !== 'string' || str.length < 4) return false;
+  // 这些是学习通常见加密码位段；出现 2 个以上即认为需要解密
+  const m = str.match(/[\u5460-\u56FF\u6000-\u60FF\u6D00-\u6DFF\u8620-\u86FF\u9000-\u9FFF]/g);
+  return m ? m.length >= 2 : false;
+}
+
+/** 在单个 frame 里执行 collect；失败返回 null */
+async function collectFrame(frame) {
+  try {
+    return await frame.evaluate((s) => {
+      const h = eval('(' + s + ')')();
+      return h.collect();
+    }, pageLib.toString());
+  } catch (_) { return null; } // 跨域/未加载完的 frame 跳过
+}
+
+/** 统计某 page 所有 frame（含 iframe）的题目总数 */
+async function framesQuestionCount(page) {
+  let total = 0;
+  for (const f of page.frames()) {
+    try {
+      const n = await f.evaluate((s) => { try { return eval('(' + s + ')')().questionNodes().length; } catch { return 0; } }, pageLib.toString()).catch(() => 0);
+      total += n || 0;
+    } catch (_) {}
+  }
+  return total;
+}
+
+/** 遍历页面及所有 iframe，合并题目（章节页题目在 iframe 里） */
+async function collectAllFrames(page) {
+  const parts = [];
+  for (const f of page.frames()) {
+    const r = await collectFrame(f);
+    if (r && r.count > 0) parts.push({ frameUrl: f.url(), ...r });
+  }
+  let result;
+  if (!parts.length) {
+    // 没有任何 frame 抓到题：返回主文档结果（含诊断信息）
+    result = await collectFrame(page.mainFrame());
+    result = result || { url: page.url(), title: '', pageType: 'unknown', template: 'generic', count: 0, answerCount: 0, answerSources: [], questions: [] };
+  } else {
+    // 只取有题目且题目最多的 frame（章节页会同时有目录 iframe，选题目多的那个）
+    parts.sort((a, b) => b.count - a.count);
+    const best = parts[0];
+    const title = await page.title().catch(() => best.title);
+    result = {
+      url: page.url(),
+      title: title || best.title,
+      pageType: best.pageType,
+      template: best.template,
+      count: parts.reduce((s, p) => s + p.count, 0),
+      answerCount: parts.reduce((s, p) => s + p.answerCount, 0),
+      answerSources: [...new Set(parts.flatMap((p) => p.answerSources || []))],
+      error: parts.find((p) => p.error)?.error || null,
+      framesWithQuestions: parts.map((p) => p.frameUrl),
+      questions: parts.flatMap((p) => p.questions).map((q, i) => ({ ...q, index: i + 1 })),
+    };
+  }
+  // 字体反混淆：若题目文本疑似乱码，优先用当前页字体；失败则用 fonts/ 缓存字体兜底
+  try {
+    const sample = (result.questions || []).map((q) => q.question || '').join(' ');
+    if (looksGarbled(sample)) {
+      const fontList = await findCipherFonts(page);
+      const best = await chooseDecipherMap(sample, fontList);
+      if (best) {
+        result = applyMapDeep(result, best.map);
+        result.deciphered = true;
+        result.decipherCount = Object.keys(best.map).length;
+        result.decipherFrom = best.live ? 'live' : 'cache';
+        if (best.live) await rememberFont(best.b64, (page.url().match(/chapterId=(\d+)/) || [])[1]);
+      } else {
+        result.decipherFailed = true;
+      }
+    }
+  } catch (_) {}
+  // 会话/权限拦截页兜底：即使某 frame 抓到零星内容也优先报明确错误
+  if (!result.error) {
+    const txt = await page.evaluate(() => (document.body && document.body.innerText || '').slice(0, 800)).catch(() => '');
+    const pe = permissionErrorFromText(txt);
+    if (pe) result.error = pe;
+  }
+  return result;
+}
+
+async function checkStatus() {
+  const { browser, ctx } = await connect();
+  let offDialog = () => {};
+  try {
+    const page = ctx.pages().find((p) => /chaoxing|dowork|doHomeWorkNew|\/work\/|studentstudy/.test(p.url())) || ctx.pages()[ctx.pages().length - 1];
+    if (!page) return { loggedIn: false, message: 'Edge 中没有可用页面' };
+    offDialog = silenceDialogs(page);
+    const info = await page.evaluate((s) => {
+      const h = eval('(' + s + ')')();
+      return {
+        url: location.href, title: document.title,
+        loggedIn: !/passport|login/i.test(location.href) && !!document.querySelector('.space-header, .header, [class*=user], [class*=avatar], #ulTopNav'),
+        pageType: h.detectPageType(), template: h.template(), questionCount: h.questionNodes().length,
+      };
+    }, pageLib.toString()).catch(() => null);
+    if (!info) return { loggedIn: false, message: '页面读取失败' };
+    info.iframeQuestionCount = await framesQuestionCount(page);
+    // 兜底：cookie 里有 UID/_uid 即视为可能已登录
+    if (!info.loggedIn) {
+      try {
+        const cs = await ctx.cookies();
+        info.loggedIn = cs.some((c) => /^(UID|_uid|vc3)$/.test(c.name) && /chaoxing\.com$/.test(c.domain));
+        info.byCookie = true;
+      } catch (_) {}
+    }
+    if (info.loggedIn) { await saveAuth(); info.authSaved = true; }
+    return info;
+  } finally { offDialog(); await browser.close().catch(() => {}); }
+}
+
+/**
+ * 章节页自动切换 tab：studentstudy 页默认停在"单元小结"，题目在"作业/测验"tab。
+ * 扫描各 frame 里含"作业/测验/测试/任务"的可点击节点，依次点击直到抓到题。
+ * 只做点击切换 tab，不填写、不提交任何表单。
+ */
+async function huntTabsForQuestions(page, waitMs) {
+  const KEY = /作业|测验|测试|任务|练习|习题|单元测|章节测|课后|答题|试题/;
+  // 收集每个 frame 里的候选按钮（含 iframe 内）
+  const candidates = [];
+  for (const f of page.frames()) {
+    let list = [];
+    try {
+      list = await f.evaluate((keySrc) => {
+        const KEY = new RegExp(keySrc);
+        const out = [];
+        const nodes = [...document.querySelectorAll('a,button,li,span,div,[role=tab],[class*=tab]')];
+        for (const el of nodes) {
+          const t = (el.innerText || '').replace(/\s+/g, ' ').trim();
+          if (!t || t.length > 16 || !KEY.test(t)) continue;
+          // 跳过明显不是切换入口的（超长容器）
+          if (el.children.length > 4) continue;
+          const cls = typeof el.className === 'string' ? el.className : '';
+          if (/disable|gray/.test(cls)) continue;
+          out.push({ text: t });
+        }
+        // 去重
+        const seen = new Set();
+        return out.filter((o) => !seen.has(o.text) && seen.add(o.text)).slice(0, 25);
+      }, KEY.source);
+    } catch (_) { continue; }
+    candidates.push({ frame: f, list });
+  }
+
+  for (const { frame, list } of candidates) {
+    for (const c of list) {
+      try {
+        const clicked = await frame.evaluate((txt) => {
+          const key = new RegExp(txt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          const nodes = [...document.querySelectorAll('a,button,li,span,div,[role=tab],[class*=tab]')];
+          const el = nodes.find((e) => (e.innerText || '').replace(/\s+/g, ' ').trim() === txt);
+          if (!el) return false;
+          el.click();
+          return true;
+        }, c.text);
+        if (!clicked) continue;
+        await page.waitForTimeout(900);
+        if (await framesQuestionCount(page) > 0) return true;
+      } catch (_) {}
+    }
+  }
+  return false;
+}
+
+/** 提取单个链接（新建标签页打开，提取后关闭，不影响用户其它标签）
+ *  options.mode = 'knowledge' 时不点击测验 tab——避免"每节课例题"被跳到章节测验页。
+ */
+async function extractOne(ctx, url, waitMs, options) {
+  options = options || {};
+  const page = await newBackgroundPage(ctx); // 后台静默打开，不跳出干扰用户
+  let offDialog = () => {};
+  try {
+    offDialog = silenceDialogs(page, { accept: !!options.acceptDialog }); // detect/权限提示自动处理，不阻塞
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    // 学习通 3003 拦截页：刷新一次（相当于"重新进入课程"）再读，仍失败则报明确错误
+    let text0 = await page.evaluate(() => (document.body && document.body.innerText || '').slice(0, 800)).catch(() => '');
+    if (permissionErrorFromText(text0)) {
+      await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+      await page.waitForTimeout(1200);
+      text0 = await page.evaluate(() => (document.body && document.body.innerText || '').slice(0, 800)).catch(() => '');
+    }
+    const deadline = Date.now() + Math.max(3000, Number(waitMs) || 12000);
+    while (Date.now() < deadline) {
+      if (await framesQuestionCount(page) > 0) break;
+      await page.waitForTimeout(800);
+    }
+    // 章节页停在"单元小结"这类默认 tab 时，自动点击作业/测验 tab 找题
+    // 知识点模式例外：例题在已批阅 iframe 里，点测验 tab 会跳到无答案的作答页
+    let switched = false;
+    if (options.mode !== 'knowledge' && await framesQuestionCount(page) === 0 && /studentstudy|mycourse|course|chapter/i.test(url)) {
+      switched = await huntTabsForQuestions(page, waitMs);
+      if (switched) {
+        const d2 = Date.now() + Math.min(6000, Math.max(3000, Number(waitMs) || 12000));
+        while (Date.now() < d2) {
+          if (await framesQuestionCount(page) > 0) break;
+          await page.waitForTimeout(700);
+        }
+      }
+    }
+    const data = await collectAllFrames(page);
+    if (/passport|fanyalogin|\/login/i.test(data.url || page.url())) {
+      throw new Error('登录态已失效（页面跳到登录页），请在 Edge 重新登录并点「记住登录」后重试');
+    }
+    if (switched) data.tabSwitched = true;
+    return data;
+  } finally {
+    offDialog();
+    await page.close().catch(() => {});
+  }
+}
+
+/**
+ * 从课程主页"章节"视图(mycourse/stu)的 iframe 里读章节目录树。
+ * 目录项 div[id^=cur] 的 onclick=toOld(courseId, chapterId, clazzId)，
+ * toOld 函数体内含 enc/cpi，可拼出旧版 studentstudy 直达链接（已实测可提取带答案例题）。
+ * 返回 [{title, chapterId, url}]。
+ */
+async function readMycourseChapterTree(seedPage) {
+  // 先切回"章节"视图：作业/考试扫描会把左侧导航切走，导致 iframe 不再是章节目录
+  try {
+    await seedPage.evaluate(() => {
+      const li = [...document.querySelectorAll('li')].find((e) => (e.innerText || '').replace(/\s+/g, ' ').trim() === '章节');
+      if (li) (li.querySelector('a') || li).click();
+    });
+    await seedPage.waitForTimeout(1500);
+  } catch (_) {}
+  const out = [];
+  for (const f of seedPage.frames()) {
+    let furl = '';
+    try { furl = f.url(); } catch (_) { continue; }
+    if (!/studentcourse|mycourse|chapter|content/i.test(furl)) continue;
+    try {
+      const got = await f.evaluate(() => {
+        const nodes = [...document.querySelectorAll('div[id^="cur"][onclick*="toOld"]')];
+        if (!nodes.length) return null;
+        let enc = '', cpi = '';
+        try {
+          const src = window.toOld ? window.toOld.toString() : '';
+          enc = (src.match(/var\s+enc\s*=\s*['"]([^'"]+)['"]/) || [])[1] || '';
+          cpi = (src.match(/var\s+cpi\s*=\s*['"]?(\d+)/) || [])[1] || '';
+        } catch (_) {}
+        const items = nodes.map((e) => {
+          const oc = e.getAttribute('onclick') || '';
+          const m = oc.match(/toOld\(\s*['"](\d+)['"]\s*,\s*['"](\d+)['"]\s*,\s*['"](\d+)['"]/);
+          if (!m) return null;
+          const title = (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/\s*(已完成|未完成|待批阅|进行中|未开始)$/, '').trim();
+          return { title, chapterId: m[2], courseId: m[1], clazzid: m[3] };
+        }).filter(Boolean);
+        return { items, enc, cpi };
+      });
+      if (!got || !got.items.length) continue;
+      for (const it of got.items) {
+        if (!it.title || !it.chapterId) continue;
+        const url = `https://mooc1.chaoxing.com/mycourse/studentstudy?chapterId=${it.chapterId}&courseId=${it.courseId}&clazzid=${it.clazzid}&cpi=${got.cpi}&enc=${got.enc}&mooc2=1&hidetype=0&fanyaVersion=0`;
+        out.push({ title: it.title, chapterId: it.chapterId, url });
+      }
+      if (out.length) break;
+    } catch (_) {}
+  }
+  return out;
+}
+
+/**
+ * 从"章节学习页"(studentstudy) 左侧目录扫描出所有测验/考试/作业类章节的链接。
+ * 返回 [{title, url, chapterId}]，不含当前页自身。
+ * 原理：目录项 span.posCatalog_name 的点击函数是 getTeacherAjax(courseId, clazzId, chapterId)，
+ * 父 div id=cur<chapterId>；用当前页 URL 的其余参数替换 chapterId 即可构造直达链接。
+ */
+async function scanCatalogQuizzes(seedPage, waitMs) {
+  const seedUrl = seedPage.url();
+  if (/passport|fanyalogin|\/login/i.test(seedUrl)) return { ok: false, error: '当前是登录页，请先在 Edge 里登录学习通并打开章节页', items: [] };
+  // 课程主页"章节"视图（mycourse/stu）：目录在 iframe 内，用 toOld 构造链接
+  if (/mycourse\/stu/.test(seedUrl)) {
+    const tree = await readMycourseChapterTree(seedPage);
+    const RE = /测验|考试|测试|小结|作业|习题|练习|试卷|测评|自测/;
+    const items = tree.filter((x) => x.title && RE.test(x.title) && x.title.length <= 40);
+    const seen = new Set();
+    const out = items.filter((x) => !seen.has(x.chapterId) && seen.add(x.chapterId));
+    return { ok: true, items: out };
+  }
+  if (!/studentstudy/.test(seedUrl)) return { ok: false, error: '请先打开一个章节学习页(studentstudy)或课程主页章节视图作为种子', items: [] };
+  const info = await seedPage.evaluate(() => {
+    const items = [];
+    const RE = /测验|考试|测试|小结|作业|习题|练习|试卷|测评|自测/;
+    document.querySelectorAll('.posCatalog_name').forEach((el) => {
+      const title = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!title || !RE.test(title) || title.length > 40) return;
+      const parent = el.closest('div[id^="cur"]');
+      const chapterId = parent ? parent.id.replace('cur', '') : '';
+      const onclick = el.getAttribute('onclick') || '';
+      const m = onclick.match(/getTeacherAjax\(['"](\d+)['"],\s*['"](\d+)[']/);
+      // 从当前 URL 取 courseId/clazzid（更可靠）
+      const cur = location.href.match(/courseId=(\d+)/i);
+      const clazz = location.href.match(/clazzid=(\d+)/i);
+      items.push({ title, chapterId, courseId: m ? m[1] : (cur && cur[1]) || '', clazzid: m && m[2] || (clazz && clazz[1]) || '' });
+    });
+    // 去重
+    const seen = new Set();
+    return { items: items.filter((o) => o.chapterId && !seen.has(o.chapterId) && seen.add(o.chapterId)) };
+  });
+  const { items } = info;
+  const mCourse = seedUrl.match(/courseId=(\d+)/i);
+  const mClazz = seedUrl.match(/clazzid=(\d+)/i);
+  const out = items.map((it) => {
+    const courseId = it.courseId || (mCourse && mCourse[1]) || '';
+    const clazzid = it.clazzid || (mClazz && mClazz[1]) || '';
+    const url = seedUrl
+      .replace(/chapterId=\d+/i, 'chapterId=' + it.chapterId)
+      .replace(/courseId=\d+/i, 'courseId=' + courseId)
+      .replace(/clazzid=\d+/i, 'clazzid=' + clazzid);
+    return { title: it.title, url, chapterId: it.chapterId };
+  });
+  return { ok: true, items: out };
+}
+
+/**
+ * 扫描目录里所有"知识点/课时"（如"3.2 进程状态及转换"），生成链接。
+ * 每个知识点页内会加载已批阅的小测验(selectWorkQuestionYiPiYue)，带正确答案——
+ * 这是"每节课下方例题"的可靠答案来源。排除纯"章节测试/测验/考试"汇总项。
+ * 返回 [{title, url, chapterId}]。
+ */
+async function scanCatalogKnowledge(seedPage) {
+  const seedUrl = seedPage.url();
+  if (/passport|fanyalogin|\/login/i.test(seedUrl)) return { ok: false, error: '当前是登录页，请先在 Edge 里登录学习通并打开章节页', items: [] };
+  // 课程主页"章节"视图（mycourse/stu）：目录在 iframe 内，用 toOld 构造链接
+  if (/mycourse\/stu/.test(seedUrl)) {
+    const tree = await readMycourseChapterTree(seedPage);
+    const EXCLUDE = /(章节测试|章节测验|单元测试|结课考试|期末考试|综合测试|作业|习题|练习|试卷)$|(^|\s)测验$|测试$/;
+    const items = tree.filter((x) => x.title && x.title.length <= 40 && !EXCLUDE.test(x.title));
+    const seen = new Set();
+    const out = items.filter((x) => !seen.has(x.chapterId) && seen.add(x.chapterId));
+    return { ok: true, items: out };
+  }
+  if (!/studentstudy/.test(seedUrl)) return { ok: false, error: '请先打开一个章节学习页(studentstudy)或课程主页章节视图作为种子', items: [] };
+  const info = await seedPage.evaluate(() => {
+    const items = [];
+    const EXCLUDE = /^(章节测试|章节测验|单元测试|结课考试|期末考试|综合测试|作业)$|测验$|测试$/;
+    document.querySelectorAll('.posCatalog_name').forEach((el) => {
+      const title = (el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!title || title.length > 40 || EXCLUDE.test(title)) return;
+      const parent = el.closest('div[id^="cur"]');
+      const chapterId = parent ? parent.id.replace('cur', '') : '';
+      if (!chapterId) return;
+      items.push({ title, chapterId });
+    });
+    const seen = new Set();
+    return { items: items.filter((o) => !seen.has(o.chapterId) && seen.add(o.chapterId)) };
+  });
+  const out = info.items.map((it) => ({
+    title: it.title,
+    chapterId: it.chapterId,
+    url: seedUrl.replace(/chapterId=\d+/i, 'chapterId=' + it.chapterId),
+  }));
+  return { ok: true, items: out };
+}
+
+/**
+ * 扫描课程主页里的"作业"和"考试"列表，生成详情页链接（带正确答案）。
+ * 新版课程页 mycourse/stu 左侧导航含"作业""考试"，内容在 iframe：
+ *   - 作业：mooc2/work/list 里的 li[data] 即 work/task 详情链接（打开后跳 work/view）
+ *   - 考试：exam-list 里的 div[onclick*=viewExamAnswer(examId,answerId)]，
+ *           构造 reVersionPaperMarkContentNew?id=answerId 批改页（带答案）
+ * 会临时切换左侧导航到"作业""考试"以加载对应 iframe，完成后恢复原 tab。
+ * 返回 { ok, items:[{kind,title,url}], homework, exams }。
+ */
+async function scanHomeworkExams(seedPage, waitMs) {
+  const seedUrl = seedPage.url();
+  if (/passport|fanyalogin|\/login/i.test(seedUrl)) return { ok: false, error: '当前是登录页，请先登录学习通', items: [] };
+  if (!/mycourse\/stu|studentstudy/.test(seedUrl)) return { ok: false, error: '请先在 Edge 打开课程主页（网址含 mycourse/stu 或 studentstudy）', items: [] };
+  const wait = Math.max(1500, Math.min(6000, Number(waitMs) || 3000));
+  const items = [];
+  const cM = seedUrl.match(/courseId=(\d+)/i) || seedUrl.match(/courseid=(\d+)/i);
+  const lM = seedUrl.match(/classId=(\d+)/i) || seedUrl.match(/clazzid=(\d+)/i);
+  const cpiM = seedUrl.match(/cpi=(\d+)/i);
+  const courseId = cM && cM[1], classId = lM && lM[1], cpi = cpiM && cpiM[1];
+
+  const clickNav = async (label) => seedPage.evaluate((lb) => {
+    const li = [...document.querySelectorAll('li')].find((e) => (e.innerText || '').replace(/\s+/g, ' ').trim() === lb);
+    if (!li) return false;
+    (li.querySelector('a') || li).click();
+    return true;
+  }, label).catch(() => false);
+
+  // 找含指定 URL 特征的 frame，读列表项
+  const readFrame = async (re, fn) => {
+    for (const f of seedPage.frames()) {
+      if (!re.test(f.url())) continue;
+      try { return await f.evaluate(fn); } catch (_) { return null; }
+    }
+    return null;
+  };
+
+  // 1) 作业：work/list 的 li[data]
+  await clickNav('作业'); await seedPage.waitForTimeout(wait);
+  const hw = await readFrame(/work\/list/, () => {
+    return [...document.querySelectorAll('li[data]')].map((e) => {
+      const data = e.getAttribute('data') || '';
+      if (!/work\/(task|view)/.test(data)) return null;
+      const label = (e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+      // "未开始"的作业会跳到 dowork 作答页，没有答案；只有已完成/待批阅才有批阅页答案
+      const noAnswer = /未开始/.test(label);
+      let title = label.split(/\s*;\s*/)[0].trim() || (e.innerText || '').replace(/\s+/g, ' ').trim().split(/\s+(未开始|已完成|待批阅)/)[0];
+      return { title, url: data, noAnswer };
+    }).filter(Boolean);
+  });
+  let skippedHomework = 0;
+  if (hw) {
+    const seen = new Set();
+    for (const h of hw) {
+      if (h.noAnswer) { skippedHomework++; continue; } // 未开始的作业无答案，跳过
+      const key = (h.url.match(/workId=(\d+)/) || [])[1] || h.url;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push({ kind: '作业', title: h.title || '作业', url: h.url });
+    }
+  }
+
+  // 2) 考试：exam-list 的 viewExamAnswer(examId,answerId)
+  await clickNav('考试'); await seedPage.waitForTimeout(wait);
+  const ex = await readFrame(/exam-list/, () => {
+    return [...document.querySelectorAll('[onclick*="viewExamAnswer"]')].map((e) => {
+      const oc = e.getAttribute('onclick') || '';
+      const m = oc.match(/viewExamAnswer\(['"](\d+)['"],\s*['"](\d+)['"]\)/);
+      if (!m) return null;
+      const title = (e.innerText || '').replace(/\s+/g, ' ').trim().replace(/\s*(已完成|未完成|待批阅|智能分析)/g, '').trim();
+      return { title, examId: m[1], answerId: m[2] };
+    }).filter(Boolean);
+  });
+  let skippedExams = 0;
+  if (ex) {
+    // 重新读一次带状态的信息（含"待批阅"标记），待批阅的试卷不允许查看，跳过
+    const exWithStatus = await readFrame(/exam-list/, () => {
+      return [...document.querySelectorAll('[onclick*="viewExamAnswer"]')].map((e) => {
+        const oc = e.getAttribute('onclick') || '';
+        const m = oc.match(/viewExamAnswer\(['"](\d+)['"],\s*['"](\d+)['"]\)/);
+        if (!m) return null;
+        const li = e.closest('li');
+        const status = (li && li.innerText || e.innerText || '').replace(/\s+/g, ' ');
+        return { answerId: m[2], examId: m[1], pending: /待批阅/.test(status) };
+      }).filter(Boolean);
+    }) || ex.map((e) => ({ ...e, pending: false }));
+    const seen = new Set();
+    for (const e of ex) {
+      if (seen.has(e.answerId)) continue;
+      seen.add(e.answerId);
+      const st = exWithStatus.find((x) => x.answerId === e.answerId);
+      if (st && st.pending) { skippedExams++; continue; } // 待批阅不允许查看
+      if (!courseId || !classId) continue;
+      const url = `https://mooc1.chaoxing.com/exam-ans/exam/test/reVersionPaperMarkContentNew?courseId=${courseId}&classId=${classId}&p=1&id=${e.answerId}&ut=s&newMooc=true&qbanksystem=1${cpi ? '&cpi=' + cpi : ''}`;
+      items.push({ kind: '考试', title: e.title || '考试', url, examId: e.examId, answerId: e.answerId });
+    }
+  }
+
+  // 恢复到原 tab（作业）
+  await clickNav('作业').catch(() => {});
+  return {
+    ok: true, items,
+    homework: items.filter((x) => x.kind === '作业').length,
+    exams: items.filter((x) => x.kind === '考试').length,
+    skippedHomework, skippedExams,
+  };
+}
+
+/**
+ * 列出 Edge 当前打开的学习通标签页（标题 + URL），供 GUI 勾选，免去手动粘贴链接。
+ */
+async function listOpenPages() {
+  const { browser, ctx } = await connect();
+  try {
+    const out = [];
+    for (const p of ctx.pages()) {
+      const url = p.url();
+      if (!/chaoxing\.com/i.test(url)) continue;
+      let title = '';
+      try { title = await p.title(); } catch (_) {}
+      out.push({ url, title: title || '（无标题）', index: out.length });
+    }
+    return out;
+  } finally { await browser.close().catch(() => {}); }
+}
+
+/**
+ * 直接从已打开的标签页读取题目（不重新 goto，避免 enc 失效 / 触发风控 / 重复登录）。
+ * pages: 指定要读的 {url,title} 列表；不传则读当前所有含题目的学习通页。
+ * 返回 [{input, ok, data?, error?}, ...]，与 extractBatch 同构。
+ */
+async function extractOpenPages(pages, waitMs, onProgress) {
+  const { browser, ctx } = await connect();
+  const results = [];
+  try {
+    let targets = [];
+    if (Array.isArray(pages) && pages.length) {
+      const normUrl = (u) => (u || '').split('#')[0].replace(/\/+$/, '');
+      for (const sel of pages) {
+        const p = ctx.pages().find((x) => normUrl(x.url()) === normUrl(sel.url)) || ctx.pages().find((x) => x.url() === sel.url);
+        if (p) targets.push(p);
+      }
+    } else {
+      targets = ctx.pages().filter((p) => /studentstudy|dowork|doHomeWork|\/work\/|tiku|question|练习|测验|chapter/i.test(p.url()));
+    }
+    if (!targets.length) targets = ctx.pages().filter((p) => /chaoxing\.com/i.test(p.url()));
+    for (let i = 0; i < targets.length; i++) {
+      const p = targets[i];
+      let offDialog = () => {};
+      try {
+        offDialog = silenceDialogs(p);
+        let n = await framesQuestionCount(p);
+        const deadline = Date.now() + Math.max(3000, Number(waitMs) || 8000);
+        while (n === 0 && Date.now() < deadline) {
+          await p.waitForTimeout(700);
+          n = await framesQuestionCount(p);
+        }
+        if (n === 0 && /studentstudy|mycourse|chapter|course/i.test(p.url())) {
+          if (await huntTabsForQuestions(p, waitMs)) n = await framesQuestionCount(p);
+        }
+        const data = await collectAllFrames(p);
+        if (/passport|fanyalogin|\/login/i.test(data.url || p.url())) {
+          throw new Error('该页面是登录页，请先登录学习通');
+        }
+        data.title = (await p.title().catch(() => '')) || data.title;
+        results.push({ input: p.url(), ok: true, data });
+      } catch (e) {
+        results.push({ input: p.url(), ok: false, error: e.message || String(e) });
+      } finally {
+        offDialog();
+        if (onProgress) onProgress(i + 1, targets.length, p.url());
+      }
+    }
+  } finally { await browser.close().catch(() => {}); }
+  return results;
+}
+
+/**
+ * 批量提取。urls: string[]；onProgress(done,total,label) 回调。
+ * 返回 [{input, ok, data?, error?}, ...]
+ */
+async function extractBatch(urls, options, onProgress) {
+  options = options || {};
+  const { browser, ctx } = await connect();
+  const results = [];
+  const seen = new Set(); // 按"实际落地页 + 首题"去重，避免同一测验被抓十几遍
+  const list = urls.map((u) => String(u).trim()).filter(Boolean);
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const url = list[i];
+      try {
+        const data = await extractOne(ctx, url, options.waitMs || 12000, options);
+        const sig = (data.url || '') + '|' + ((data.questions && data.questions[0] && data.questions[0].question) || '').slice(0, 80);
+        if (seen.has(sig)) {
+          if (onProgress) onProgress(i + 1, list.length, url);
+          continue; // 完全相同的页面不再重复输出
+        }
+        seen.add(sig);
+        results.push({ input: url, ok: true, data });
+      } catch (e) {
+        results.push({ input: url, ok: false, error: e.message || String(e) });
+      }
+      if (onProgress) onProgress(i + 1, list.length, url);
+    }
+  } finally { await browser.close().catch(() => {}); }
+  return results;
+}
+
+function toMarkdown(result, opts) {
+  opts = opts || {};
+  const typeName = { single: '单选', multi: '多选', judge: '判断', text: '填空/简答' };
+  const questions = opts.onlyAnswers
+    ? (result.questions || []).filter((q) => q.answer && q.answer.right)
+    : (result.questions || []);
+  const L = [`# 学习通题目提取结果`, '', `- 页面：${result.url}`, `- 标题：${result.title || ''}`, `- 类型：${result.pageType} / ${result.template}`, `- 题数：${result.count}，页面含答案：${result.answerCount}`, opts.onlyAnswers ? `- 导出：仅含正确答案的题目（${questions.length}/${result.count}）` : '', result.answerSources && result.answerSources.length ? `- 答案来源：${result.answerSources.join('、')}` : '', '---', ''];
+  if (result.error) L.push(`> ${result.error}`, '');
+  questions.forEach((q) => {
+    L.push(`## ${q.index}. [${typeName[q.type] || q.type}] ${q.question || '(题干为空)'}`, '');
+    q.options.forEach((o) => L.push(`- ${o.letter}. ${o.text}`));
+    if (q.options.length) L.push('');
+    if (q.texts && q.texts.some(Boolean)) L.push(`- 已填文本：${q.texts.filter(Boolean).join(' / ')}`, '');
+    if (q.editorText) L.push(`- 编辑器内容：${q.editorText}`, '');
+    if (q.answer) {
+      if (q.answer.right) L.push(`- 正确答案：**${q.answer.right}**`);
+      if (q.answer.mine) L.push(`- 我的答案：${q.answer.mine}`);
+      if (q.answer.score) L.push(`- 得分：${q.answer.score}`);
+      if (q.answer.analysis) L.push(`- 解析：${q.answer.analysis}`);
+      L.push(`- 来源：${q.answer.source}`, '');
+    } else L.push(`- 页面无答案（needsAnswer）`, '');
+  });
+  const todo = questions.filter((q) => q.needsAnswer).map((q) => q.index);
+  if (todo.length) L.push('---', '', `**待作答（页面无答案）：** 第 ${todo.join('、')} 题`);
+  return L.join('\n');
+}
+
+module.exports = { pageLib, connect, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, toMarkdown, collectAllFrames, framesQuestionCount, saveAuth, restoreAuth, huntTabsForQuestions, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, CDP };

@@ -1,0 +1,21 @@
+{
+  "theme": "dark",
+  "lang": "zh-CN",
+  "font": "m",
+  "wait": 9000,
+  "onlyAnswer": true,
+  "notify": true,
+  "dialog": "accept",
+  "waitLevels": { "low": 3000, "mid": 9000, "high": 30000 },
+  "languages": [
+    { "code": "zh-CN", "name": "简体中文", "installer": "zh_CN" },
+    { "code": "zh-TW", "name": "繁體中文", "installer": "zh_TW" },
+    { "code": "en", "name": "English", "installer": "en_US" },
+    { "code": "ja", "name": "日本語", "installer": "ja_JP" }
+  ],
+  "update": {
+    "dir": "updates",
+    "formats": ["zip", "tar.gz"],
+    "manifest": "manifest.json"
+  }
+}
