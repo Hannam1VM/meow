@@ -8,13 +8,13 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 版本说明：[v1.0 beta](版本说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 版本说明：[v1.1 beta](版本说明.md) | 算法说明：[7/6 定理与论文图表](算法说明.md)
 
 </div>
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.0.0--beta-blue)](https://github.com/Hannam1VM/meow)
+[![version](https://img.shields.io/badge/version-1.1.0--beta-blue)](https://github.com/Hannam1VM/meow)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
 [![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
@@ -32,13 +32,14 @@
 6. **后台静默:** 标签在后台打开提取，不打断你正在做的事，完成时有桌面通知。
 7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
 8. **结果归位:** 按课程例题 / 作业 / 考试分类写入 `bin/`，不覆盖项目源码。
+9. **模型驱动延宕:** 统一预测模型按角色/系统参数采样 CDP 操作延宕，总体时间严格控制在基线的 7/6 内；[算法说明](算法说明.md)附论文格式图表与严谨性论证。
 
 ## 快速安装
 
-支持 `Windows x64` 与 `Linux x64`，从 [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.0.0-beta) 下载对应安装包：
+支持 `Windows x64` 与 `Linux x64`，从 [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-beta) 下载对应安装包：
 
-- Windows x64：[MEOW-v1.0.0-beta-Setup-x64.exe](https://github.com/Hannam1VM/meow/releases/download/v1.0.0-beta/MEOW-v1.0.0-beta-Setup-x64.exe)
-- Linux x64：[MEOW-v1.0.0-beta-Linux-x64.tar.gz](https://github.com/Hannam1VM/meow/releases/download/v1.0.0-beta/MEOW-v1.0.0-beta-Linux-x64.tar.gz)
+- Windows x64：[MEOW-v1.1.0-beta-Setup-x64.exe](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Setup-x64.exe)
+- Linux x64：[MEOW-v1.1.0-beta-Linux-x64.tar.gz](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Linux-x64.tar.gz)
 
 
 Windows 双击运行安装包，按向导安装（可选目录，自动创建桌面与开始菜单快捷方式）。
@@ -46,7 +47,7 @@ Windows 双击运行安装包，按向导安装（可选目录，自动创建桌
 Linux 解压后直接运行：
 
 ```shell
-tar -xzf MEOW-v1.0.0-beta-Linux-x64.tar.gz
+tar -xzf MEOW-v1.1.0-beta-Linux-x64.tar.gz
 cd meow-linux-x64 && chmod +x meow && ./meow
 ```
 

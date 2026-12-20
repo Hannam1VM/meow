@@ -1,6 +1,6 @@
 {
   "name": "meow",
-  "version": "1.0.0-beta",
+  "version": "1.1.0-beta",
   "description": "MEOW · 学习通提取器（Mining & Extracting Online Work）—— 只读页面，批量提取题目与答案",
   "main": "main.js",
   "scripts": {
@@ -22,6 +22,10 @@
       "main.js",
       "preload.js",
       "core.js",
+      "delay-model.js",
+      "config/defaults.json",
+      "算法说明.md",
+      "docs/figures/*.svg",
       "index.html",
       "md-render.js",
       "md-view.js",

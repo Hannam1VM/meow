@@ -1,0 +1,148 @@
+{
+  "seed": 20261221,
+  "digits": [
+    9,
+    1,
+    7,
+    8,
+    6,
+    3
+  ],
+  "roleGradient": [
+    {
+      "name": "学霸",
+      "mult": 0.963,
+      "expectedMs": 433.3
+    },
+    {
+      "name": "优等生",
+      "mult": 1.0192,
+      "expectedMs": 458.6
+    },
+    {
+      "name": "中等生",
+      "mult": 1.1,
+      "expectedMs": 494.9
+    },
+    {
+      "name": "中下等生",
+      "mult": 1.1895,
+      "expectedMs": 535.2
+    },
+    {
+      "name": "学困生",
+      "mult": 1.3068,
+      "expectedMs": 588
+    },
+    {
+      "name": "老练老手",
+      "mult": 0.9714,
+      "expectedMs": 437.1
+    }
+  ],
+  "ratioRuns": [
+    {
+      "rep": 1,
+      "kappa": 0.210996,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 2,
+      "kappa": 0.313989,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 3,
+      "kappa": 0.39031,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 4,
+      "kappa": 0.314432,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 5,
+      "kappa": 0.498875,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 6,
+      "kappa": 0.362227,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 7,
+      "kappa": 0.225359,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 8,
+      "kappa": 0.30089,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 9,
+      "kappa": 0.247489,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    },
+    {
+      "rep": 10,
+      "kappa": 0.164833,
+      "sumDelta": 1500,
+      "T": 10500,
+      "ratio": 1.1666666666666667
+    }
+  ],
+  "heartbeat": {
+    "emits": 1,
+    "maxGapS": 0.07,
+    "watchdogS": 60,
+    "watchdogOk": true,
+    "ratio": 1.166667
+  },
+  "invariant": [
+    {
+      "role": "学霸",
+      "actualMs": 2762,
+      "spentMs": 448.3,
+      "ratio": 1.16231,
+      "capRespected": true,
+      "calls": 55
+    },
+    {
+      "role": "中等生",
+      "actualMs": 2761,
+      "spentMs": 447.7,
+      "ratio": 1.162151,
+      "capRespected": true,
+      "calls": 55
+    },
+    {
+      "role": "学困生",
+      "actualMs": 2756,
+      "spentMs": 446.3,
+      "ratio": 1.161938,
+      "capRespected": true,
+      "calls": 55
+    }
+  ]
+}

@@ -8,6 +8,41 @@ const path = require('path');
 const fs = require('fs');
 const { execFileSync, spawn } = require('child_process');
 
+/* ============ CDP 随机参数延宕注入（统一预测模型，见 算法说明.md） ============
+ * 把模型的随机参数公式落到页面各项 CDP 操作上，注入"可期待的实际延宕"。
+ * 由 config.defaults.json 的 cdpDelay 控制：
+ *   enabled:true（默认）→ 按 7/6 定理注入延宕（总量 ≤ T0/6，总体时间 ≤ 7/6·T0），
+ *                         并按心跳节拍切片。角色可用 cdpDelay.role 指定。
+ *   enabled:false → 完全不改变原行为（在 config/defaults.json 中关闭）。
+ */
+let _delayCfg = null;
+function delayCfg() {
+  if (_delayCfg) return _delayCfg;
+  let cfg = {};
+  try { cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'defaults.json'), 'utf8')).cdpDelay || {}; } catch (_) {}
+  _delayCfg = {
+    enabled: cfg.enabled === true,
+    role: cfg.role || '中等生',
+    seed: cfg.seed != null ? cfg.seed : 20261221,
+    expectedOps: cfg.expectedOps || 30,
+  };
+  return _delayCfg;
+}
+/** 用延迟模型包装一个 page/frame；返回注入器（未启用返回 null） */
+function attachDelay(target, waitMs, isFrame) {
+  const c = delayCfg();
+  if (!c.enabled) return null;
+  try {
+    const DM = require('./delay-model');
+    const di = new DM.BudgetInjector({
+      baseTotalMs: Math.max(3000, Number(waitMs) || 9000),
+      expectedOps: c.expectedOps, roleName: c.role, seed: c.seed,
+    });
+    DM.wrapPageBudget(target, di, { isFrame: !!isFrame });
+    return di;
+  } catch (_) { return null; }
+}
+
 /** 异步执行 python 脚本并通过 stdin 传入 JSON（execFile 不支持 input，改用 spawn 手写 stdin） */
 function runPythonStdin(py, script, payload, timeoutMs) {
   return new Promise((resolve, reject) => {
@@ -763,6 +798,7 @@ async function huntTabsForQuestions(page, waitMs) {
 async function extractOne(ctx, url, waitMs, options) {
   options = options || {};
   const page = await newBackgroundPage(ctx); // 后台静默打开，不跳出干扰用户
+  const _delay = attachDelay(page, waitMs, false); // CDP 操作注入模型延宕（默认启用，见 config.cdpDelay）
   let offDialog = () => {};
   try {
     offDialog = silenceDialogs(page, { accept: !!options.acceptDialog }); // detect/权限提示自动处理，不阻塞
@@ -797,6 +833,7 @@ async function extractOne(ctx, url, waitMs, options) {
       throw new Error('登录态已失效（页面跳到登录页），请在 Edge 重新登录并点「记住登录」后重试');
     }
     if (switched) data.tabSwitched = true;
+    if (_delay) data.delayModel = _delay.summary(); // 附带延宕注入小结（7/6 上限校验）
     return data;
   } finally {
     offDialog();
@@ -1195,4 +1232,4 @@ function toMarkdown(result, opts) {
   return L.join('\n');
 }
 
-module.exports = { pageLib, connect, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, toMarkdown, collectAllFrames, framesQuestionCount, saveAuth, restoreAuth, huntTabsForQuestions, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, pythonBin: pyBin, CDP };
+module.exports = { pageLib, connect, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, toMarkdown, collectAllFrames, framesQuestionCount, saveAuth, restoreAuth, huntTabsForQuestions, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, delayCfg, attachDelay, pythonBin: pyBin, CDP };
