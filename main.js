@@ -1,11 +1,13 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, Notification } = require('electron');
-const { spawn } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const core = require('./core');
+const I18N = require('./main-i18n');
+const M = (key, params) => I18N.t(key, params);
 
 let win = null;
 let splash = null;
@@ -19,6 +21,14 @@ const APP_SRC = fs.existsSync(path.join(APP_DIR, 'resources', 'app', 'main.js'))
   : __dirname;
 // 更新包默认查找目录
 const UPDATE_DIR = path.join(APP_DIR, 'updates');
+// 用户自定义浏览器路径（配置不全的终端可手动指定，不写入源码目录）
+const ENV_FILE = path.join(app.getPath('userData'), 'meow-env.json');
+function readEnvCfg() { try { return JSON.parse(fs.readFileSync(ENV_FILE, 'utf8')); } catch (_) { return {}; } }
+function writeEnvCfg(o) {
+  try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(ENV_FILE, JSON.stringify({ ...readEnvCfg(), ...o }, null, 2)); return true; }
+  catch (_) { return false; }
+}
+ipcMain.handle('set-language', (event, lang) => { I18N.setLang(lang); return { ok: true }; });
 
 function createSplash() {
   splash = new BrowserWindow({
@@ -102,12 +112,26 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 
 function findEdge() {
+  const custom = readEnvCfg().browserPath;
   const candidates = [
+    custom, process.env.CX_EDGE,
     process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Microsoft/Edge/Application/msedge.exe'),
     process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Microsoft/Edge/Application/msedge.exe'),
     process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Microsoft/Edge/Application/msedge.exe'),
-  ];
-  return candidates.find((p) => p && fs.existsSync(p)) || null;
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  ].filter(Boolean);
+  const found = candidates.find((p) => { try { return fs.existsSync(p); } catch (_) { return false; } });
+  if (found) return found;
+  // 注册表兜底：HKLM / HKCU App Paths（配置不全的终端常能在这里找到）
+  try {
+    for (const hive of ['HKLM', 'HKCU']) {
+      const out = execFileSync('reg', ['query', `${hive}\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\msedge.exe`, '/ve'], { encoding: 'utf8', timeout: 3000, windowsHide: true });
+      const m = out.match(/REG_SZ\s+(.+?)\s*$/m);
+      if (m && fs.existsSync(m[1].trim())) return m[1].trim();
+    }
+  } catch (_) {}
+  return null;
 }
 
 function portReady() {
@@ -120,9 +144,9 @@ function portReady() {
 
 // 直接启动带调试端口的 Edge（不再依赖 .bat，避免 shell.openPath 对批处理不可靠）
 ipcMain.handle('launch-edge', async () => {
-  if (await portReady()) return { ok: true, message: '调试端口已就绪，请直接在已打开的 Edge 里登录学习通。' };
+  if (await portReady()) return { ok: true, message: M('msg.edgeReady') };
   const edge = findEdge();
-  if (!edge) return { ok: false, message: '未找到 Edge 浏览器，请确认已安装 Microsoft Edge。' };
+  if (!edge) return { ok: false, message: M('msg.edgeNotFound'), code: 'edge_not_found' };
   const profile = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'cx-edge-profile');
   try { fs.mkdirSync(profile, { recursive: true }); } catch (_) {}
   try {
@@ -134,16 +158,96 @@ ipcMain.handle('launch-edge', async () => {
       'https://i.chaoxing.com',
     ], { detached: true, stdio: 'ignore' });
     child.unref();
-  } catch (e) { return { ok: false, message: '启动 Edge 失败：' + e.message }; }
+  } catch (e) { return { ok: false, message: M('msg.edgeFail', { e: e.message }) }; }
   for (let i = 0; i < 15; i++) {
     await new Promise((r) => setTimeout(r, 1000));
     if (await portReady()) {
       const restored = await core.restoreAuth();
-      const tail = restored.ok ? `已自动恢复上次登录态（${restored.cookies} 项 cookie）。` : '请在窗口里扫码登录一次，之后会自动记住。';
-      return { ok: true, message: 'Edge 已启动。' + tail };
+      const tail = restored.ok ? M('msg.edgeAuthRestored', { n: restored.cookies }) : M('msg.edgeAuthHint');
+      return { ok: true, message: M('msg.edgeStarted') + tail };
     }
   }
-  return { ok: false, message: 'Edge 已启动但调试端口未就绪。若你之前开过这个专用 Edge，请关闭所有 Edge 窗口后重试。' };
+  return { ok: false, message: M('msg.edgeNoPort') };
+});
+
+/* ==================== 环境与部署 ==================== */
+function pyDepsOk(py) {
+  return new Promise((resolve) => {
+    if (!py) return resolve(false);
+    let done = false;
+    try {
+      const c = spawn(py, ['-c', 'import numpy, PIL, fontTools; print("OK")'], { windowsHide: true });
+      const timer = setTimeout(() => { if (!done) { done = true; c.kill(); resolve(false); } }, 8000);
+      let out = '';
+      c.stdout.on('data', (d) => { out += d.toString(); });
+      c.on('error', () => { if (!done) { done = true; clearTimeout(timer); resolve(false); } });
+      c.on('close', () => { if (!done) { done = true; clearTimeout(timer); resolve(/OK/.test(out)); } });
+    } catch (_) { resolve(false); }
+  });
+}
+ipcMain.handle('env-info', async () => {
+  const py = core.pythonBin ? core.pythonBin() : null;
+  let fontMaps = 0;
+  try { fontMaps = fs.readdirSync(path.join(APP_SRC, 'fonts')).filter((f) => /\.map\.json$/i.test(f)).length; } catch (_) {}
+  return {
+    ok: true,
+    browser: findEdge(), browserPath: (readEnvCfg().browserPath || ''),
+    cdp: await portReady(), python: py, deps: await pyDepsOk(py), fontMaps,
+    appDir: APP_DIR, binDir: BIN_DIR, userData: app.getPath('userData'),
+  };
+});
+ipcMain.handle('pick-browser', async () => {
+  const res = await dialog.showOpenDialog(win, {
+    title: M('msg.pickBrowserTitle'),
+    filters: [{ name: 'Browser', extensions: ['exe'] }],
+    properties: ['openFile'],
+  });
+  if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
+  const p = res.filePaths[0];
+  if (!fs.existsSync(p)) return { ok: false, message: M('msg.browserFail', { p }) };
+  writeEnvCfg({ browserPath: p });
+  return { ok: true, path: p, message: M('msg.browserSaved', { p }) };
+});
+ipcMain.handle('set-browser-path', async (event, p) => {
+  if (!p || !fs.existsSync(p)) return { ok: false, message: M('msg.browserFail', { p: p || '' }) };
+  writeEnvCfg({ browserPath: p });
+  return { ok: true, path: p, message: M('msg.browserSaved', { p }) };
+});
+// 一键部署解密环境：pip 安装 numpy / Pillow / fontTools（有 Python 时）
+ipcMain.handle('deploy-decipher', async () => {
+  const py = core.pythonBin ? core.pythonBin() : null;
+  if (!py) return { ok: false, message: M('msg.deployHint') };
+  return new Promise((resolve) => {
+    let done = false, out = '';
+    const finish = (ok, extra) => { if (done) return; done = true; resolve({ ok, message: ok ? M('msg.deployOk', { n: 'numpy / Pillow / fontTools' }) : M('msg.deployFail') + (extra || '') }); };
+    try {
+      const c = spawn(py, ['-m', 'pip', 'install', 'numpy', 'Pillow', 'fonttools'], { windowsHide: true });
+      const timer = setTimeout(() => { c.kill(); finish(false, 'timeout'); }, 180000);
+      c.stdout.on('data', (d) => { out += d.toString(); });
+      c.stderr.on('data', (d) => { out += d.toString(); });
+      c.on('error', (e) => { clearTimeout(timer); finish(false, e.message); });
+      c.on('close', (code) => { clearTimeout(timer); finish(code === 0, out.slice(-600)); });
+    } catch (e) { finish(false, e.message); }
+  });
+});
+ipcMain.handle('open-app-dir', async () => { try { await shell.openPath(APP_DIR); return { ok: true, path: APP_DIR }; } catch (e) { return { ok: false, error: e.message }; } });
+ipcMain.handle('clear-app-data', async () => {
+  const removed = [];
+  for (const p of [path.join(APP_SRC, '.cx-auth.json'), path.join(__dirname, '.cx-auth.json'), ENV_FILE]) {
+    try { if (fs.existsSync(p)) { fs.unlinkSync(p); removed.push(p); } } catch (_) {}
+  }
+  return { ok: true, removed, message: removed.length ? M('msg.clearDataDone') : M('msg.noClearData') };
+});
+ipcMain.handle('open-uninstaller', async () => {
+  // 打包版通常把卸载程序放在上级目录（NSIS 安装目录）
+  const candidates = [
+    path.join(APP_DIR, 'Uninstall MEOW.exe'), path.join(APP_DIR, 'uninstall.exe'),
+    path.join(APP_DIR, '..', 'Uninstall MEOW.exe'), path.join(APP_DIR, '..', 'uninstall.exe'),
+  ];
+  const exe = candidates.find((p) => { try { return fs.existsSync(p); } catch (_) { return false; } });
+  if (!exe) return { ok: false, message: 'PORTABLE' };
+  try { spawn(exe, [], { detached: true, stdio: 'ignore' }).unref(); return { ok: true, path: exe }; }
+  catch (e) { return { ok: false, error: e.message }; }
 });
 
 // 手动保存/恢复登录态
@@ -168,7 +272,7 @@ ipcMain.handle('scan-catalog', async () => {
     const { browser, ctx } = await core.connect();
     try {
       const seed = ctx.pages().find((p) => /studentstudy|mycourse\/stu/.test(p.url()));
-      if (!seed) return { ok: false, error: '请先在 Edge 里打开章节学习页或课程主页章节视图' };
+      if (!seed) return { ok: false, error: M('msg.noSeed') };
       const off = core.silenceDialogs(seed);
       const r = await core.scanCatalogQuizzes(seed);
       off();
@@ -183,7 +287,7 @@ ipcMain.handle('scan-knowledge', async () => {
     const { browser, ctx } = await core.connect();
     try {
       const seed = ctx.pages().find((p) => /studentstudy|mycourse\/stu/.test(p.url()));
-      if (!seed) return { ok: false, error: '请先在 Edge 里打开章节学习页或课程主页章节视图' };
+      if (!seed) return { ok: false, error: M('msg.noSeed') };
       const off = core.silenceDialogs(seed);
       const r = await core.scanCatalogKnowledge(seed);
       off();
@@ -198,7 +302,7 @@ ipcMain.handle('scan-homework-exams', async () => {
     const { browser, ctx } = await core.connect();
     try {
       const seed = ctx.pages().find((p) => /mycourse\/stu|studentstudy/.test(p.url()));
-      if (!seed) return { ok: false, error: '请先在 Edge 打开课程主页（网址含 mycourse/stu 或 studentstudy）' };
+      if (!seed) return { ok: false, error: M('msg.noSeedHome') };
       const off = core.silenceDialogs(seed);
       const r = await core.scanHomeworkExams(seed);
       off();
@@ -250,7 +354,7 @@ ipcMain.handle('extract', async (event, urls, waitMs, mode, opts) => {
 // 保存结果到文件（用户选目录）
 ipcMain.handle('save-file', async (event, defaultName, content) => {
   const res = await dialog.showSaveDialog(win, {
-    title: '保存提取结果',
+    title: M('msg.saveTitle'),
     defaultPath: path.join(app.getPath('documents'), defaultName),
     filters: [
       { name: 'Markdown', extensions: ['md'] },
@@ -339,8 +443,8 @@ ipcMain.on('confirm-quit', () => {
 // 桌面通知：提取完成后在右下角弹出（点击可恢复窗口）
 ipcMain.handle('notify', async (event, opts) => {
   try {
-    if (!Notification.isSupported()) return { ok: false, error: '系统不支持桌面通知' };
-    const title = (opts && opts.title) || 'MEOW · 提取完成';
+    if (!Notification.isSupported()) return { ok: false, error: M('msg.noNotify') };
+    const title = (opts && opts.title) || M('msg.notifyTitle');
     const body = (opts && opts.body) || '';
     const n = new Notification({ title, body, silent: false, urgency: 'normal' });
     n.on('click', () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } });
@@ -353,9 +457,9 @@ ipcMain.handle('notify', async (event, opts) => {
 // 读取本地 md 文件（拖拽打开 / 打开文件）
 ipcMain.handle('read-md-file', async (event, filePath) => {
   try {
-    if (!filePath) return { ok: false, error: '未提供文件路径' };
+    if (!filePath) return { ok: false, error: M('msg.noPath') };
     const p = path.resolve(filePath);
-    if (!/\.(md|markdown|txt)$/i.test(p)) return { ok: false, error: '仅支持 .md / .txt 文件' };
+    if (!/\.(md|markdown|txt)$/i.test(p)) return { ok: false, error: M('msg.onlyMd') };
     const content = fs.readFileSync(p, 'utf8');
     return { ok: true, content, name: path.basename(p), filePath: p };
   } catch (e) { return { ok: false, error: e.message }; }
@@ -364,7 +468,7 @@ ipcMain.handle('read-md-file', async (event, filePath) => {
 // 选择本地 md 文件
 ipcMain.handle('pick-md-file', async () => {
   const res = await dialog.showOpenDialog(win, {
-    title: '打开 Markdown 文件',
+    title: M('msg.openMdTitle'),
     filters: [{ name: 'Markdown / 文本', extensions: ['md', 'markdown', 'txt'] }],
     properties: ['openFile'],
   });
@@ -418,7 +522,7 @@ ipcMain.handle('update-info', async () => {
 // 选择更新包文件
 ipcMain.handle('pick-update-package', async () => {
   const res = await dialog.showOpenDialog(win, {
-    title: '选择更新包',
+    title: M('msg.pickUpdateTitle'),
     filters: [{ name: '更新包', extensions: ['zip', 'tar.gz', 'gz'] }],
     properties: ['openFile'],
   });
@@ -431,7 +535,7 @@ ipcMain.handle('pick-update-package', async () => {
 // 应用更新包：解压覆盖到 APP_SRC，然后重启
 ipcMain.handle('apply-update', async (event, pkgPath) => {
   try {
-    if (!pkgPath || !fs.existsSync(pkgPath)) return { ok: false, error: '更新包不存在' };
+    if (!pkgPath || !fs.existsSync(pkgPath)) return { ok: false, error: M('msg.updateMissing') };
     const tmp = path.join(os.tmpdir(), 'meow-update-' + Date.now());
     fs.mkdirSync(tmp, { recursive: true });
 
@@ -463,7 +567,7 @@ ipcMain.handle('apply-update', async (event, pkgPath) => {
       }
     };
     copyDir(root, APP_SRC);
-    return { ok: true, target: APP_SRC, message: '更新已应用，请在 3 秒后自动重启' };
+    return { ok: true, target: APP_SRC, message: M('msg.applyUpdateTitle') };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 

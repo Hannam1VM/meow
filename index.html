@@ -304,6 +304,7 @@
   .set-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--hairline-soft);}
   .set-row:last-child{border-bottom:none;}
   .set-row .label{flex:1;} .set-row .label .t{color:var(--ink);font-size:13.5px;font-weight:600;} .set-row .label .d{color:var(--mute);font-size:11.5px;margin-top:3px;}
+  .env-hint{color:var(--mute);font-size:11px;max-width:230px;line-height:1.5;} .env-hint.warn{color:#e0a63a;} .env-hint.ok{color:var(--primary-soft);}
   .seg{display:flex;border:1px solid var(--hairline);border-radius:6px;overflow:hidden;}
   .seg button{border:none;border-radius:0;padding:6px 13px;background:var(--canvas);color:var(--mute);font-size:12px;}
   .seg button+button{border-left:1px solid var(--hairline);} .seg button.act{background:var(--primary);color:var(--on-primary);font-weight:600;}
@@ -344,7 +345,7 @@
 
 <!-- 顶部工具栏 -->
 <div class="toolbar">
-  <span class="brand" data-tip="MEOW · 学习通提取器 —— 只读页面，不填写、不提交">
+  <span class="brand" data-i18n-tip="brand.tip">
     <img class="logo" src="app.png" alt="MEOW"><span>MEOW</span><span class="sub" data-i18n="brand.sub">提取器</span>
   </span>
   <span class="sep"></span>
@@ -382,15 +383,15 @@
       </div>
     </div>
     <div class="run-wrap">
-      <button class="run-tri" id="btnRun" data-tip="执行提取" data-k="F10"><svg class="ic f" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></button>
+      <button class="run-tri" id="btnRun" data-i18n-tip="run.tip" data-k="F10"><svg class="ic f" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></button>
       <span class="tip" id="runTip">执行提取 "全部"<span class="kbd">F10</span></span>
     </div>
     <button class="stop-btn" id="btnStop" data-i18n-tip="run.stop.tip" disabled><svg class="ic f" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
   </div>
   <div class="winbtns">
-    <button id="winMin" data-tip="最小化" aria-label="最小化"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-    <button id="winMax" data-tip="最大化 / 还原" aria-label="最大化"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
-    <button id="winClose" class="wb-close" data-tip="关闭" aria-label="关闭"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button id="winMin" data-i18n-tip="win.min.tip" aria-label="Minimize"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="winMax" data-i18n-tip="win.max.tip" aria-label="Maximize"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
+    <button id="winClose" class="wb-close" data-i18n-tip="win.close.tip" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 </div>
 
@@ -409,20 +410,20 @@
     <div class="pane-head" data-pane="tree"><span data-i18n="tree.title">项目</span><span class="spacer"></span>
       <span class="mini" id="btnExportAll" data-i18n-tip="tree.exportAll.tip"><span data-i18n="tree.exportAll">导出全部</span></span>
       <span class="mini" id="btnClearRes" data-i18n-tip="tree.clear.tip"><span data-i18n="tree.clear">清空</span></span>
-      <span class="ph-btn" data-detach="tree" data-tip="拖出为独立窗口"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
+      <span class="ph-btn" data-detach="tree" data-i18n-tip="panel.detach"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
     </div>
-    <div id="tree" class="pane-body"><div class="empty-tree" id="treeInit">还没有结果。选好运行配置，点提取按钮开始。</div></div>
-    <div class="pane-stub" id="stubTree"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span>项目面板已拖出为独立窗口</span><span class="mini" data-dock="tree" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
+    <div id="tree" class="pane-body"><div class="empty-tree" id="treeInit" data-i18n="empty.init">还没有结果。选好运行配置，点提取按钮开始。</div></div>
+    <div class="pane-stub" id="stubTree"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span data-i18n="panel.stub.tree">项目面板已拖出为独立窗口</span><span class="mini" data-dock="tree" data-i18n="panel.dock" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
   </div>
   <div class="splitter vsplit" data-target="workPane" data-dir="h"></div>
 
   <!-- 工作区 / MD 阅读器 -->
   <div class="work" id="workPane">
     <div class="pane-head" data-pane="editor"><span data-i18n="md.openTitle">MD 阅读器</span><span class="spacer"></span>
-      <span class="ph-btn" data-detach="editor" data-tip="拖出为独立窗口"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
+      <span class="ph-btn" data-detach="editor" data-i18n-tip="panel.detach"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
     </div>
     <div class="mdbar">
-      <button id="btnOpenMd" data-tip="打开本地 md 文件"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="md.openFile">打开文件</span></button>
+      <button id="btnOpenMd" data-i18n-tip="md.openFile.tip"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="md.openFile">打开文件</span></button>
       <span class="mtitle" id="mdTitle"></span>
       <span class="spacer"></span>
       <button id="btnMdPreview" class="act" data-i18n="md.preview">预览</button>
@@ -442,12 +443,12 @@
         <span style="color:var(--primary)" data-i18n="welcome.l7">全程只读页面，不贴链接、不填写、不提交作业。</span>
       </div>
     </div>
-    <div class="pane-stub" id="stubEditor"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span>阅读器已拖出为独立窗口</span><span class="mini" data-dock="editor" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
+    <div class="pane-stub" id="stubEditor"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span data-i18n="panel.stub.editor">阅读器已拖出为独立窗口</span><span class="mini" data-dock="editor" data-i18n="panel.dock" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
 
     <!-- 进度条：放在 MD 阅读器与运行日志之间 -->
     <div class="progstrip" id="progStrip">
       <span class="plabel">提取进度</span>
-      <span class="px-prog" id="pxProg" data-tip="提取进度 · 像素小猫陪你等">
+      <span class="px-prog" id="pxProg" data-i18n-tip="progress.tip">
         <span class="px-track"><i class="px-fill" id="pxFill"></i><span class="px-cat" id="pxCat">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path fill="var(--primary)" d="M2 1h3v2h6V1h3v3h1v9h-2v2H3v-2H1V4h1z"/>
@@ -464,14 +465,14 @@
     <!-- 日志面板 -->
     <div class="logpanel" id="logpanel">
       <div class="pane-head" data-pane="log" style="border-top:none">
-        <span class="livedot" id="liveDot" data-tip="运行时亮起"></span><span data-i18n="log.title">运行日志</span>
+        <span class="livedot" id="liveDot" data-i18n-tip="log.live.tip"></span><span data-i18n="log.title">运行日志</span>
         <span class="spacer"></span>
         <button id="btnClearLog" data-i18n-tip="log.clear.tip"><span data-i18n="log.clear">清屏</span></button>
         <button id="btnToggleLog" data-i18n-tip="log.toggle.tip"><span data-i18n="log.hide">隐藏</span></button>
-        <span class="ph-btn" data-detach="log" data-tip="拖出为独立窗口"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
+        <span class="ph-btn" data-detach="log" data-i18n-tip="panel.detach"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span>
       </div>
       <div class="log" id="log"></div>
-      <div class="pane-stub" id="stubLog" style="height:60px"><span>日志已拖出为独立窗口</span><span class="mini" data-dock="log" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
+      <div class="pane-stub" id="stubLog" style="height:60px"><span data-i18n="panel.stub.log">日志已拖出为独立窗口</span><span class="mini" data-dock="log" data-i18n="panel.dock" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
     </div>
   </div>
 </div>
@@ -483,7 +484,7 @@
   <span class="spacer"></span>
   <label class="chk" data-i18n-tip="onlyAnswer.tip"><input type="checkbox" id="onlyAnswer" checked><span data-i18n="onlyAnswer">仅带答案</span></label>
   <span class="sep"></span>
-  <span class="sitem linkbtn" id="stBin" data-tip="打开 bin 目录">bin/</span>
+  <span class="sitem linkbtn" id="stBin" data-i18n-tip="bin.open.tip">bin/</span>
   <span class="sitem">UTF-8</span><span class="sitem" data-i18n="readonly">只读</span>
 </div>
 
@@ -535,6 +536,13 @@
         <div class="seg" id="segDialog"><button data-val="accept" data-i18n="set.dialog.accept">确认</button><button data-val="dismiss" data-i18n="set.dialog.dismiss">取消</button></div>
       </div>
       <!-- 软件更新模块 -->
+      <div class="set-row">
+        <div class="label"><div class="t" data-i18n="env.title">环境与部署</div><div class="d" data-i18n="env.desc">检查浏览器、调试端口与字体解密环境；配置不全时可一键部署或手动指定路径。</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnOpenEnv" data-i18n="btn.env">环境与部署</button>
+          <button id="btnOpenUninstall" data-i18n="btn.uninstall">卸载</button>
+        </div>
+      </div>
       <div class="set-row" style="display:block">
         <div class="label" style="margin-bottom:6px"><div class="t" data-i18n="update.title">软件更新</div><div class="d" data-i18n="update.desc">选择新的更新包直接更新，无需重新下载完整安装包</div></div>
         <div class="upd-card">
@@ -543,7 +551,7 @@
           <div class="acts">
             <button id="btnPickUpdate"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span data-i18n="update.select">选择更新包</span></button>
             <button id="btnApplyUpdate" disabled><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/></svg><span data-i18n="update.apply">应用更新</span></button>
-            <button id="btnOpenUpdateDir" data-tip="打开更新包目录">更新目录</button>
+            <button id="btnOpenUpdateDir" data-i18n-tip="update.dir.tip"><span data-i18n="update.dir">更新目录</span></button>
           </div>
         </div>
       </div>
@@ -553,6 +561,60 @@
       <span class="spacer"></span>
       <button id="btnCancelSettings" data-i18n="set.cancel">取消</button>
       <button class="btn-primary" id="btnSaveSettings" data-i18n-tip="set.save.tip"><span data-i18n="set.save">保存</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用确认弹窗（绿白自绘，避免系统蓝色弹窗） -->
+<div class="exit-overlay" id="confirmOverlay">
+  <div class="exit-card" role="dialog" aria-modal="true">
+    <div class="exit-mark"><img src="app.png" alt="MEOW"></div>
+    <h2 id="confirmTitle" data-i18n="uninstall.clearData">清除登录态与设置</h2>
+    <p id="confirmBody">—</p>
+    <div class="exit-actions"><button class="exit-stay" id="confirmNo" data-i18n="set.cancel">取消</button><button class="exit-yes" id="confirmYes" data-i18n="set.save">确定</button></div>
+  </div>
+</div>
+
+<!-- 环境与部署页面 -->
+<div class="overlay" id="envOverlay">
+  <div class="settings">
+    <div class="sh"><svg class="ic lg" viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M4 20h16"/></svg><span data-i18n="env.title">环境与部署</span><span class="spacer"></span><button class="ico-btn" id="btnCloseEnv" data-i18n-tip="settings.close">×</button></div>
+    <div class="sb">
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.browser">浏览器</div><div class="d" id="envBrowser">—</div></div><div class="env-hint" id="envBrowserHint"></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.cdp">调试端口 9222</div><div class="d" id="envCdp">—</div></div><div class="env-hint" id="envCdpHint"></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.python">Python 解密环境</div><div class="d" id="envPython">—</div></div><div class="env-hint" id="envPythonHint"></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.deps">解密依赖（numpy / Pillow / fontTools）</div><div class="d" id="envDeps">—</div></div><div class="env-hint" id="envDepsHint"></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.fonts">字体映射缓存</div><div class="d" id="envFonts">—</div></div><div class="env-hint" id="envFontsHint"></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.browserPath">浏览器可执行文件路径</div><div class="d" data-i18n="env.browserPath.ph">留空则自动检测 Edge</div></div>
+        <div style="display:flex;gap:6px"><input id="envBrowserPath" class="set-sel" style="flex:1;min-width:0" placeholder="C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"><button id="btnPickBrowser" data-i18n="env.browse">选择路径</button></div>
+      </div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.appdir">软件目录</div><div class="d" id="envAppDir">—</div></div><button id="btnOpenAppDir" data-i18n="uninstall.openDir">打开软件目录</button></div>
+    </div>
+    <div class="sf">
+      <button id="btnEnvDocs" data-i18n="env.openDocs">打开 Edge 下载页</button>
+      <button id="btnDeployDecipher" data-i18n="env.deploy">一键部署解密环境</button>
+      <span class="spacer"></span>
+      <button id="btnEnvRecheck" data-i18n="env.recheck">重新检测</button>
+      <button class="btn-primary" id="btnEnvSave" data-i18n="set.save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 卸载页面 -->
+<div class="overlay" id="uninstallOverlay">
+  <div class="settings">
+    <div class="sh"><svg class="ic lg" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i18n="uninstall.title">卸载 MEOW</span><span class="spacer"></span><button class="ico-btn" id="btnCloseUninstall" data-i18n-tip="settings.close">×</button></div>
+    <div class="sb">
+      <div class="set-row"><div class="label"><div class="t" data-i18n="uninstall.title">卸载 MEOW</div><div class="d" data-i18n="uninstall.desc">MEOW 为绿色软件，卸载不会删除 bin/ 里的提取结果。</div></div></div>
+      <div class="set-row"><div class="label"><div class="d" data-i18n="uninstall.step1">1. 关闭 MEOW 后删除软件目录即可完成卸载。</div><div class="d" data-i18n="uninstall.step2">2. bin/ 里的提取结果保存在软件目录下，建议先备份。</div><div class="d" data-i18n="uninstall.step3">3. 登录态与设置保存在用户数据目录，可单独清除。</div></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="env.appdir">软件目录</div><div class="d" id="uninstallDir">—</div><div class="d" id="uninstallBin">—</div></div></div>
+    </div>
+    <div class="sf">
+      <button id="btnUninstaller" data-i18n="uninstall.openUninstaller">运行卸载程序</button>
+      <button id="btnUninstallDir" data-i18n="uninstall.openDir">打开软件目录</button>
+      <button id="btnUninstallBin" data-i18n="uninstall.openBin">打开结果目录</button>
+      <span class="spacer"></span>
+      <button id="btnClearAppData" data-i18n="uninstall.clearData">清除登录态与设置</button>
     </div>
   </div>
 </div>
@@ -647,6 +709,7 @@ $('btnSaveSettings').onclick = () => {
   localStorage.setItem('meow_cfg', JSON.stringify(cfg));
   if (window.__i18n) window.__i18n.setLang(newLang);
   cfg.lang = newLang;
+  try { window.api.setLanguage(newLang); } catch (_) {}
   localStorage.setItem('meow_cfg', JSON.stringify(cfg));
   applyCfg(); renderAllText(); renderTree(); renderEditor(); closeSettings();
   log(T('log.settingsSaved'), 'ok');
@@ -655,6 +718,7 @@ $('btnResetSettings').onclick = () => {
   cfg = { ...DEFAULTS };
   localStorage.setItem('meow_cfg', JSON.stringify(cfg));
   if (window.__i18n) window.__i18n.setLang(cfg.lang);
+  try { window.api.setLanguage(cfg.lang); } catch (_) {}
   applyCfg(); renderAllText(); openSettings();
 };
 function renderAllText() {
@@ -666,7 +730,9 @@ function renderAllText() {
   document.querySelector('#segDialog button[data-val=dismiss]').textContent = T('set.dialog.dismiss');
   document.querySelector('#btnOpenMd span').textContent = T('md.openFile');
   document.getElementById('progStrip').querySelector('.plabel').textContent = T('md.progress');
-  document.getElementById('treeInit') && (document.getElementById('treeInit').textContent = (cfg.lang&&cfg.lang!=='zh-CN') ? T('empty.0') : '还没有结果。选好运行配置，点提取按钮开始。');
+  setConfig(currentConfig); // 同步运行配置按钮与悬浮提示
+  $('winMax').setAttribute('data-tip', T($('winMax').dataset.maxed ? 'win.restore.tip' : 'win.max.tip'));
+  // treeInit 的静态文本已由 i18n.apply 同步；无需再按语言硬编码
 }
 
 /* ---------- 等待滑块：自由连续滑动，9000ms 居中（mid 竖线标识），中间有轻微阻尼停顿感 ---------- */
@@ -719,7 +785,7 @@ function shortLabel(label) {
 }
 function setStatus(info) {
   const dot = $('dot'), t = $('statusText');
-  if (info && info.loggedIn) { dot.classList.add('on'); t.textContent = '已登录 · ' + (info.pageType || ''); }
+  if (info && info.loggedIn) { dot.classList.add('on'); t.textContent = T('status.logged') + (info.pageType || ''); }
   else { dot.classList.remove('on'); t.textContent = info ? T('status.notlogged') : T('status.unknown'); }
 }
 function answerOnly() { return $('onlyAnswer') && $('onlyAnswer').checked; }
@@ -740,8 +806,10 @@ function answerCount(r) { return ((r.data && r.data.questions) || []).filter(q =
 function setConfig(key) {
   if (!CONFIGS[key]) return;
   currentConfig = key;
-  $('cfgLabel').textContent = CONFIGS[key].label;
-  $('runTip').innerHTML = T('run.tip') + ' "' + CONFIGS[key].label + '"<span class="kbd">F10</span>';
+  const label = T('config.' + key);
+  $('cfgLabel').textContent = label;
+  $('btnRun').setAttribute('data-tip', T('run.tip') + ' "' + label + '"');
+  $('runTip').innerHTML = T('run.tip') + ' "' + label + '"<span class="kbd">F10</span>';
   document.querySelectorAll('.cfg-item').forEach(el => el.classList.toggle('sel', el.dataset.key === key));
   $('cfgMenu').classList.remove('open'); $('cfgBtn').classList.remove('open');
 }
@@ -832,7 +900,7 @@ function renderTabs() {
   tabs.forEach((t) => {
     const tab = document.createElement('div');
     tab.className = 'tab' + (t.idx === activeTab ? ' act' : '');
-    tab.innerHTML = '<span class="fi">'+ICO_FILE+'</span><span class="nm">'+esc(t.name)+'</span><span class="x" title="关闭标签">×</span>';
+    tab.innerHTML = '<span class="fi">'+ICO_FILE+'</span><span class="nm">'+esc(t.name)+'</span><span class="x" title="'+T('md.closeTab')+'">×</span>';
     tab.onclick = (e) => { if (e.target.classList.contains('x')) { closeTab(t.idx); return; } activeTab = t.idx; renderTabs(); renderEditor(); };
     bar.appendChild(tab);
   });
@@ -918,7 +986,7 @@ window.addEventListener('drop', async (e) => {
   if (!hasFile(e)) return;
   e.preventDefault(); dragDepth = 0; $('dropMask').classList.remove('on');
   const files = [...(e.dataTransfer.files || [])].filter(f => /\.(md|markdown|txt)$/i.test(f.name || f.path || ''));
-  if (!files.length) { log('仅支持 .md / .txt 文件', 'warn'); return; }
+  if (!files.length) { log(T('log.mdOnly'), 'warn'); return; }
   for (const f of files) {
     const p = f.path || (f.getAsFile && f.name);
     const r = await window.api.readMdFile(p);
@@ -1005,19 +1073,19 @@ window.api.onProgress((p) => {
 });
 async function scanTask(task) {
   if (task === 'knowledge') {
-    log('扫描课程目录里的每节课例题…', 'step');
+    log(T('log.scanKnowledge'), 'step');
     const r = await window.api.scanKnowledge();
-    if (!r.ok) { log('课程例题扫描失败：' + r.error, 'err'); return []; }
+    if (!r.ok) { log(T('log.scanKnowledgeFail') + r.error, 'err'); return []; }
     const items = (r.items || []).map(x => ({ ...x, kind: '课程例题' }));
-    log('课程例题：找到 ' + items.length + ' 节', items.length ? 'ok' : 'warn'); return items;
+    log(T('log.knowledgeFound', { n: items.length }), items.length ? 'ok' : 'warn'); return items;
   }
-  log('扫描课程主页的' + (task === 'exam' ? '考试' : '作业') + '列表…', 'step');
-  const r = await window.api.scanHomeworkExams();
-  if (!r.ok) { log('作业/考试扫描失败：' + r.error, 'err'); return []; }
   const want = task === 'exam' ? '考试' : '作业';
+  log(T('log.scanList', { kind: T('config.' + task) }), 'step');
+  const r = await window.api.scanHomeworkExams();
+  if (!r.ok) { log(T('log.scanListFail') + r.error, 'err'); return []; }
   const items = (r.items || []).filter(x => x.kind === want).map(x => ({ ...x, kind: want }));
   const skip = want === '作业' ? r.skippedHomework : r.skippedExams;
-  log(want + '：找到 ' + items.length + ' 项' + (skip ? '（跳过 ' + skip + ' 项：平台不提供答案）' : ''), items.length ? 'ok' : 'warn');
+  log(T('log.itemsFound', { kind: T('config.' + task), n: items.length }) + (skip ? T('log.itemsSkipped', { n: skip }) : ''), items.length ? 'ok' : 'warn');
   return items;
 }
 async function saveNow(label) {
@@ -1029,38 +1097,38 @@ async function saveNow(label) {
 }
 async function runScan() {
   if (running) return;
-  const cfgRun = CONFIGS[currentConfig], label = cfgRun.label;
+  const cfgRun = CONFIGS[currentConfig], label = T('config.' + currentConfig);
   setRunning(true);
   log(T('log.extractStart') + label + T('log.extractStart2'), 'step');
   const out = []; let fatal = '';
   try {
     for (const task of cfgRun.tasks) {
-      if (!running) { log('已停止。', 'warn'); break; }
+      if (!running) { log(T('log.stopped'), 'warn'); break; }
       const items = await scanTask(task); if (!items.length) continue;
-      log('提取 ' + items.length + ' 个' + (task === 'knowledge' ? '课程页' : items[0].kind) + '的题目 / 做题记录 / 正确答案…', 'step');
+      log(T('log.extractPages', { n: items.length, kind: T('log.kind.' + (task === 'knowledge' ? 'knowledge' : task)) }), 'step');
       const urls = items.map(x => x.url);
       const rr = await window.api.extract(urls, Number($('waitMs').value) || 9000, 'knowledge', { acceptDialog: (cfg.dialog || 'accept') === 'accept' });
-      if (!rr.ok) { log('提取失败：' + rr.error, 'err'); fatal = rr.error; continue; }
+      if (!rr.ok) { log(T('log.extractFail') + rr.error, 'err'); fatal = rr.error; continue; }
       const byUrl = new Map(items.map(x => [x.url, x]));
       rr.results.forEach(res => {
         const it = byUrl.get(res.input) || {};
         out.push({ ...res, kind: it.kind || (task === 'knowledge' ? '课程例题' : task === 'exam' ? '考试' : '作业'), label: it.title || '' });
       });
       const got = rr.results.filter(x => x.ok).length;
-      log('完成 ' + task + '：成功 ' + got + '/' + rr.results.length, got ? 'ok' : 'warn');
+      log(T('log.taskDone', { task: T('config.' + task), ok: got, total: rr.results.length }), got ? 'ok' : 'warn');
       results = out.slice(); renderTree(); await saveNow(task);
     }
     results = out; tabs = []; activeTab = null; renderTree(); renderTabs(); renderEditor();
     const okCount = out.filter(x => x.ok).length, qCount = out.reduce((s,x) => s + ((x.data && x.data.count) || 0), 0);
     const summary = T('log.extractDone') + label + '"：' + okCount + ' ' + T('stat.files') + ' / ' + qCount + ' ' + T('stat.questions');
-    log('━━ ' + summary + ' ━━', 'ok'); await saveNow('全部完成');
+    log('━━ ' + summary + ' ━━', 'ok'); await saveNow(T('log.allDone'));
     if ($('bgRun').checked) window.api.notify({ title:'MEOW', body:summary }).catch(() => {});
   } finally {
     setRunning(false); $('progressBar').style.width='0%'; $('pxFill').style.width='0%'; $('pxCat').style.left='5%'; $('progPct').textContent='0%';
   }
 }
 $('btnRun').onclick = runScan;
-$('btnStop').onclick = () => { running = false; log('正在停止…', 'warn'); };
+$('btnStop').onclick = () => { running = false; log(T('log.stopping'), 'warn'); };
 
 /* ---------- 更新模块 ---------- */
 let selectedPkg = null;
@@ -1093,7 +1161,7 @@ $('exitYes').onclick = () => { closeExit(); window.api.confirmQuit(); };
 $('exitOverlay').onclick = (e) => { if (e.target === $('exitOverlay')) closeExit(); };
 /* 自绘窗口按钮：最小化 / 最大化-还原 / 关闭（走退出确认） */
 $('winMin').onclick = () => window.api.minimize();
-$('winMax').onclick = async () => { const r = await window.api.maximize(); if (r && r.maximized) $('winMax').setAttribute('data-tip', '还原'); };
+$('winMax').onclick = async () => { const r = await window.api.maximize(); $('winMax').dataset.maxed = r && r.maximized ? '1' : ''; $('winMax').setAttribute('data-tip', T($('winMax').dataset.maxed ? 'win.restore.tip' : 'win.max.tip')); };
 $('winClose').onclick = () => window.api.requestClose();
 document.addEventListener('keydown', (e) => {
   if (e.key === 'F10') { e.preventDefault(); if (!running) runScan(); }
@@ -1106,12 +1174,12 @@ $('btnToggleLog').onclick = () => {
 };
 $('ibLog').onclick = () => $('btnToggleLog').click();
 $('btnClearRes').onclick = () => { results = []; tabs = []; activeTab = null; renderTree(); renderTabs(); renderEditor(); log(T('log.cleared'), 'info'); };
-$('btnExportAll').onclick = async () => { const list = shownResults(); if (!list.length) { log(T('log.noExport'), 'warn'); return; } await saveNow('手动导出'); };
+$('btnExportAll').onclick = async () => { const list = shownResults(); if (!list.length) { log(T('log.noExport'), 'warn'); return; } await saveNow(T('log.manualExport')); };
 $('stBin').onclick = async () => { const r = await window.api.openBin(); if (r.ok) log('bin/: ' + r.filePath, 'ok'); };
 $('onlyAnswer').onchange = () => { renderTree(); renderEditor(); };
-$('btnStatus').onclick = async () => { log(T('log.checking'), 'info'); const r = await window.api.status(); if (r.ok) { setStatus(r.data); log(r.data.loggedIn ? T('log.loggedIn') : T('log.notLoggedIn'), r.data.loggedIn ? 'ok' : 'err'); } else log('状态检测失败：' + r.error, 'err'); };
-$('btnEdge').onclick = async () => { log(T('log.starting'), 'info'); const r = await window.api.launchEdge(); log(r.message, r.ok ? 'ok' : 'err'); };
-$('btnRemember').onclick = async () => { log(T('log.savingAuth'), 'info'); const r = await window.api.saveAuth(); if (r.ok && r.data.ok) log('已记住登录态（' + r.data.cookies + ' 项）。', 'ok'); else log('保存失败。', 'err'); };
+$('btnStatus').onclick = async () => { log(T('log.checking'), 'info'); const r = await window.api.status(); if (r.ok) { setStatus(r.data); log(r.data.loggedIn ? T('log.loggedIn') : T('log.notLoggedIn'), r.data.loggedIn ? 'ok' : 'err'); } else log(T('log.statusFail') + r.error, 'err'); };
+$('btnEdge').onclick = async () => { log(T('log.starting'), 'info'); const r = await window.api.launchEdge(); log(r.message, r.ok ? 'ok' : 'err'); if (r.code === 'edge_not_found') openEnv(); };
+$('btnRemember').onclick = async () => { log(T('log.savingAuth'), 'info'); const r = await window.api.saveAuth(); if (r.ok && r.data.ok) log(T('log.authSaved', { n: r.data.cookies }), 'ok'); else log(T('log.authFail'), 'err'); };
 $('ibHelp').onclick = () => log(T('log.help'), 'info');
 
 /* 可拖拽分隔条 */
@@ -1171,14 +1239,99 @@ $('ibHelp').onclick = () => log(T('log.help'), 'info');
   window.addEventListener('scroll', () => { if (cur) hide(true); }, true);
 })();
 
+/* ---------- 环境与部署 / 卸载 ---------- */
+function openEnv() { closeSettings(); refreshEnv(); $('envOverlay').classList.add('open'); }
+function closeEnv() { $('envOverlay').classList.remove('open'); }
+function openUninstall() { closeSettings(); refreshUninstall(); $('uninstallOverlay').classList.add('open'); }
+function closeUninstall() { $('uninstallOverlay').classList.remove('open'); }
+$('btnOpenEnv').onclick = openEnv;
+$('btnCloseEnv').onclick = closeEnv;
+$('envOverlay').onclick = (e) => { if (e.target === $('envOverlay')) closeEnv(); };
+$('btnOpenUninstall').onclick = openUninstall;
+$('btnCloseUninstall').onclick = closeUninstall;
+$('uninstallOverlay').onclick = (e) => { if (e.target === $('uninstallOverlay')) closeUninstall(); };
+function envLine(el, hintEl, ok, value, hintKey) {
+  el.textContent = (ok ? T('env.yes') + ' · ' : T('env.no') + ' · ') + (value || '—');
+  hintEl.className = 'env-hint ' + (ok ? 'ok' : 'warn');
+  hintEl.textContent = hintKey ? T(hintKey) : '';
+}
+async function refreshEnv() {
+  let info;
+  try { info = await window.api.envInfo(); } catch (e) { return; }
+  if (!info || !info.ok) return;
+  if (info.browserPath && !$('envBrowserPath').value) $('envBrowserPath').value = info.browserPath;
+  envLine($('envBrowser'), $('envBrowserHint'), !!info.browser, info.browser || '', info.browser ? null : 'env.hint.edge');
+  envLine($('envCdp'), $('envCdpHint'), !!info.cdp, info.cdp ? '9222' : '', info.cdp ? null : 'env.hint.cdp');
+  envLine($('envPython'), $('envPythonHint'), !!info.python, info.python || '', info.python ? null : 'env.hint.python');
+  envLine($('envDeps'), $('envDepsHint'), !!info.deps, info.deps ? 'numpy / Pillow / fontTools' : '', info.deps ? null : 'env.hint.deps');
+  envLine($('envFonts'), $('envFontsHint'), info.fontMaps > 0, String(info.fontMaps || 0), info.fontMaps > 0 ? null : 'env.hint.fonts');
+  $('envAppDir').textContent = info.appDir || '';
+}
+function refreshUninstall() {
+  Promise.all([window.api.envInfo().catch(() => null), window.api.openBin ? Promise.resolve(null) : Promise.resolve(null)]).then(([info]) => {
+    if (info && info.ok) { $('uninstallDir').textContent = info.appDir || ''; $('uninstallBin').textContent = (info.binDir || '') + ' （bin/ 不会被删除）'; }
+  });
+}
+$('btnEnvRecheck').onclick = refreshEnv;
+$('btnPickBrowser').onclick = async () => { const r = await window.api.pickBrowser(); if (r && r.ok) { $('envBrowserPath').value = r.path; log(r.message, 'ok'); refreshEnv(); } };
+$('btnEnvSave').onclick = async () => {
+  const p = $('envBrowserPath').value.trim();
+  const r = await window.api.setBrowserPath(p);
+  log(r.message || T('env.saved'), r.ok ? 'ok' : 'err'); refreshEnv();
+};
+$('btnEnvDocs').onclick = () => window.api.openExternal('https://www.microsoft.com/edge/download');
+$('btnDeployDecipher').onclick = async () => {
+  log(T('env.deploying'), 'step');
+  const r = await window.api.deployDecipher();
+  log(r.message || T('env.deployFail'), r.ok ? 'ok' : 'err'); refreshEnv();
+};
+$('btnOpenAppDir').onclick = () => window.api.openAppDir();
+$('btnUninstallDir').onclick = () => window.api.openAppDir();
+$('btnUninstallBin').onclick = () => window.api.openBin();
+$('btnUninstaller').onclick = async () => {
+  const r = await window.api.openUninstaller();
+  if (!r.ok && r.message === 'PORTABLE') log(T('uninstall.noUninstaller'), 'warn');
+  else if (!r.ok) log(r.error || r.message || '', 'err');
+};
+function askConfirm(titleKey, body) {
+  return new Promise((resolve) => {
+    $('confirmTitle').textContent = T(titleKey);
+    $('confirmBody').textContent = body;
+    $('confirmOverlay').classList.add('open');
+    const done = (v) => { $('confirmOverlay').classList.remove('open'); $('confirmYes').onclick = null; $('confirmNo').onclick = null; resolve(v); };
+    $('confirmYes').onclick = () => done(true);
+    $('confirmNo').onclick = () => done(false);
+  });
+}
+$('confirmOverlay').onclick = (e) => { if (e.target === $('confirmOverlay')) { $('confirmOverlay').classList.remove('open'); } };
+$('btnClearAppData').onclick = async () => {
+  if (!await askConfirm('uninstall.clearData', T('uninstall.confirm'))) return;
+  const r = await window.api.clearAppData();
+  log(r.message || '', r.ok ? 'ok' : 'err');
+};
+
 /* ---------- 初始化 ---------- */
 applyCfg();
-if (window.__i18n) { cfg.lang = cfg.lang || 'zh-CN'; window.__i18n.setLang(cfg.lang); }
+if (window.__i18n) {
+  cfg.lang = cfg.lang || 'zh-CN';
+  // 语言切换时同步动态文本（运行配置按钮、tip、面板占位等）
+  window.__i18n.on(() => { try { renderAllText(); renderTree(); renderEditor(); } catch (_) {} });
+  window.__i18n.setLang(cfg.lang);
+}
+try { window.api.setLanguage(cfg.lang); } catch (_) {}
 renderAllText();
 setConfig('all');
 setMdMode('preview');
 log(T('log.ready'), 'info');
 window.api.status().then(r => { if (r.ok) setStatus(r.data); }).catch(() => {});
+// 启动环境自检：浏览器/调试端口/解密依赖缺失时给出部署提示（不打断使用）
+if (window.api.envInfo) window.api.envInfo().then((env) => {
+  if (!env || !env.ok) return;
+  if (!env.browser) log(T('env.hint.edge'), 'warn');
+  else if (!env.cdp) log(T('env.hint.cdp'), 'warn');
+  if (!env.python) log(T('env.hint.python'), 'warn');
+  else if (!env.deps) log(T('env.hint.deps'), 'warn');
+}).catch(() => {});
 renderTree(); renderTabs(); renderEditor();
 </script>
 </body>

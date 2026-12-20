@@ -26,6 +26,7 @@
       "md-render.js",
       "md-view.js",
       "i18n.js",
+      "main-i18n.js",
       "splash.html",
       "app.png",
       "app.ico",

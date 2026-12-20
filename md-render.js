@@ -10,7 +10,7 @@
       'md.decipherFail':'乱码还原：失败','md.decipherLive':'当前页字体','md.decipherCache':'缓存字体',
       'md.decipherChars':'字','md.decipherFailTip':'未能自动还原（可先打开该页再用「读取已打开页面」）',
       'md.error':'提取失败','md.reason':'原因','md.todo':'待作答（页面无答案）：第','md.todoSuffix':'题',
-      'md.noAnswer':'页面无答案','md.filled':'已填文本','md.editor':'编辑器内容',
+      'md.noAnswer':'页面无答案','md.filled':'已填文本','md.editor':'编辑器内容','md.options':'选项',
       'type.single':'单选','type.multi':'多选','type.judge':'判断','type.text':'填空/简答'
     })[key] || key;
   }
@@ -35,8 +35,15 @@
     if (result.error) L.push('> ' + T('md.error') + '：' + result.error, '');
     questions.forEach((q) => {
       L.push('## ' + q.index + '. [' + (typeName[q.type] || q.type) + '] ' + (q.question || '(题干为空)'), '');
-      (q.options || []).forEach((o) => L.push('- ' + o.letter + '. ' + o.text));
-      if ((q.options || []).length) L.push('');
+      if (q.clozeGroups && q.clozeGroups.length) {
+        q.clozeGroups.forEach((g) => {
+          L.push('- ' + (g.label || T('md.options')) + '：' + (g.options || []).map((o) => o.letter + '. ' + o.text).join('　'));
+        });
+        L.push('');
+      } else {
+        (q.options || []).forEach((o) => L.push('- ' + o.letter + '. ' + o.text));
+        if ((q.options || []).length) L.push('');
+      }
       if (q.texts && q.texts.some(Boolean)) L.push('- ' + T('md.filled') + '：' + q.texts.filter(Boolean).join(' / '), '');
       if (q.editorText) L.push('- ' + T('md.editor') + '：' + q.editorText, '');
       if (q.answer) {

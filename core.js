@@ -72,6 +72,26 @@ function pageLib() {
     return nodes;
   };
 
+  // 完形填空（gestalt）：选项不在 .answerBg / input 里，而在 .mark_gestalt > dl.gestalt_row
+  // 每组 dt=(1) / dd=A. word B. word ...；必须单独解析，否则导出只有答案字母没有单词。
+  const clozeGroupsOf = (node) => {
+    const rows = [...node.querySelectorAll('.mark_gestalt dl, dl.gestalt_row')];
+    if (!rows.length) return [];
+    const out = [];
+    rows.forEach((dl) => {
+      const label = norm((dl.querySelector('dt') || {}).innerText || '').slice(0, 20);
+      // 只认 (1)/(2) 这类题号行，排除「我的答案 / 正确答案」同样用 dl 展示的区块
+      if (!/^\(\d+\)$/.test(label)) return;
+      const opts = [...dl.querySelectorAll('dd')].map((dd) => {
+        const t = norm(dd.innerText || '').replace(/^[A-Da-d]\s*[\.\、\:：）\)]\s*/, '');
+        const m = norm(dd.innerText || '').match(/^([A-Da-d])\s*[\.\、\:：）\)]/);
+        return { letter: (m ? m[1] : '').toUpperCase(), text: t };
+      }).filter((o) => o.text);
+      if (opts.length) out.push({ label, options: opts });
+    });
+    return out;
+  };
+
   const optionsOf = (node) => {
     if (node.querySelector('.answerBg')) {
       return [...node.querySelectorAll('.answerBg')].map((o) => {
@@ -187,11 +207,17 @@ function pageLib() {
     const qs = nodes.map((node, i) => {
       const titleEl = node.querySelector('h3, h2, .mark_name, .Zy_TItle, .Cy_TItle, .qtContent, .TiMuTitle, .questionTitle, [class*=title]');
       const opts = optionsOf(node);
+      const clozeGroups = clozeGroupsOf(node);
+      if (clozeGroups.length && !opts.length) {
+        // 完形填空：把每组选项展开成 A/B/C/D 供字体解密与「仅带答案」判断覆盖到单词
+        clozeGroups.forEach((g) => g.options.forEach((o) => opts.push(o)));
+      }
       const optTexts = opts.map((o) => o.text);
       const judge = optTexts.length === 2 && optTexts.every((t) => /^(正确|错误|对|错|√|×|true|false|是|否)$/i.test(t.replace(/^[A-Da-d]\s*[\.\、\:：）\)]\s*/, '')));
-      const type = opts.length
+      const isCloze = clozeGroups.length > 0;
+      const type = isCloze ? 'text' : (opts.length
         ? (judge ? 'judge' : ((node.getAttribute('typename') || '').includes('多选') || opts.some((o) => o._input && o._input.type === 'checkbox') ? 'multi' : 'single'))
-        : 'text';
+        : 'text');
       const ans = answerOf(node);
       const fields = textFields(node);
       const ue = [...node.querySelectorAll('iframe')].find((f) => /ueditor/i.test(f.id || f.className));
@@ -202,6 +228,7 @@ function pageLib() {
         type,
         question: norm((titleEl || node).innerText).slice(0, 1600),
         options: opts.map((o) => ({ letter: o.letter, text: o.text })),
+        clozeGroups,
         texts: fields.map((e) => (e.isContentEditable ? norm(e.innerText) : e.value || '')),
         editorText: ue && ue.contentDocument && ue.contentDocument.body ? norm(ue.contentDocument.body.innerText) : null,
         answer: ans.right || ans.mine || ans.analysis || ans.score ? ans : null,
@@ -220,7 +247,7 @@ function pageLib() {
     };
   };
 
-  return { norm, letterOf, questionNodes, optionsOf, hiddenAnswer, textFields, answerOf, detectPageType, template, collect };
+  return { norm, letterOf, questionNodes, optionsOf, clozeGroupsOf, hiddenAnswer, textFields, answerOf, detectPageType, template, collect };
 }
 
 async function connect() {
@@ -335,11 +362,27 @@ function findPython() {
       }
     }
   } catch (_) {}
-  // 3) PATH 里的 python
+  // 3) PATH 里的 python / py 启动器（其他终端配置不全时最常见的入口）
   for (const name of ['python', 'python3', 'py']) {
     try {
-      const out = execFileSync(name, ['-c', 'import sys;print(sys.executable)'], { encoding: 'utf8', timeout: 5000 }).trim();
+      const out = execFileSync(name, ['-c', 'import sys;print(sys.executable)'], { encoding: 'utf8', timeout: 5000, windowsHide: true }).trim();
       if (out) return name;
+    } catch (_) {}
+  }
+  // 4) 常见安装路径兜底
+  const roots = [
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'Python'),
+    process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Python'),
+    'C:\\Python313', 'C:\\Python312', 'C:\\Python311', 'C:\\Python310', 'C:\\Python39',
+  ].filter(Boolean);
+  for (const root of roots) {
+    try {
+      for (const d of (fs.existsSync(root) ? fs.readdirSync(root) : []).sort().reverse()) {
+        for (const name of ['python.exe', 'pythonw.exe']) {
+          const p = path.join(root, d, name);
+          if (fs.existsSync(p)) return p;
+        }
+      }
     } catch (_) {}
   }
   return null;
@@ -441,6 +484,25 @@ function cachedFontB64s() {
   return out;
 }
 
+/** 直接读取 fonts/*.map.json 的映射（无需 Python / PIL / numpy，配置不全的终端也能解密已知字体） */
+let _cachedMapCache;
+function cachedMaps() {
+  if (_cachedMapCache !== undefined) return _cachedMapCache;
+  const out = [];
+  try {
+    if (fs.existsSync(FONT_DIR)) {
+      for (const name of fs.readdirSync(FONT_DIR).filter((n) => /\.map\.json$/i.test(n))) {
+        try {
+          const map = JSON.parse(fs.readFileSync(path.join(FONT_DIR, name), 'utf8'));
+          if (map && Object.keys(map).length) out.push({ name, map });
+        } catch (_) {}
+      }
+    }
+  } catch (_) {}
+  _cachedMapCache = out;
+  return out;
+}
+
 /** 常用汉字表（readability 与 looksGarbled 共用） */
 const COMMON_CJK = '的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严龙飞系确率利息数据时间系统处理正确错误答案选下列一个可以进行因为所以如果操作系统进程内存文件设备磁盘调度算法缓冲是否';
 
@@ -468,11 +530,13 @@ async function chooseDecipherMap(sample, liveB64) {
   const candidates = [];
   for (const b64 of liveList) candidates.push({ b64, live: true });
   for (const c of cachedFontB64s()) candidates.push({ ...c, live: false });
+  // 字体映射缓存可直接用，无需 Python；配置不全的终端也能解密已知字体
+  for (const c of cachedMaps()) candidates.push({ name: c.name, map: c.map, cacheOnly: true, live: false });
   // 并行解多个候选字体（限并发 3，避免同时起太多 python），显著缩短后台耗时
   const maps = new Array(candidates.length).fill(null);
   for (let i = 0; i < candidates.length; i += 3) {
     const batch = candidates.slice(i, i + 3);
-    const got = await Promise.all(batch.map((c) => decipherMap(c.b64)));
+    const got = await Promise.all(batch.map((c) => (c.cacheOnly ? Promise.resolve(c.map) : decipherMap(c.b64))));
     got.forEach((m, j) => { maps[i + j] = m; });
   }
   let best = null, bestScore = -1;
@@ -499,6 +563,7 @@ async function rememberFont(b64, chapterId) {
     const map = await decipherMap(b64);
     if (map) fs.writeFileSync(p + '.map.json', JSON.stringify(map, null, 2), 'utf8');
     _cachedFontCache = undefined;
+    _cachedMapCache = undefined;
   } catch (_) {}
 }
 
@@ -1105,8 +1170,16 @@ function toMarkdown(result, opts) {
   if (result.error) L.push(`> ${result.error}`, '');
   questions.forEach((q) => {
     L.push(`## ${q.index}. [${typeName[q.type] || q.type}] ${q.question || '(题干为空)'}`, '');
-    q.options.forEach((o) => L.push(`- ${o.letter}. ${o.text}`));
-    if (q.options.length) L.push('');
+    if (q.clozeGroups && q.clozeGroups.length) {
+      // 完形填空：逐空列出选项单词，而不是只给字母答案
+      q.clozeGroups.forEach((g) => {
+        L.push(`- ${g.label || '选项'}：` + g.options.map((o) => `${o.letter}. ${o.text}`).join('　'));
+      });
+      L.push('');
+    } else {
+      q.options.forEach((o) => L.push(`- ${o.letter}. ${o.text}`));
+      if (q.options.length) L.push('');
+    }
     if (q.texts && q.texts.some(Boolean)) L.push(`- 已填文本：${q.texts.filter(Boolean).join(' / ')}`, '');
     if (q.editorText) L.push(`- 编辑器内容：${q.editorText}`, '');
     if (q.answer) {
@@ -1122,4 +1195,4 @@ function toMarkdown(result, opts) {
   return L.join('\n');
 }
 
-module.exports = { pageLib, connect, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, toMarkdown, collectAllFrames, framesQuestionCount, saveAuth, restoreAuth, huntTabsForQuestions, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, CDP };
+module.exports = { pageLib, connect, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, toMarkdown, collectAllFrames, framesQuestionCount, saveAuth, restoreAuth, huntTabsForQuestions, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, pythonBin: pyBin, CDP };
