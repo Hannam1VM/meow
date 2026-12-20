@@ -573,7 +573,11 @@ function loadCfg() {
 let cfg = loadCfg();
 const SYS_DARK = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function effectiveTheme() { return cfg.theme === 'system' ? (SYS_DARK && SYS_DARK.matches ? 'dark' : 'light') : cfg.theme; }
-function applyTheme() { document.body.dataset.theme = effectiveTheme(); }
+function applyTheme() {
+  const t = effectiveTheme();
+  document.body.dataset.theme = t;
+  try { if (window.api && window.api.setTitleBarTheme) window.api.setTitleBarTheme(t); } catch (_) {}
+}
 if (SYS_DARK) SYS_DARK.addEventListener('change', () => { if (cfg.theme === 'system') applyTheme(); });
 function applyCfg() {
   applyTheme();

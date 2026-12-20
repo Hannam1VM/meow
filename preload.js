@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('api', {
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
   notify: (opts) => ipcRenderer.invoke('notify', opts),
   minimize: () => ipcRenderer.invoke('window-minimize'),
+  setTitleBarTheme: (theme) => ipcRenderer.invoke('set-titlebar-theme', theme),
   onProgress: (cb) => { ipcRenderer.removeAllListeners('progress'); ipcRenderer.on('progress', (e, payload) => cb(payload)); },
   onAskExit: (cb) => { ipcRenderer.on('ask-exit', () => cb()); },
   confirmQuit: () => { ipcRenderer.send('confirm-quit'); },

@@ -100,14 +100,23 @@ function pageLib() {
   const textFields = (node) => [...node.querySelectorAll('textarea,input[type=text],[contenteditable=true]')]
     .filter((e) => !e.disabled && e.type !== 'hidden');
 
-  // 把"我的答案：A ✓ 25.0 分" / "正确答案：A" 清洗成纯答案 "A"
+  // 把"我的答案：A ✓ 25.0 分" / "正确答案：A" 清洗成纯答案
+  // 关键：只有"整个答案本身就是字母选项"时才提取字母；填空/简答的文本答案必须原样保留，
+  // 绝不能用 [A-Da-d] 全局匹配——否则像 "A bald eagle ..." 会被拼成 BAABBAAA... 乱码串。
   const cleanAns = (s) => {
     if (!s) return '';
-    const t = norm(s).replace(/^(我的答案|正确答案|标准答案|参考答案|答案)\s*[:：]?\s*/, '');
-    const letters = t.match(/[A-Da-d]{1,6}/g);
-    if (letters) return letters.join('').toUpperCase();
-    const mark = t.match(/[√×对错]{1,4}/);
-    return mark ? mark[0] : t.slice(0, 40);
+    let t = norm(s).replace(/^(我的答案|正确答案|标准答案|参考答案|答案)\s*[:：]?\s*/, '');
+    // 去掉尾部得分："A  25.0 分" / "confess ✓ 5分"
+    t = t.replace(/\s*[√×✓✗]?\s*\d+(?:\.\d+)?\s*分\s*$/, '').trim();
+    t = t.replace(/\s*[√×✓✗]\s*$/, '').trim();
+    if (!t) return '';
+    // 判断题符号
+    if (/^[√×对错]{1,4}$/.test(t)) return t;
+    // 纯字母选项（去掉分隔符后仅由 A-D 组成，长度 1-8）：A / AB / CAC / A,B
+    const compact = t.replace(/[\s,，、\/|]+/g, '');
+    if (/^[A-Da-d]{1,8}$/.test(compact)) return compact.toUpperCase();
+    // 其余是文本答案（填空/简答/英文句子/中文），原样保留，绝不逐字母提取
+    return t.slice(0, 300);
   };
 
   const answerOf = (node) => {
@@ -134,12 +143,12 @@ function pageLib() {
     const full = norm(node.innerText);
     // 我的答案：截图里是"我的答案：C"，可能带得分"25.0 分"
     if (!mine) {
-      const m = full.match(/我的答案\s*[:：]\s*([A-Da-d]{1,6}|[√×对错]{1,4})/);
-      if (m) { mine = m[1].toUpperCase(); src.push('inline-mine'); }
+      const m = full.match(/我的答案\s*[:：]\s*([^\n\r，。；]{1,120})/);
+      if (m) { mine = cleanAns(m[1]); src.push('inline-mine'); }
     }
     if (!right) {
-      const m = full.match(/(?:正确答案|参考答案|标准答案|答案)\s*[:：]?\s*([A-Da-d]{1,4}|[√×对错]{1,4}|[^\s，。；,;]{1,40})/);
-      if (m) { right = m[1].toUpperCase(); src.push('inline-text'); }
+      const m = full.match(/(?:正确答案|参考答案|标准答案|答案)\s*[:：]?\s*([^\n\r，。；]{1,120})/);
+      if (m) { right = cleanAns(m[1]); src.push('inline-text'); }
     }
     // 若题目带"我的答案"且标记正确（绿色对勾/正确），可推断正确答案=我的答案
     if (!right && mine && /正确|√|对/.test(full) && !/错误|×|错/.test(full)) {
@@ -432,14 +441,17 @@ function cachedFontB64s() {
   return out;
 }
 
-/** 文本里出现的乱码字符集合 */
+/** 常用汉字表（readability 与 looksGarbled 共用） */
+const COMMON_CJK = '的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严龙飞系确率利息数据时间系统处理正确错误答案选下列一个可以进行因为所以如果操作系统进程内存文件设备磁盘调度算法缓冲是否';
+
+/** 文本里出现的乱码候选字符集合（学习通加密字散落在 CJK 各区，放宽到全部 CJK） */
 function garbledChars(str) {
-  return [...new Set((String(str || '').match(/[\u5460-\u56FF\u6000-\u60FF\u6D00-\u6DFF\u8620-\u86FF\u9000-\u9FFF]/g) || []))];
+  return [...new Set((String(str || '').match(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/g) || []))];
 }
 
 /** 简单可读度评分：常见汉字/词出现越多，越可能解密正确 */
 function readability(str) {
-  const common = '的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严龙飞系确率利息数据时间系统处理正确错误答案选下列一个可以进行因为所以如果操作系统进程内存文件设备磁盘调度算法缓冲是否';
+  const common = COMMON_CJK;
   let n = 0;
   for (const c of common) if (str.includes(c)) n++;
   return n;
@@ -507,12 +519,16 @@ function applyMapDeep(obj, map) {
   return walk(obj);
 }
 
-/** 粗略判断字符串是否含乱码（生僻字被当汉字用的迹象） */
+/** 粗略判断字符串是否含乱码：CJK 字里"常用字表之外的生僻字"达 2 个以上即认为需要解密。
+ *  学习通把真实汉字码位随机替换成生僻字，这些生僻字散落在 CJK 各区（含 0x53xx/0x54xx/0x7dxx 等），
+ *  旧版只盯几个固定码位段会漏判，导致字体解密根本不触发。 */
 function looksGarbled(str) {
   if (typeof str !== 'string' || str.length < 4) return false;
-  // 这些是学习通常见加密码位段；出现 2 个以上即认为需要解密
-  const m = str.match(/[\u5460-\u56FF\u6000-\u60FF\u6D00-\u6DFF\u8620-\u86FF\u9000-\u9FFF]/g);
-  return m ? m.length >= 2 : false;
+  const cjk = String(str).match(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/g) || [];
+  if (cjk.length < 3) return false;
+  let rare = 0;
+  for (const c of new Set(cjk)) if (!COMMON_CJK.includes(c)) rare++;
+  return rare >= 2;
 }
 
 /** 在单个 frame 里执行 collect；失败返回 null */
@@ -569,7 +585,7 @@ async function collectAllFrames(page) {
   }
   // 字体反混淆：若题目文本疑似乱码，优先用当前页字体；失败则用 fonts/ 缓存字体兜底
   try {
-    const sample = (result.questions || []).map((q) => q.question || '').join(' ');
+    const sample = (result.questions || []).map((q) => [q.question, q.typename, ...(q.options || []).map((o) => o.text), q.answer && q.answer.right, q.answer && q.answer.mine, q.answer && q.answer.analysis].filter(Boolean).join(' ')).join(' ');
     if (looksGarbled(sample)) {
       const fontList = await findCipherFonts(page);
       const best = await chooseDecipherMap(sample, fontList);

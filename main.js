@@ -46,6 +46,9 @@ function createWindow() {
     title: 'MEOW · 学习通提取器',
     icon: ICON_PATH,
     backgroundColor: '#101010',
+    // 原生标题栏跟随主题：隐藏默认白条，用 titleBarOverlay 画深色/浅色标题栏 + 系统按钮
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#101010', symbolColor: '#c9c9c9', height: 34 },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -216,6 +219,20 @@ ipcMain.handle('extract-open', async (event, pages, waitMs) => {
     });
     return { ok: true, results };
   } catch (e) { return { ok: false, error: e.message }; }
+});
+
+// 标题栏主题跟随（深色/浅色），保持系统窗口按钮与整体风格一致
+ipcMain.handle('set-titlebar-theme', (event, theme) => {
+  try {
+    if (!win || win.isDestroyed()) return { ok: false };
+    const dark = theme !== 'light';
+    win.setTitleBarOverlay({
+      color: dark ? '#101010' : '#f7f8fa',
+      symbolColor: dark ? '#c9c9c9' : '#3a4149',
+      height: 34,
+    });
+    return { ok: true };
+  } catch (_) { return { ok: false }; }
 });
 
 // 批量提取；进度通过 webContents 推送
