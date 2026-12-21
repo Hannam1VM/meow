@@ -492,7 +492,6 @@
     <div class="grow"></div>
     <div class="ib" id="ibDocs" data-i18n-tip="ib.docs"><svg class="ic lg" viewBox="0 0 24 24"><path d="M4 4h7l2 2h7v14H4z"/><path d="M7 10h10M7 14h8"/></svg></div>
     <div class="ib" id="btnSettings" data-i18n-tip="ib.settings"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.8 2.8-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1L4.2 17l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3v-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8L4.2 7 7 4.2l.1.1a1.6 1.6 0 0 0 1.8.3A1.6 1.6 0 0 0 9.9 3V3h4v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1L19.8 7l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21v4h-.2a1.6 1.6 0 0 0-1.4 1z"/></svg></div>
-    <div class="ib" id="ibHelp" data-i18n-tip="ib.help"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.8.6-1.5 1.1-1.5 2.5M12 17h.01"/></svg></div>
   </div>
   <div class="splitter vsplit" data-target="treePane" data-dir="h"></div>
 
@@ -1180,10 +1179,15 @@ function lucianEmpty(filtered) {
 }
 function bindEmptyGo() {
   const go = document.getElementById('emptyGo'); if (!go) return;
+  // 绿色文件夹空态按钮：不再弹出运行配置，改为直接打开「课程与课程发现」
   go.onclick = () => {
     const root = document.getElementById('emptyState'); if (root) root.classList.add('is-done');
-    setTimeout(() => { $('cfgBtn').classList.add('open'); $('cfgMenu').classList.add('open'); }, 420);
+    try { if (window.CatalogPanel && window.CatalogPanel.open) window.CatalogPanel.open(); }
+    catch (e) { console.error('[CatalogPanel] open failed', e); }
   };
+  // 整块插画也可点击打开课程发现（绿色文件夹图标）
+  const ill = document.querySelector('#emptyState .u440-ill');
+  if (ill) { ill.style.cursor = 'pointer'; ill.title = T('cat.title'); ill.onclick = go.onclick; }
 }
 function renderTree() {
   const list = shownResults();
@@ -1493,6 +1497,8 @@ async function runScan() {
   }
 }
 $('btnRun').onclick = runScan;
+// 课程与题目发现：工具栏入口（空态绿色文件夹按钮也走同一 open）
+$('btnCatalog').onclick = () => { try { if (window.CatalogPanel && window.CatalogPanel.open) window.CatalogPanel.open(); } catch (e) { console.error('[CatalogPanel] open failed', e); } };
 // 统一停止：一次点击同时通知主进程中断任何入口（旧扫描 / 课程发现 / 批量提取）
 $('btnStop').onclick = () => {
   window.MeowRuntime.requestStop(T('log.stopping'));
@@ -1570,8 +1576,7 @@ $('btnEdge').onclick = async () => {
   } });
 };
 $('btnRemember').onclick = async () => { log(T('log.savingAuth'), 'info'); const r = await window.api.saveAuth(); if (r.ok && r.data.ok) log(T('log.authSaved', { n: r.data.cookies }), 'ok'); else log(T('log.authFail'), 'err'); };
-$('ibHelp').onclick = () => log(T('log.help'), 'info');
-/* 说明文档：分文件在 MD 阅读器打开（阅读器可拖出独立子窗口） */
+/* 说明文档：使用说明与说明文档合并为单一入口，分文件在 MD 阅读器打开（可拖出独立子窗口） */
 $('ibDocs').onclick = (e) => { e.stopPropagation(); $('docPopover').classList.toggle('open'); };
 $('docPopClose').onclick = () => $('docPopover').classList.remove('open');
 document.querySelectorAll('#docPopover button[data-doc]').forEach(b => b.onclick = async () => {

@@ -1,5 +1,5 @@
 /* ============================================================
- * MEOW · 活体史莱姆 3D 参数图（rose-chart.js）v15 · 黄环眼+双蚊香圈 + 匀速回正 + 点击跳跃 + 眼神跟随 + 无经纬线 + 草履虫分层 + 液泡绕动
+ * MEOW · 活体史莱姆 3D 参数图（rose-chart.js）v16 · 黑色瞳孔+白高光+双蚊香圈 + 匀速回正 + 点击跳跃 + 眼神跟随 + 无经纬线 + 草履虫分层 + 液泡绕动
  * 暴露：window.RoseChart = { create(el, opts) -> instance }
  *
  * 一只「活的」游戏史莱姆：WebGL fragment shader 光线步进（raymarching）
@@ -32,7 +32,7 @@
  * v13：豆豆眼改细长椭圆 + 定时眨眼（每 4.2s 闭合 ~0.2s，纵向压扁成横线）+ 晃动
  *     过快时变旋转「蚊香圈」（晕）——独立 dizzyEnergy 快起慢落(τ=1.5s)，与表面涟漪
  *     的 spinEnergy 解耦；高光晕时隐藏、恢复后渐显；降级 2D 同步眨眼+椭圆。
- * v15：① 眼睛重写——参考图深色眼白 + 明黄环形瞳孔（黄瞳），眼神跟随；晕眩改为参考图「双蚊香圈」
+ * v16：① 眼睛恢复原来的黑色瞳孔 + 白高光（v15 黄环用户反馈不好看），眼神跟随保留；晕眩保留参考图「双蚊香圈」
  *     （两条阿基米德螺旋反向旋转）；眨眼保留。② 惯性回正——拖拽松手后按匀速不变的角速度
  *     RETURN_SPEED=1.9rad/s 回正到正面 HOME(yaw0.58/pitch-0.22)，到位即停，手感恒定可预期。
  *     ③ 点击跳跃——轻点触发向上初速 v0=3.2，重力 g=9.8 积分 + 回弹系数 0.36，上下跳跳。
@@ -386,7 +386,7 @@
     '    float ta = max(dot(sd, normalize(uTouchDir)), 0.0);',
     '    float glow = pow(ta, 18.0) * uTouchAmt;',
     '    col += uSpec * glow * (0.28 + 0.06*sin(ta*36.0 - uTime*7.0));',
-    '    // ---- v15 眼睛重写：参考图「深色眼白 + 明黄环形瞳孔」；晕时参考图「双蚊香圈」----',
+    '    // ---- v16 眼睛：黑色瞳孔 + 白高光（恢复原样）；晕时双蚊香圈 ----',
     '    vec3 FACE = normalize(vec3(0.54, 0.18, 0.82));',             // 脸中心（对齐默认视角 yaw≈0.58/pitch≈-0.22，物体空间固定）
     '    vec3 E_RIGHT = normalize(cross(vec3(0.0,1.0,0.0), FACE));',  // 脸部横向轴
     '    vec3 E_UP = cross(FACE, E_RIGHT);',                          // 脸部纵向轴
@@ -406,27 +406,24 @@
     '    // 晃动过快 -> 双蚊香圈（晕）：旋转能量超过阈值时接管眼睛',
     '    float dizzy = smoothstep(0.28, 0.72, uDizzy);',
     '    blink = mix(blink, 1.0, dizzy);',
-    '    float eyeShade = 0.0;',   // 眼白（深）遮罩
-    '    float ringShade = 0.0;',  // 明黄环形瞳孔遮罩
+    '    float eyeShade = 0.0;',   // 黑色瞳孔遮罩
     '    float spiralShade = 0.0;',// 蚊香线遮罩'
-    '    float hiShade = 0.0;',    // 高光遮罩'
-    '    vec3 YELLOW = vec3(1.0, 0.82, 0.16);',                     // 参考图黄瞳
-    '    // 单眼求值：返回 眼白遮罩 / 黄环遮罩 / 蚊香遮罩 / 高光遮罩（out 参数用局部函数不好传，展开左右眼）',
+    '    float hiShade = 0.0;',    // 白高光遮罩'
+    '    // v16：取消黄环，恢复原来的黑色瞳孔 + 白高光（用户反馈黄环不好看）',
+    '    // 单眼求值：瞳孔 / 蚊香 / 高光（展开左右眼）',
     '    vec2 eL = vec2(dot(sd,E_RIGHT)-dot(EYE_L,E_RIGHT), dot(sd,E_UP)-dot(EYE_L,E_UP));',
     '    float ryL = 0.170 * mix(0.12, 1.0, blink);',
     '    float rxL = 0.088;',
     '    float edL = length(vec2(eL.x/rxL, eL.y/ryL));',
     '    float whiteL = (1.0-smoothstep(0.88,1.10,edL)) * eyeFront;',
-    '    // 黄环：椭圆环带，中心留深色瞳仁；随视线轻微偏移',
-    '    vec2 cL = eL - look*0.020;',
-    '    float rdL = length(vec2(cL.x/(rxL*0.62), cL.y/(ryL*0.70)));',
-    '    float ringL = smoothstep(0.52,0.72,rdL) * (1.0-smoothstep(0.88,1.04,rdL)) * whiteL;',
+    '    // 黑色实心瞳孔（恢复原样）：椭圆整片填充，无黄环',
+
     '    // 蚊香圈：阿基米德螺旋 rr = a + b·ang + 旋转相位，双线',
     '    float angL = atan(eL.y, eL.x+1e-5), rrL = length(eL);',
     '    float spL = (1.0-smoothstep(0.16,0.22,abs(rrL - 0.030*fract((angL + uTime*5.0)/6.2831853) - 0.006))) * whiteL;',
     '    spL += (1.0-smoothstep(0.16,0.22,abs(rrL - 0.030*fract((angL + uTime*5.0 + 3.14159)/6.2831853) - 0.006))) * whiteL;',
     '    vec2 hL = eL - vec2(-0.026, 0.052) - look*0.014;',
-    '    eyeShade=whiteL; ringShade=ringL; spiralShade=spL;',
+    '    eyeShade=whiteL; spiralShade=spL;',
     '    hiShade=(1.0-smoothstep(0.018,0.034,length(hL))) * eyeFront;',
     '    // 右眼',
     '    vec2 eR = vec2(dot(sd,E_RIGHT)-dot(EYE_R,E_RIGHT), dot(sd,E_UP)-dot(EYE_R,E_UP));',
@@ -434,21 +431,19 @@
     '    float rxR = 0.088;',
     '    float edR = length(vec2(eR.x/rxR, eR.y/ryR));',
     '    float whiteR = (1.0-smoothstep(0.88,1.10,edR)) * eyeFront;',
-    '    vec2 cR = eR - look*0.020;',
-    '    float rdR = length(vec2(cR.x/(rxR*0.62), cR.y/(ryR*0.70)));',
-    '    float ringR = smoothstep(0.52,0.72,rdR) * (1.0-smoothstep(0.88,1.04,rdR)) * whiteR;',
+
     '    float angR = atan(eR.y, eR.x+1e-5), rrR = length(eR);',
     '    float spR = (1.0-smoothstep(0.16,0.22,abs(rrR - 0.030*fract((angR + uTime*5.0)/6.2831853) - 0.006))) * whiteR;',
     '    spR += (1.0-smoothstep(0.16,0.22,abs(rrR - 0.030*fract((angR + uTime*5.0 + 3.14159)/6.2831853) - 0.006))) * whiteR;',
     '    vec2 hR = eR - vec2(-0.026, 0.052) - look*0.014;',
-    '    eyeShade=max(eyeShade,whiteR); ringShade=max(ringShade,ringR); spiralShade=max(spiralShade,spR);',
+    '    eyeShade=max(eyeShade,whiteR); spiralShade=max(spiralShade,spR);',
     '    hiShade=max(hiShade,(1.0-smoothstep(0.018,0.034,length(hR))) * eyeFront);',
-    '    // 正常：深色眼白 + 明黄环形瞳孔 + 白高光；晕：双蚊香圈（浅底深线）',
+    '    // 正常：黑色瞳孔 + 白高光；晕：双蚊香圈（浅底深线）',
+    '    vec3 pupil = vec3(0.012, 0.040, 0.030);',
     '    vec3 eyeWhite = vec3(0.055, 0.14, 0.10);',
-    '    col = mix(col, mix(eyeWhite, vec3(0.72,0.86,0.78), dizzy), eyeShade*0.94);',
-    '    col = mix(col, mix(YELLOW, vec3(1.0), 0.25), ringShade*(1.0-dizzy)*0.96);',
+    '    col = mix(col, mix(pupil, eyeWhite, dizzy), eyeShade*0.96);',
     '    col = mix(col, vec3(0.03,0.06,0.05), clamp(spiralShade,0.0,1.0)*dizzy*0.92);',
-    '    col += vec3(1.0) * hiShade * (1.0-dizzy) * (0.66 + 0.34*uBeat);',
+    '    col += vec3(1.0) * hiShade * (1.0-dizzy) * (0.74 + 0.26*uBeat);',
     '    // ---- 活体心跳：整体亮度随心音搏动 ----',
     '    col *= 1.0 + uBeat*0.09;',
     '    col += uSpec * uHit * 0.16;',
@@ -662,7 +657,7 @@
       var sg = ctx2d.createRadialGradient(lx, ly, 0, lx, ly, R*0.62);
       sg.addColorStop(0, 'rgba(255,255,255,' + (0.45 + beat*0.12) + ')'); sg.addColorStop(1, 'rgba(255,255,255,0)');
       ctx2d.fillStyle = sg; ctx2d.beginPath(); ctx2d.arc(lx, ly, R*0.62, 0, Math.PI*2); ctx2d.fill();
-      // v15 眼睛（降级）：深色眼白 + 明黄环形瞳孔 + 双蚊香圈（晕）+ 跟随鼠标 + 定时眨眼
+      // v16 眼睛（降级）：黑色瞳孔 + 白高光 + 双蚊香圈（晕）+ 跟随鼠标 + 定时眨眼
       var bd = (tSec % 4.2) - 2.10;
       var bt = Math.min(1, Math.max(0, (Math.abs(bd)-0.10)/0.10));
       var blinkY = bt*bt*(3-2*bt);   // 1 睁 / 0 闭
@@ -688,11 +683,11 @@
             ctx2d.stroke();
           }
         } else if (blinkY > 0.3) {
-          // 明黄环形瞳孔 + 中心深瞳仁 + 白高光
-          ctx2d.strokeStyle = 'rgba(255,209,41,0.98)'; ctx2d.lineWidth = Math.max(2, R*0.045);
-          ctx2d.beginPath(); ctx2d.ellipse(ex+lookX*0.25, ey+lookY*0.25, erx*0.56, ery*0.58, 0, 0, Math.PI*2); ctx2d.stroke();
+          // 黑色瞳孔 + 白高光（恢复原样）
+          ctx2d.fillStyle = 'rgba(3,12,9,0.94)';
+          ctx2d.beginPath(); ctx2d.ellipse(ex+lookX*0.25, ey+lookY*0.25, erx*0.72, Math.max(ery*0.72, R*0.010), 0, 0, Math.PI*2); ctx2d.fill();
           ctx2d.fillStyle = 'rgba(255,255,255,' + (0.80 + beat*0.20) + ')';
-          ctx2d.beginPath(); ctx2d.arc(ex - erx*0.30, ey - ery*0.30, erx*0.20, 0, Math.PI*2); ctx2d.fill();
+          ctx2d.beginPath(); ctx2d.arc(ex - erx*0.30 + lookX*0.25, ey - ery*0.30 + lookY*0.25, erx*0.22, 0, Math.PI*2); ctx2d.fill();
         }
       });
     }
@@ -917,7 +912,7 @@
     function rotate(dx,dy){ yaw+=dx||0; pitch=clamp(pitch+(dy||0),-1.35,1.35); inertiaX=0; inertiaY=0; returning=true; }
     function refreshTheme(){ applyTheme(); }
     function getVertexScreens(){ return lastScreens.map(function(s){return {key:s.key,idx:s.idx,x:s.x,y:s.y,z:s.z,facing:s.facing};}); }
-    function getVitals(){ return { beatPeriod: BEAT_T, bpm: 60/BEAT_T, beatHz: 1/BEAT_T, breathPeriod: 4.2, spinEnergy: spinEnergy, dizzyEnergy: dizzyEnergy, waveDrivenByBeat: true, layers: 3, droplets: 6, dropletBound: 0.26, eyes: 2, eyeStyle: 'yellow-ring', dizzyStyle: 'twin-spiral', eyeSize: { halfW: 0.088, halfH: 0.170 }, gaze: { x: +gaze.x.toFixed(3), y: +gaze.y.toFixed(3), amount: +gazeAmt.toFixed(3) }, inertia: { x: +inertiaX.toFixed(3), y: +inertiaY.toFixed(3), returnSpeed: RETURN_SPEED, returning: returning, home: { yaw: HOME_YAW, pitch: HOME_PITCH } }, jump: { y: +jumpY.toFixed(4), v: +jumpV.toFixed(4) }, yaw: yaw, pitch: pitch }; }
+    function getVitals(){ return { beatPeriod: BEAT_T, bpm: 60/BEAT_T, beatHz: 1/BEAT_T, breathPeriod: 4.2, spinEnergy: spinEnergy, dizzyEnergy: dizzyEnergy, waveDrivenByBeat: true, layers: 3, droplets: 6, dropletBound: 0.26, eyes: 2, eyeStyle: 'black-pupil-white-highlight', dizzyStyle: 'twin-spiral', eyeSize: { halfW: 0.088, halfH: 0.170 }, gaze: { x: +gaze.x.toFixed(3), y: +gaze.y.toFixed(3), amount: +gazeAmt.toFixed(3) }, inertia: { x: +inertiaX.toFixed(3), y: +inertiaY.toFixed(3), returnSpeed: RETURN_SPEED, returning: returning, home: { yaw: HOME_YAW, pitch: HOME_PITCH } }, jump: { y: +jumpY.toFixed(4), v: +jumpV.toFixed(4) }, yaw: yaw, pitch: pitch }; }
     function destroy(){
       destroyed = true;
       if (raf) root.cancelAnimationFrame(raf);

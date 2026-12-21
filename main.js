@@ -206,7 +206,7 @@ ipcMain.handle('qr-login-fetch', async (_e, opts) => {
 /* ==================== 课程发现 / 批量规划 ==================== */
 ipcMain.handle('discover-courses', async () => {
   const ticket = jobControl.begin('discover');
-  const stopHeartbeat = startHeartbeat(T('heartbeat.discover'));
+  const stopHeartbeat = startHeartbeat(M('heartbeat.discover'));
   try {
     return await catalogDiscovery.discover({
       shouldStop: ticket.shouldStop,
@@ -218,7 +218,7 @@ ipcMain.handle('discover-courses', async () => {
 });
 ipcMain.handle('plan-extraction', async (_e, opts) => {
   const ticket = jobControl.begin('plan');
-  const stopHeartbeat = startHeartbeat(T('heartbeat.plan'));
+  const stopHeartbeat = startHeartbeat(M('heartbeat.plan'));
   try {
     return await catalogDiscovery.plan(Object.assign({}, opts || {}, {
       shouldStop: ticket.shouldStop,
@@ -428,7 +428,7 @@ ipcMain.handle('set-titlebar-theme', (event, theme) => {
 // 批量提取；进度 + 已生成结果实时推送；暂停键对任何入口一致生效
 ipcMain.handle('extract', async (event, urls, waitMs, mode, opts) => {
   const ticket = jobControl.begin(opts && opts.source ? opts.source : 'extract');
-  const stopHeartbeat = startHeartbeat(T('heartbeat.extract'));
+  const stopHeartbeat = startHeartbeat(M('heartbeat.extract'));
   try {
     const results = await core.extractBatch(urls, {
       waitMs, mode, acceptDialog: !!(opts && opts.acceptDialog),

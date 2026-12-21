@@ -76,8 +76,10 @@ async function collectCourses(page, entry, opts) {
       await page.waitForTimeout(Math.min(step, ms - waited));
     }
   }
+  const visitedFolders = new Set();   // 全局按 folder id 去重，防止同一文件夹在各层重复递归
+  const MAX_FOLDERS = 24;             // 安全上限：避免异常 DOM 导致无限展开
   async function walk(folderIds, pathNames, depth) {
-    if (depth > 4 || guard()) return;
+    if (depth > 4 || guard() || visitedFolders.size >= MAX_FOLDERS) return;
     report(pathNames.length ? pathNames.join(' / ') : '课程首页');
     await page.goto(entry, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await visibleWait(1200);
@@ -97,9 +99,8 @@ async function collectCourses(page, entry, opts) {
     report('已发现 ' + out.length + ' 门课程');
     if (opts.onCourses) opts.onCourses(out.slice());
     for (const f of snap.folders) {
-      const key = 'folder:' + folderIds.concat(f.id).join('>');
-      if (seen.has(key)) continue;
-      seen.add(key);
+      if (visitedFolders.has(f.id)) continue;   // 同一文件夹只进一次
+      visitedFolders.add(f.id);
       await walk(folderIds.concat(f.id), pathNames.concat(f.name), depth + 1);
     }
   }
