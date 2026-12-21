@@ -28,3 +28,7 @@ meow-toolbar.png
 # 系统
 .DS_Store
 Thumbs.db
+
+# 安装包超过 GitHub 100MB 限制，仅通过 Releases 分发
+releases/*.exe
+releases/*.tar.gz
