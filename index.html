@@ -1405,6 +1405,7 @@ function setRunning(on) {
     if (on) window.PixelCats.__mount.start(); else window.PixelCats.__mount.stop();
   }
   if (!on) { $('progBeat').classList.remove('on'); $('progBeat').textContent = ''; }
+  try { if (window.MeowRuntime) window.MeowRuntime.setState({ busy: on, source: on ? window.MeowRuntime.state.source : null }); } catch (_) {}
 }
 // 挂载三只像素猫（绿/白/黑，黄瞳，不同速率蹦跳）
 if (window.PixelCats && $('pxCats')) window.PixelCats.__mount = window.PixelCats.mount($('pxCats'), { size: 20 });
