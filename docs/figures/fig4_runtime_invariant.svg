@@ -1,32 +1,347 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="Times New Roman, SimSun, serif">
-<rect width="100%" height="100%" fill="#fff"/>
-<text x="380" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#111">实时运行不变量：S ≤ A/6 保证 T ≤ (7/6)A</text>
-<text x="380" y="418" text-anchor="middle" font-size="12" fill="#111">Figure 4. 三种角色在 55 次包装 CDP 调用下实测 T/A；上限 7/6（虚线）对所有角色成立。</text>
-<rect x="78" y="54" width="630" height="280" fill="none" stroke="#111" stroke-width="1.1"/>
-<line x1="78" y1="334.0" x2="708" y2="334.0" stroke="#d5d5d5" stroke-width="0.7"/>
-<text x="70" y="338.0" text-anchor="end" font-size="11" fill="#111">1</text>
-<line x1="78" y1="274.0" x2="708" y2="274.0" stroke="#d5d5d5" stroke-width="0.7"/>
-<text x="70" y="278.0" text-anchor="end" font-size="11" fill="#111">1.04</text>
-<line x1="78" y1="214.0" x2="708" y2="214.0" stroke="#d5d5d5" stroke-width="0.7"/>
-<text x="70" y="218.0" text-anchor="end" font-size="11" fill="#111">1.08</text>
-<line x1="78" y1="154.0" x2="708" y2="154.0" stroke="#d5d5d5" stroke-width="0.7"/>
-<text x="70" y="158.0" text-anchor="end" font-size="11" fill="#111">1.12</text>
-<line x1="78" y1="84.0" x2="708" y2="84.0" stroke="#d5d5d5" stroke-width="0.7"/>
-<text x="70" y="88.0" text-anchor="end" font-size="11" fill="#111">1.1667</text>
-<line x1="235.5" y1="334" x2="235.5" y2="339" stroke="#111"/>
-<text x="235.5" y="353" text-anchor="middle" font-size="11" fill="#111">学霸</text>
-<line x1="393.0" y1="334" x2="393.0" y2="339" stroke="#111"/>
-<text x="393.0" y="353" text-anchor="middle" font-size="11" fill="#111">中等生</text>
-<line x1="550.5" y1="334" x2="550.5" y2="339" stroke="#111"/>
-<text x="550.5" y="353" text-anchor="middle" font-size="11" fill="#111">学困生</text>
-<text x="393" y="374" text-anchor="middle" font-size="12" fill="#111">角色</text>
-<text x="14" y="194" text-anchor="middle" font-size="12" fill="#111" transform="rotate(-90 14 194)">T / A</text>
-<line x1="78" y1="84.0" x2="708" y2="84.0" stroke="#b23a2b" stroke-width="1.4" stroke-dasharray="6,4"/>
-<text x="704" y="77.0" text-anchor="end" font-size="11" fill="#b23a2b">上限 7/6</text>
-<rect x="219.5" y="90.5" width="32" height="243.5" fill="#1f5fa8" stroke="#111" stroke-width="0.7"/>
-<text x="235.5" y="84.5" text-anchor="middle" font-size="10.5" fill="#111">1.1623</text>
-<rect x="377.0" y="90.8" width="32" height="243.2" fill="#1f5fa8" stroke="#111" stroke-width="0.7"/>
-<text x="393.0" y="84.8" text-anchor="middle" font-size="10.5" fill="#111">1.1622</text>
-<rect x="534.5" y="91.1" width="32" height="242.9" fill="#1f5fa8" stroke="#111" stroke-width="0.7"/>
-<text x="550.5" y="85.1" text-anchor="middle" font-size="10.5" fill="#111">1.1619</text>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="500.55622pt" height="175.905617pt" viewBox="0 0 500.55622 175.905617" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-21T10:14:37.943877</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 175.905617 
+L 500.55622 175.905617 
+L 500.55622 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 34.533926 158.94176 
+L 497.67622 158.94176 
+L 497.67622 36.658965 
+L 34.533926 36.658965 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m97072e4ad4" d="M 0 0 
+L 0 3.5 
+" style="stroke: #000000; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m97072e4ad4" x="97.689693" y="158.94176" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="97.689693" y="171.3784" transform="rotate(-0 97.689693 171.3784)">学霸</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m97072e4ad4" x="266.105073" y="158.94176" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="266.105073" y="171.372306" transform="rotate(-0 266.105073 171.372306)">中等生</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m97072e4ad4" x="434.520453" y="158.94176" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="434.520453" y="171.3784" transform="rotate(-0 434.520453 171.3784)">学困生</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 34.533926 158.94176 
+L 497.67622 158.94176 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_5">
+      <defs>
+       <path id="m45de1d6247" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.6"/>
+      </defs>
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="158.94176" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="161.580798" transform="rotate(-0 27.533926 161.580798)">1.00</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 34.533926 144.939913 
+L 497.67622 144.939913 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="144.939913" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="147.578951" transform="rotate(-0 27.533926 147.578951)">1.02</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 34.533926 130.938066 
+L 497.67622 130.938066 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="130.938066" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="133.577104" transform="rotate(-0 27.533926 133.577104)">1.04</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 34.533926 116.93622 
+L 497.67622 116.93622 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="116.93622" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="119.575258" transform="rotate(-0 27.533926 119.575258)">1.06</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 34.533926 102.934373 
+L 497.67622 102.934373 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="102.934373" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="105.573411" transform="rotate(-0 27.533926 105.573411)">1.08</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_14">
+      <path d="M 34.533926 88.932526 
+L 497.67622 88.932526 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="88.932526" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="91.571564" transform="rotate(-0 27.533926 91.571564)">1.10</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_16">
+      <path d="M 34.533926 74.930679 
+L 497.67622 74.930679 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_17">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="74.930679" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="77.569718" transform="rotate(-0 27.533926 77.569718)">1.12</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_18">
+      <path d="M 34.533926 60.928833 
+L 497.67622 60.928833 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_19">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="60.928833" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="63.567871" transform="rotate(-0 27.533926 63.567871)">1.14</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_20">
+      <path d="M 34.533926 46.926986 
+L 497.67622 46.926986 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 1.48,0.64; stroke-dashoffset: 0; stroke: #b0b0b0; stroke-opacity: 0.35; stroke-width: 0.4"/>
+     </g>
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#m45de1d6247" x="34.533926" y="46.926986" style="stroke: #000000; stroke-width: 0.6"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 6.5px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: end" x="27.533926" y="49.566024" transform="rotate(-0 27.533926 49.566024)">1.16</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <!-- 总时长比 $T/A$ -->
+     <g transform="translate(8.76 118.555362) rotate(-90)">
+      <text>
+       <tspan x="0" y="-0.140625" style="font-size: 7px; font-family: 'Microsoft YaHei'">总</tspan>
+       <tspan x="7" y="-0.140625" style="font-size: 7px; font-family: 'Microsoft YaHei'">时</tspan>
+       <tspan x="14" y="-0.140625" style="font-size: 7px; font-family: 'Microsoft YaHei'">长</tspan>
+       <tspan x="21" y="-0.140625" style="font-size: 7px; font-family: 'Microsoft YaHei'">比</tspan>
+       <tspan x="28" y="-0.140625" style="font-size: 7px; font-family: 'Microsoft YaHei'"> </tspan>
+       <tspan x="30.071289" y="-0.140625" style="font-style: oblique; font-size: 7px; font-family: 'DejaVu Sans'">T</tspan>
+       <tspan x="36.705566" y="-0.140625" style="font-style: oblique; font-size: 7px; font-family: 'DejaVu Sans'">A</tspan>
+       <tspan x="34.347168" y="-0.140625" style="font-size: 7px; font-family: 'DejaVu Sans'">/</tspan>
+      </text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <path d="M 34.533926 42.259704 
+L 497.67622 42.259704 
+" clip-path="url(#p10108fe6c0)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #b23a2b"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 34.533926 158.94176 
+L 34.533926 36.658965 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 34.533926 158.94176 
+L 497.67622 158.94176 
+" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 55.585848 859.034094 
+L 139.793538 859.034094 
+L 139.793538 45.309773 
+L 55.585848 45.309773 
+z
+" clip-path="url(#p10108fe6c0)" style="fill: #1f5fa8; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 224.001228 859.034094 
+L 308.208918 859.034094 
+L 308.208918 45.421087 
+L 224.001228 45.421087 
+z
+" clip-path="url(#p10108fe6c0)" style="fill: #1f5fa8; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 392.416608 859.034094 
+L 476.624298 859.034094 
+L 476.624298 45.570207 
+L 392.416608 45.570207 
+z
+" clip-path="url(#p10108fe6c0)" style="fill: #1f5fa8; stroke: #ffffff; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="97.689693" y="43.2992" transform="rotate(-0 97.689693 43.2992)">1.1623</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="266.105073" y="43.410515" transform="rotate(-0 266.105073 43.410515)">1.1622</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 6px; font-family: 'Microsoft YaHei', 'SimHei', 'Arial', 'Helvetica', 'DejaVu Sans', sans-serif; text-anchor: middle" x="434.520453" y="43.559635" transform="rotate(-0 434.520453 43.559635)">1.1619</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_23">
+     <path d="M 448.21122 149.169543 
+L 454.71122 149.169543 
+L 461.21122 149.169543 
+" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #b23a2b"/>
+    </g>
+    <g id="text_17">
+     <!-- 上限 $7/6$ -->
+     <g transform="translate(466.41122 151.444543)">
+      <text>
+       <tspan x="0" y="-0.703125" style="font-size: 6.5px; font-family: 'Microsoft YaHei'">上</tspan>
+       <tspan x="6.5" y="-0.703125" style="font-size: 6.5px; font-family: 'Microsoft YaHei'">限</tspan>
+       <tspan x="13" y="-0.703125" style="font-size: 6.5px; font-family: 'Microsoft YaHei'"> </tspan>
+       <tspan x="14.92334" y="-0.703125" style="font-size: 6.5px; font-family: 'DejaVu Sans'">7</tspan>
+       <tspan x="19.058838" y="-0.703125" style="font-size: 6.5px; font-family: 'DejaVu Sans'">/</tspan>
+       <tspan x="21.248779" y="-0.703125" style="font-size: 6.5px; font-family: 'DejaVu Sans'">6</tspan>
+      </text>
+     </g>
+    </g>
+   </g>
+  </g>
+  <g id="text_18">
+   <!-- d  实时运行不变量 $S\leq A/6$ 的数值验证（55 次调用） -->
+   <g transform="translate(5.204724 8.76)">
+    <text>
+     <tspan x="0" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">d</tspan>
+     <tspan x="4.651855" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'"> </tspan>
+     <tspan x="6.736816" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'"> </tspan>
+     <tspan x="8.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">实</tspan>
+     <tspan x="15.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">时</tspan>
+     <tspan x="22.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">运</tspan>
+     <tspan x="29.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">行</tspan>
+     <tspan x="36.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">不</tspan>
+     <tspan x="43.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">变</tspan>
+     <tspan x="50.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">量</tspan>
+     <tspan x="57.821777" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'"> </tspan>
+     <tspan x="84.543457" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'"> </tspan>
+     <tspan x="86.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">的</tspan>
+     <tspan x="93.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">数</tspan>
+     <tspan x="100.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">值</tspan>
+     <tspan x="107.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">验</tspan>
+     <tspan x="114.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">证</tspan>
+     <tspan x="121.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">（</tspan>
+     <tspan x="128.628418" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">5</tspan>
+     <tspan x="132.945312" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">5</tspan>
+     <tspan x="137.262207" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'"> </tspan>
+     <tspan x="139.347168" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">次</tspan>
+     <tspan x="146.347168" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">调</tspan>
+     <tspan x="153.347168" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">用</tspan>
+     <tspan x="160.347168" y="-0.140625" style="font-weight: 700; font-size: 7px; font-family: 'Microsoft YaHei'">）</tspan>
+     <tspan x="59.906738" y="-0.140625" style="font-style: oblique; font-size: 7px; font-family: 'DejaVu Sans'">S</tspan>
+     <tspan x="72.942871" y="-0.140625" style="font-style: oblique; font-size: 7px; font-family: 'DejaVu Sans'">A</tspan>
+     <tspan x="65.713867" y="-0.140625" style="font-size: 7px; font-family: 'DejaVu Sans'">≤</tspan>
+     <tspan x="77.731445" y="-0.140625" style="font-size: 7px; font-family: 'DejaVu Sans'">/</tspan>
+     <tspan x="80.089844" y="-0.140625" style="font-size: 7px; font-family: 'DejaVu Sans'">6</tspan>
+    </text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p10108fe6c0">
+   <rect x="34.533926" y="36.658965" width="463.142295" height="122.282794"/>
+  </clipPath>
+ </defs>
 </svg>
