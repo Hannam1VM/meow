@@ -82,7 +82,32 @@ button:active { transform: translateY(0) scale(.96); }
 
 ---
 
-## 5. 视觉层次（Awwwards 评分维度）
+## 5. 实机效果图（八语）
+
+以下截图均由 **真实 Electron 28.3.3 窗口**（CDP 直连，非模拟器）采集，窗口 1320×860 CSS px、设备像素 1980×1290。每张都已核对语言标题、副标题、按钮文案与阅读器图标动画状态；截图时鼠标移出工具栏，避免 tooltip 入镜。截图脚本：`capture-ui-langs.js`，元数据：`docs/screenshots/manifest.json`。
+
+| 语言 | 实机截图 |
+| --- | --- |
+| 简体中文 | ![简体中文界面](docs/screenshots/ui-zh-CN.png) |
+| 繁體中文 | ![繁體中文介面](docs/screenshots/ui-zh-TW.png) |
+| English | ![English UI](docs/screenshots/ui-en.png) |
+| 日本語 | ![日本語 UI](docs/screenshots/ui-ja.png) |
+| 한국어 | ![한국어 UI](docs/screenshots/ui-ko.png) |
+| Français | ![Interface Français](docs/screenshots/ui-fr.png) |
+| Deutsch | ![Deutsche Oberfläche](docs/screenshots/ui-de.png) |
+| Español | ![Interfaz Español](docs/screenshots/ui-es.png) |
+
+**从效果图可验证的设计约束**：
+- 三色体系在八语下完全一致：主绿仅出现在激活项、图标与 CTA，黑底白字承担全部信息层级；
+- 文档扫描图标（漂浮 + 光晕 + 扫描线 + 粒子）在八语界面中均正常渲染，不因字形切换而错位；
+- 长文案语言（Français / Deutsch / Español）未出现按钮截断或换行破版，左侧项目树与右侧阅读器的栅格保持稳定；
+- 副标题 `welcome.tag` 已随语言切换（简/繁/EN/日/韩/法/德/西），避免「本地化半成品」感。
+
+> 采集日期：2026-12-21。所有截图均为应用实机运行画面，未做后期合成。
+
+---
+
+## 6. 视觉层次（Awwwards 评分维度）
 
 Awwwards 的评审维度可浓缩为三条可执行检查：
 
@@ -94,7 +119,7 @@ Awwwards 的评审维度可浓缩为三条可执行检查：
 
 ---
 
-## 6. 无障碍与降级
+## 7. 无障碍与降级
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -108,7 +133,7 @@ Awwwards 的评审维度可浓缩为三条可执行检查：
 
 ---
 
-## 7. 参考来源
+## 8. 参考来源
 
 - 21st.dev — Liquid Glass Button / Text Rotate / Animated Card / Sidebar 组件模式
 - Land-book — 克制排版、留白、AI 产品 landing 的绿阶用法

@@ -501,7 +501,7 @@
             <span class="scan"></span>
             <span class="spark"></span><span class="spark"></span><span class="spark"></span>
           </div>
-          <div class="txt"><b data-i18n="welcome.title">MEOW · 学习通提取器</b><small>MD READER · 只读阅读</small></div>
+          <div class="txt"><b data-i18n="welcome.title">MEOW · 学习通提取器</b><small data-i18n="welcome.tag">MD READER · 只读阅读</small></div>
         </div>
         <span class="hint" data-i18n="welcome.l1">在 Edge 登录学习通并打开课程主页（左侧有「章节 / 作业 / 考试」菜单）。</span><br>
         <span class="hint" data-i18n="welcome.l2">在顶部选择运行配置（全部 / 课程例题 / 作业 / 考试），</span><br>
@@ -717,6 +717,8 @@ const CONFIGS = {
 };
 let currentConfig = 'all';
 const T = (k, p) => (window.__i18n ? window.__i18n.t(k, p) : k);
+// 缓存 welcome 区的完整 HTML（含图标动画），避免空态渲染时覆盖掉动画
+const WELCOME_HTML = $('welcome') ? $('welcome').outerHTML : '';
 
 /* ---------- 设置 ---------- */
 const DEFAULTS = { theme:'dark', lang:'zh-CN', font:'m', wait:9000, onlyAnswer:true, notify:true, dialog:'accept' };
@@ -1002,7 +1004,8 @@ function renderEditor() {
   const ed = $('editor'); const src = currentMdSource();
   if (!src) {
     ed.classList.add('code-mode');
-    ed.innerHTML = '<div class="welcome"><h3><img src="app.png" alt=""> '+T('welcome.title')+'</h3>'+T('welcome.empty')+'</div>';
+    ed.innerHTML = WELCOME_HTML || ('<div class="welcome"><h3><img src="app.png" alt=""> '+T('welcome.title')+'</h3>'+T('welcome.empty')+'</div>');
+    if (window.__i18n) window.__i18n.apply(ed);
     $('mdTitle').textContent = ''; return;
   }
   $('mdTitle').textContent = src.title;
