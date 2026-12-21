@@ -1,0 +1,31 @@
+/* ============================================================
+ * MEOW · 侦测模块主题令牌（美术资产 / 可独立更新）
+ * 遵循《审美UI设计.md》：绿/黑/白三色，不引入新色相。
+ * 变量前缀 --det- 避免与主程序全局变量冲突；值回退到主程序变量。
+ * Agent 归属：aesthetic-agent（仅改本文件即可换肤）
+ * ============================================================ */
+:root {
+  /* 三色体系（回退到主程序 --primary 等，独立打开时给默认值） */
+  --det-primary: var(--primary, #00d992);
+  --det-primary-soft: var(--primary-soft, #2fd6a1);
+  --det-primary-deep: var(--primary-deep, #10b981);
+  --det-ink: var(--ink, #ececec);
+  --det-canvas: var(--canvas, #141414);
+  --det-canvas-soft: var(--canvas-soft, #1a1a1a);
+  --det-mute: var(--mute, #8a8a8a);
+  --det-line: var(--hairline, #3d3a39);
+  --det-sel: var(--sel, rgba(0, 217, 146, .13));
+
+  /* 玫瑰图专用派生色（同色相绿阶，禁止红蓝橙紫装饰） */
+  --det-rose-fill: color-mix(in srgb, var(--det-primary) 26%, transparent);
+  --det-rose-fill-strong: color-mix(in srgb, var(--det-primary) 46%, transparent);
+  --det-rose-stroke: var(--det-primary);
+  --det-rose-grid: color-mix(in srgb, var(--det-line) 70%, transparent);
+  --det-rose-glow: color-mix(in srgb, var(--det-primary) 40%, transparent);
+
+  /* 尺寸与节奏 */
+  --det-radius: 10px;
+  --det-gap: 8px;
+  --det-pad: 12px;
+  --det-monofont: var(--mono, "SFMono-Regular", Consolas, monospace);
+}

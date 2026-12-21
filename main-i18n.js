@@ -19,7 +19,9 @@ const DICT = {
     'msg.clearDataTitle': '清除应用数据', 'msg.clearDataDone': '已清除应用数据（bin/ 未动）。',
     'msg.noClearData': '没有可清除的应用数据。', 'msg.clearDataFail': '清除失败：',
     'msg.deployOk': '解密环境部署完成：{n}', 'msg.deployFail': '部署失败：', 'msg.deployHint': '请在「环境与部署」里手动安装 Python 3 后重试。',
-    'msg.browserSaved': '浏览器路径已保存：{p}', 'msg.browserFail': '浏览器路径不可用：{p}'
+    'msg.browserSaved': '浏览器路径已保存：{p}', 'msg.browserFail': '浏览器路径不可用：{p}',
+    'msg.pickExtractDirTitle': '选择默认提取文件夹', 'msg.docMissing': '未知文档',
+    'heartbeat.extract': '正在提取，已有结果会陆续展示…', 'heartbeat.discover': '正在扫描课程栏与文件夹…', 'heartbeat.plan': '正在规划题目页面…'
   },
   'zh-TW': {
     'msg.edgeReady': '除錯連接埠已就緒，請直接在已開啟的 Edge 裡登入學習通。',
@@ -38,7 +40,9 @@ const DICT = {
     'msg.clearDataTitle': '清除應用程式資料', 'msg.clearDataDone': '已清除應用程式資料（bin/ 未動）。',
     'msg.noClearData': '沒有可清除的應用程式資料。', 'msg.clearDataFail': '清除失敗：',
     'msg.deployOk': '解密環境部署完成：{n}', 'msg.deployFail': '部署失敗：', 'msg.deployHint': '請在「環境與部署」裡手動安裝 Python 3 後重試。',
-    'msg.browserSaved': '瀏覽器路徑已儲存：{p}', 'msg.browserFail': '瀏覽器路徑不可用：{p}'
+    'msg.browserSaved': '瀏覽器路徑已儲存：{p}', 'msg.browserFail': '瀏覽器路徑不可用：{p}',
+    'msg.pickExtractDirTitle': '選擇預設擷取資料夾',
+    'heartbeat.extract': '正在擷取，已有結果會陸續展示…', 'heartbeat.discover': '正在掃描課程欄與資料夾…', 'heartbeat.plan': '正在規劃題目頁面…'
   },
   'en': {
     'msg.edgeReady': 'Debug port ready. Log in to Chaoxing in the open Edge.',
@@ -57,7 +61,9 @@ const DICT = {
     'msg.clearDataTitle': 'Clear app data', 'msg.clearDataDone': 'App data cleared (bin/ untouched).',
     'msg.noClearData': 'No app data to clear.', 'msg.clearDataFail': 'Clear failed: ',
     'msg.deployOk': 'Decryption environment ready: {n}', 'msg.deployFail': 'Deployment failed: ', 'msg.deployHint': 'Install Python 3 manually in Environment & Setup and retry.',
-    'msg.browserSaved': 'Browser path saved: {p}', 'msg.browserFail': 'Browser path unavailable: {p}'
+    'msg.browserSaved': 'Browser path saved: {p}', 'msg.browserFail': 'Browser path unavailable: {p}',
+    'msg.pickExtractDirTitle': 'Choose default extraction folder',
+    'heartbeat.extract': 'Extracting — completed items appear as they arrive…', 'heartbeat.discover': 'Scanning course list and folders…', 'heartbeat.plan': 'Planning question pages…'
   },
   'ja': {
     'msg.edgeReady': 'デバッグポートは準備完了です。開いている Edge で学習通にログインしてください。',
@@ -76,7 +82,9 @@ const DICT = {
     'msg.clearDataTitle': 'アプリデータを消去', 'msg.clearDataDone': 'アプリデータを消去しました（bin/ はそのまま）。',
     'msg.noClearData': '消去できるアプリデータがありません。', 'msg.clearDataFail': '消去失敗：',
     'msg.deployOk': '復号環境の導入が完了しました：{n}', 'msg.deployFail': '導入失敗：', 'msg.deployHint': '「環境とセットアップ」で Python 3 を手動インストールして再試行してください。',
-    'msg.browserSaved': 'ブラウザのパスを保存しました：{p}', 'msg.browserFail': 'ブラウザのパスが使用できません：{p}'
+    'msg.browserSaved': 'ブラウザのパスを保存しました：{p}', 'msg.browserFail': 'ブラウザのパスが使用できません：{p}',
+    'msg.pickExtractDirTitle': '既定の抽出フォルダーを選択',
+    'heartbeat.extract': '抽出中 — 完了した項目から順に表示します…', 'heartbeat.discover': 'コース一覧とフォルダーを走査中…', 'heartbeat.plan': '問題ページを計画中…'
   },
     'ko': {
       'msg.edgeReady': '디버그 포트가 준비되었습니다. 열려 있는 Edge에서 차오싱에 로그인하세요.',
@@ -110,6 +118,8 @@ const DICT = {
       'msg.deployHint': '"환경 및 설정"에서 Python 3을 직접 설치하고 다시 시도하세요.',
       'msg.browserSaved': '브라우저 경로가 저장되었습니다: {p}',
       'msg.browserFail': '브라우저 경로를 사용할 수 없습니다: {p}',
+    'msg.pickExtractDirTitle': '기본 추출 폴더 선택',
+      'heartbeat.extract': '추출 중 — 완료된 항목부터 순서대로 표시합니다…', 'heartbeat.discover': '강좌 목록과 폴더를 탐색 중…', 'heartbeat.plan': '문제 페이지를 계획 중…',
     },
     'fr': {
       'msg.edgeReady': 'Port de débogage prêt. Connectez-vous à Chaoxing dans l’Edge ouvert.',
@@ -143,6 +153,8 @@ const DICT = {
       'msg.deployHint': 'Installez Python 3 manuellement dans « Environnement et installation » et réessayez.',
       'msg.browserSaved': 'Chemin du navigateur enregistré : {p}',
       'msg.browserFail': 'Chemin du navigateur invalide : {p}',
+    'msg.pickExtractDirTitle': 'Choisir le dossier d’extraction par défaut',
+      'heartbeat.extract': 'Extraction — les éléments terminés s’affichent au fur et à mesure…', 'heartbeat.discover': 'Analyse de la liste des cours et des dossiers…', 'heartbeat.plan': 'Planification des pages de questions…',
     },
     'de': {
       'msg.edgeReady': 'Debug-Port bereit. Melden Sie sich im geöffneten Edge bei Chaoxing an.',
@@ -176,6 +188,8 @@ const DICT = {
       'msg.deployHint': 'Python 3 in „Umgebung & Einrichtung“ manuell installieren und erneut versuchen.',
       'msg.browserSaved': 'Browser-Pfad gespeichert: {p}',
       'msg.browserFail': 'Browser-Pfad nicht nutzbar: {p}',
+    'msg.pickExtractDirTitle': 'Standard-Extraktionsordner wählen',
+      'heartbeat.extract': 'Extraktion — abgeschlossene Einträge erscheinen sofort…', 'heartbeat.discover': 'Kursliste und Ordner werden durchsucht…', 'heartbeat.plan': 'Fragenseiten werden geplant…',
     },
     'es': {
       'msg.edgeReady': 'Puerto de depuración listo. Inicia sesión en Chaoxing en el Edge abierto.',
@@ -209,6 +223,8 @@ const DICT = {
       'msg.deployHint': 'Instala Python 3 manualmente en «Entorno e instalación» y vuelve a intentar.',
       'msg.browserSaved': 'Ruta del navegador guardada: {p}',
       'msg.browserFail': 'Ruta del navegador no válida: {p}',
+    'msg.pickExtractDirTitle': 'Elegir carpeta de extracción predeterminada',
+      'heartbeat.extract': 'Extrayendo — los resultados aparecen a medida que se completan…', 'heartbeat.discover': 'Explorando la lista de cursos y carpetas…', 'heartbeat.plan': 'Planificando páginas de preguntas…',
     }
 };
 let current = 'zh-CN';

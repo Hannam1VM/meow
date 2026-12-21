@@ -121,3 +121,17 @@ MEOW 构建在 Electron 之上，用 Playwright CDP 接管本地 Edge，字体�
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
+## v1.2.0 更新（全局三原则 + 向导化 + 活体 v15）
+
+- **全局三原则**：统一停止信号（暂停键对旧扫描 / 课程发现 / 批量提取一致生效）、最小等待（≤700ms 心跳 + 已生成即展示）、静默后台标签。实现于 `modules/shared/{job-control,meow-runtime,background-page}.js`。
+- **课程发现向导**：三步合并为「发现并选科目 → 选内容 → 提取」，搜索进度条、课程过滤、扁平列表（去掉无意义分组）、提取后自动关闭；右上角统一登录 + 开始/继续 + 暂停，状态监测移入反脚本模块。
+- **玫瑰图 v15**：黄环眼 + 双蚊香圈晕眩、拖拽后匀速回正正面（1.9 rad/s）、点击上下跳跳；保留心跳/呼吸/液泡/追光/眼神跟随。
+- **像素猫进度条**：绿 / 白 / 黑三只黄瞳像素猫，不同速率蹦跳直到提取完成（`modules/assets/animations/pixel-cats.js`）。
+- **对话框可拖出**：扫码 / 课程向导 / 字体调试 / 设置 / 环境 / 卸载均可拖出为独立子窗口（`modules/shared/dialog-detach.js`）。
+- **存储规范**：产品写入独立「提取文件夹」（首次安装指向 `文档/MEOW-提取`，可在设置自定义），不再写入 `bin/`；说明文档拆为 README / 参数说明 / 审美说明，界面左下「说明」按钮打开并可读可拖出。
+- **减少冗余**：按钮触发器统一到单一运行时，去掉重复的启动 Edge 前台抢占；所有等待遵守最小等待原则。
+
+详细参数见 `docs/参数说明.md`，视觉见 `审美UI设计.md`，模块边界见 `MODULE_MAP.md`。

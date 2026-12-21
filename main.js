@@ -6,12 +6,35 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const core = require('./core');
+const qrLogin = require('./modules/auth/qr-login');
+const catalogDiscovery = require('./modules/catalog/catalog-discovery');
+const fontDebug = require('./modules/font/font-debug');
+const jobControl = require('./modules/shared/job-control');
+const storagePolicy = require('./modules/shared/storage-policy');
 const I18N = require('./main-i18n');
 const M = (key, params) => I18N.t(key, params);
 
 let win = null;
 let splash = null;
 let isQuitting = false;
+
+/* ===== 全局任务原则：统一停止信号 + 最小等待心跳 + 已生成即展示 ===== */
+function sendToRenderer(channel, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+}
+// 最小等待原则：任何长等待都按心跳推送可见进度，用户总能看到变化（≤700ms 一次）
+function startHeartbeat(label) {
+  const first = Date.now();
+  const timer = setInterval(() => {
+    const elapsed = Date.now() - first;
+    sendToRenderer('progress-heartbeat', { label: label || '', elapsed });
+  }, jobControl.HEARTBEAT_MS);
+  return () => clearInterval(timer);
+}
+
+// 暂停 / 停止：对任何提取入口（旧扫描、一键课程、发现规划）一致生效
+ipcMain.handle('cancel-extraction', async () => jobControl.stop());
+ipcMain.handle('job-status', async () => jobControl.current() || { active: false });
 const APP_DIR = path.dirname(process.execPath);            // 便携版：exe 所在目录
 const BIN_DIR = path.join(APP_DIR, 'bin');                  // 生成内容统一放这里，绝不覆盖项目源码
 const ICON_PATH = path.join(__dirname, 'app.ico');
@@ -28,6 +51,9 @@ function writeEnvCfg(o) {
   try { fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(ENV_FILE, JSON.stringify({ ...readEnvCfg(), ...o }, null, 2)); return true; }
   catch (_) { return false; }
 }
+// 存储策略：产品 → 独立提取文件夹（首次安装指向默认目录，可自定义），bin 不再存产品
+const storage = storagePolicy.create(app, readEnvCfg, writeEnvCfg);
+const EXTRACT_DIR = storage.ensureFirstRun();
 ipcMain.handle('set-language', (event, lang) => { I18N.setLang(lang); return { ok: true }; });
 
 function createSplash() {
@@ -45,13 +71,14 @@ function createWindow() {
   // 默认尺寸控制在能让功能页面完整展示的大小；记录上次窗口尺寸
   let saved = null;
   try { saved = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'meow-win.json'), 'utf8')); } catch (_) {}
-  const W = Math.max(960, Math.min(saved && saved.width || 1320, 1920));
-  const H = Math.max(640, Math.min(saved && saved.height || 860, 1200));
+  // 最小下限 1024×680：保证侦测面板 + 阅读区都有足够呼吸空间，用户不会过头缩小
+  const W = Math.max(1024, Math.min(saved && saved.width || 1320, 1920));
+  const H = Math.max(680, Math.min(saved && saved.height || 860, 1200));
   win = new BrowserWindow({
     width: W,
     height: H,
-    minWidth: 960,
-    minHeight: 640,
+    minWidth: 1024,
+    minHeight: 680,
     show: false,                       // 先隐藏，等加载页展示完再显示，避免闪白/空窗
     title: 'MEOW · 学习通提取器',
     icon: ICON_PATH,
@@ -170,6 +197,63 @@ ipcMain.handle('launch-edge', async () => {
   return { ok: false, message: M('msg.edgeNoPort') };
 });
 
+// 抓取学习通登录页二维码（在工具内直接扫码）；只读取页面图片，不填表单
+ipcMain.handle('qr-login-fetch', async (_e, opts) => {
+  try { return await qrLogin.fetchQr(opts || {}); }
+  catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+});
+
+/* ==================== 课程发现 / 批量规划 ==================== */
+ipcMain.handle('discover-courses', async () => {
+  const ticket = jobControl.begin('discover');
+  const stopHeartbeat = startHeartbeat(T('heartbeat.discover'));
+  try {
+    return await catalogDiscovery.discover({
+      shouldStop: ticket.shouldStop,
+      shouldStopThrow: true,
+      onProgress: (done, total, label) => sendToRenderer('discover-progress', { done, total, label }),
+    });
+  } catch (e) { return { ok: false, error: (e && e.message) || String(e), courses: [] }; }
+  finally { stopHeartbeat(); jobControl.reset(); }
+});
+ipcMain.handle('plan-extraction', async (_e, opts) => {
+  const ticket = jobControl.begin('plan');
+  const stopHeartbeat = startHeartbeat(T('heartbeat.plan'));
+  try {
+    return await catalogDiscovery.plan(Object.assign({}, opts || {}, {
+      shouldStop: ticket.shouldStop,
+      shouldStopThrow: true,
+      onProgress: (done, total, label) => sendToRenderer('plan-progress', { done, total, label }),
+    }));
+  } catch (e) { return { ok: false, error: (e && e.message) || String(e), items: [] }; }
+  finally { stopHeartbeat(); jobControl.reset(); }
+});
+
+/* ==================== 字体加密调试 / 本机反馈 ==================== */
+ipcMain.handle('font-inspect', async () => {
+  try { return await fontDebug.inspect(); }
+  catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+});
+ipcMain.handle('font-decode', async (_e, text, fonts) => {
+  try { return await fontDebug.decode(text, fonts); }
+  catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+});
+const FEEDBACK_FILE = path.join(BIN_DIR, 'feedback.json');
+ipcMain.handle('feedback-list', async () => {
+  try { return { ok: true, items: JSON.parse(fs.readFileSync(FEEDBACK_FILE, 'utf8')) }; }
+  catch (_) { return { ok: true, items: [] }; }
+});
+ipcMain.handle('feedback-save', async (_e, item) => {
+  try {
+    fs.mkdirSync(BIN_DIR, { recursive: true });
+    let items = [];
+    try { items = JSON.parse(fs.readFileSync(FEEDBACK_FILE, 'utf8')); } catch (_) {}
+    items.push(Object.assign({ time: new Date().toLocaleString('zh-CN', { hour12: false }) }, item || {}));
+    fs.writeFileSync(FEEDBACK_FILE, JSON.stringify(items.slice(-200), null, 2), 'utf8');
+    return { ok: true, path: FEEDBACK_FILE, count: items.length };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
 /* ==================== 环境与部署 ==================== */
 function pyDepsOk(py) {
   return new Promise((resolve) => {
@@ -193,7 +277,7 @@ ipcMain.handle('env-info', async () => {
     ok: true,
     browser: findEdge(), browserPath: (readEnvCfg().browserPath || ''),
     cdp: await portReady(), python: py, deps: await pyDepsOk(py), fontMaps,
-    appDir: APP_DIR, binDir: BIN_DIR, userData: app.getPath('userData'),
+    appDir: APP_DIR, binDir: BIN_DIR, extractDir: storage.get().dir, userData: app.getPath('userData'),
   };
 });
 ipcMain.handle('pick-browser', async () => {
@@ -341,14 +425,20 @@ ipcMain.handle('set-titlebar-theme', (event, theme) => {
   } catch (_) { return { ok: false }; }
 });
 
-// 批量提取；进度通过 webContents 推送
+// 批量提取；进度 + 已生成结果实时推送；暂停键对任何入口一致生效
 ipcMain.handle('extract', async (event, urls, waitMs, mode, opts) => {
+  const ticket = jobControl.begin(opts && opts.source ? opts.source : 'extract');
+  const stopHeartbeat = startHeartbeat(T('heartbeat.extract'));
   try {
-    const results = await core.extractBatch(urls, { waitMs, mode, acceptDialog: !!(opts && opts.acceptDialog) }, (done, total, label) => {
-      if (win && !win.isDestroyed()) win.webContents.send('progress', { done, total, label });
-    });
-    return { ok: true, results };
+    const results = await core.extractBatch(urls, {
+      waitMs, mode, acceptDialog: !!(opts && opts.acceptDialog),
+      shouldStop: ticket.shouldStop,
+      // 已生成的结果立即展示，不等全部完成（最小等待原则）
+      onResult: (result, done, total) => sendToRenderer('result-stream', { result, done, total }),
+    }, (done, total, label) => sendToRenderer('progress', { done, total, label }));
+    return { ok: true, results, stopped: !!results.stopped };
   } catch (e) { return { ok: false, error: e.message }; }
+  finally { stopHeartbeat(); jobControl.reset(); }
 });
 
 // 保存结果到文件（用户选目录）
@@ -367,48 +457,50 @@ ipcMain.handle('save-file', async (event, defaultName, content) => {
   catch (e) { return { ok: false, error: e.message }; }
 });
 
-// 写文件到 bin/ 分类目录（生成内容单独存放，绝不覆盖原项目文件）
-function writeFilesToBin(files) {
-  const written = [];
-  const groups = { '课程例题': '课程例题', '作业': '作业', '考试': '考试' };
-  files.forEach((f, i) => {
-    const sub = groups[f.kind] || '其他';
-    const dir = path.join(BIN_DIR, sub);
-    fs.mkdirSync(dir, { recursive: true });
-    let safe = String(f.name || '').replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 60);
-    if (!safe) safe = `结果_${String(i + 1).padStart(2, '0')}`;
-    if (!/\.md$/i.test(safe)) safe += '.md';
-    const p = path.join(dir, `${String(i + 1).padStart(2, '0')}_${safe}`);
-    fs.writeFileSync(p, f.content || '', 'utf8');
-    written.push(p);
-  });
-  return written;
-}
+// 写文件到独立「提取文件夹」分类目录（产品不进 bin/，不覆盖源文件）
+function writeResults(files) { return storage.writeResults(files || []); }
 
-// 实时保存：提取完成后自动写入 bin（无对话框）
+// 实时保存：提取完成后自动写入提取文件夹（无对话框）
 ipcMain.handle('save-to-bin', async (event, files) => {
   try {
-    const written = writeFilesToBin(files || []);
-    return { ok: true, filePath: BIN_DIR, count: written.length };
+    const r = writeResults(files || []);
+    return { ok: true, filePath: r.root, count: r.written.length };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
-// 批量导出（兼容旧调用）：同样写入 bin
+// 批量导出（兼容旧调用）：同样写入提取文件夹
 ipcMain.handle('save-batch', async (event, files) => {
   try {
-    const written = writeFilesToBin(files || []);
-    return { ok: true, filePath: BIN_DIR, count: written.length };
+    const r = writeResults(files || []);
+    return { ok: true, filePath: r.root, count: r.written.length };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
-// 打开 bin 目录（在资源管理器中查看生成内容）
+// 打开提取文件夹（产品目录）
 ipcMain.handle('open-bin', async () => {
   try {
-    fs.mkdirSync(BIN_DIR, { recursive: true });
-    await shell.openPath(BIN_DIR);
-    return { ok: true, filePath: BIN_DIR };
+    const dir = storage.get().dir;
+    fs.mkdirSync(dir, { recursive: true });
+    await shell.openPath(dir);
+    return { ok: true, filePath: dir };
   } catch (e) { return { ok: false, error: e.message }; }
 });
+
+/* ===== 提取文件夹：查看/选择/设置（首次安装默认，可自定义） ===== */
+ipcMain.handle('storage-info', async () => {
+  const s = storage.get();
+  return { ok: true, dir: s.dir, defaultDir: s.defaultDir, isDefault: s.isDefault, binDir: BIN_DIR, appDir: APP_DIR };
+});
+ipcMain.handle('pick-extract-dir', async () => {
+  const res = await dialog.showOpenDialog(win, {
+    title: M('msg.pickExtractDirTitle'),
+    properties: ['openDirectory', 'createDirectory'],
+    defaultPath: storage.get().dir,
+  });
+  if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
+  return storage.set(res.filePaths[0]);
+});
+ipcMain.handle('set-extract-dir', async (event, dir) => storage.set(dir));
 
 ipcMain.handle('open-external', async (event, url) => { await shell.openExternal(url); });
 
@@ -462,6 +554,26 @@ ipcMain.handle('read-md-file', async (event, filePath) => {
     if (!/\.(md|markdown|txt)$/i.test(p)) return { ok: false, error: M('msg.onlyMd') };
     const content = fs.readFileSync(p, 'utf8');
     return { ok: true, content, name: path.basename(p), filePath: p };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
+// 打开内置说明文档（按 key，路径基于应用源码目录，只读）
+ipcMain.handle('open-doc', async (event, key) => {
+  const MAP = {
+    readme: 'README.md',
+    params: path.join('docs', '参数说明.md'),
+    aesthetic: '审美UI设计.md',
+    index: path.join('docs', '说明索引.md'),
+    module: 'MODULE_MAP.md',
+    algorithm: '算法说明.md',
+    flow: path.join('docs', 'modules', '业务流程与字体解密.md'),
+    rose: path.join('docs', 'modules', 'rose-活体运动公式.md'),
+  };
+  const rel = MAP[key];
+  if (!rel) return { ok: false, error: M('msg.docMissing') || '未知文档' };
+  try {
+    const p = path.join(APP_SRC, rel);
+    return { ok: true, content: fs.readFileSync(p, 'utf8'), name: path.basename(p), filePath: p };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 

@@ -812,6 +812,8 @@ async function extractOne(ctx, url, waitMs, options) {
     }
     const deadline = Date.now() + Math.max(3000, Number(waitMs) || 12000);
     while (Date.now() < deadline) {
+      // 全局停止原则：暂停键对任何入口都立即生效（≤800ms 内中断）
+      if (options.shouldStop && options.shouldStop()) throw new Error('__MEOW_STOPPED__');
       if (await framesQuestionCount(page) > 0) break;
       await page.waitForTimeout(800);
     }
@@ -1176,8 +1178,11 @@ async function extractBatch(urls, options, onProgress) {
   const results = [];
   const seen = new Set(); // 按"实际落地页 + 首题"去重，避免同一测验被抓十几遍
   const list = urls.map((u) => String(u).trim()).filter(Boolean);
+  let stopped = false;
   try {
     for (let i = 0; i < list.length; i++) {
+      // 全局停止原则：任何提取入口都能被暂停键中断
+      if (options.shouldStop && options.shouldStop()) { stopped = true; break; }
       const url = list[i];
       try {
         const data = await extractOne(ctx, url, options.waitMs || 12000, options);
@@ -1188,12 +1193,17 @@ async function extractBatch(urls, options, onProgress) {
         }
         seen.add(sig);
         results.push({ input: url, ok: true, data });
+        if (options.onResult) options.onResult(results[results.length - 1], i + 1, list.length);
       } catch (e) {
+        // 停止信号本身不作为错误回报
+        if (e && e.message === '__MEOW_STOPPED__') { stopped = true; break; }
         results.push({ input: url, ok: false, error: e.message || String(e) });
+        if (options.onResult) options.onResult(results[results.length - 1], i + 1, list.length);
       }
       if (onProgress) onProgress(i + 1, list.length, url);
     }
   } finally { await browser.close().catch(() => {}); }
+  if (stopped) results.stopped = true;
   return results;
 }
 

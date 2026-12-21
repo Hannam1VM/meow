@@ -1,0 +1,140 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "page": {
+      "api": [
+        "applyUpdate",
+        "cancelExtraction",
+        "clearAppData",
+        "confirmQuit",
+        "deployDecipher",
+        "discoverCourses",
+        "envInfo",
+        "extract",
+        "extractOpen",
+        "feedbackList",
+        "feedbackSave",
+        "fontDecode",
+        "fontInspect",
+        "jobStatus",
+        "launchEdge",
+        "listPages",
+        "maximize",
+        "minimize",
+        "notify",
+        "onAskExit",
+        "onDiscoverProgress",
+        "onHeartbeat",
+        "onPlanProgress",
+        "onProgress",
+        "onResultStream",
+        "openAppDir",
+        "openBin",
+        "openDoc",
+        "openExternal",
+        "openUninstaller",
+        "openUpdateDir",
+        "pickBrowser",
+        "pickExtractDir",
+        "pickMdFile",
+        "pickUpdatePackage",
+        "planExtraction",
+        "qrFetch",
+        "readMdFile",
+        "requestClose",
+        "restartApp",
+        "restoreAuth",
+        "saveAuth",
+        "saveBatch",
+        "saveFile",
+        "saveToBin",
+        "scanCatalog",
+        "scanHomeworkExams",
+        "scanKnowledge",
+        "setBrowserPath",
+        "setExtractDir",
+        "setLanguage",
+        "setTitleBarTheme",
+        "status",
+        "storageInfo",
+        "updateInfo",
+        "writeMdFile"
+      ],
+      "runtime": true,
+      "pixelCats": true,
+      "pixelCatsColors": [
+        "pc-cat-green",
+        "pc-cat-white",
+        "pc-cat-black"
+      ],
+      "wizardSteps": 2,
+      "wizardDots": 2,
+      "catGirl": true,
+      "docsBtn": true,
+      "docPopover": true,
+      "detStatus": true,
+      "loginCluster": true,
+      "rose": {
+        "ok": true,
+        "w": 225,
+        "h": 225,
+        "hasGL": true,
+        "vitals": null,
+        "glError": 0
+      },
+      "detachBtns": 6,
+      "i18nKeys": "zh-CN"
+    },
+    "api-bridge": {
+      "ok": true,
+      "detail": "[\"applyUpdate\",\"cancelExtraction\",\"clearAppData\",\"confirmQuit\",\"deployDecipher\",\"discoverCourses\",\"envInfo\",\"extract\",\"extractOpen\",\"feedbackList\",\"feedbackSave\",\"fontDecode\",\"fontInspect\",\"jobStatus\",\"launchEdge\",\"listPages\",\"maximize\",\"minimize\",\"notify\",\"onAskExit\",\"onDiscoverProgress\",\"onHeartbeat\",\"onPlanProgress\",\"onProgress\",\"onResultStream\",\"openAppDir\",\"openBin\",\"openDoc\",\"openExternal\",\"openUninstaller\",\"openUpdateDir\",\"pickBrowser\",\"pickExtractDir\",\"pickMdFile\",\"pickUpdatePackage\",\"planExtraction\",\"qrFetch\",\"readMdFile\",\"requestClose\",\"restartApp\",\"restoreAuth\",\"saveAuth\",\"saveBatch\",\"saveFile\",\"saveToBin\",\"scanCatalog\",\"scanHomeworkExams\",\"scanKnowledge\",\"setBrowserPath\",\"setExtractDir\",\"setLanguage\",\"setTitleBarTheme\",\"status\",\"storageInfo\",\"updateInfo\",\"writeMdFile\"]"
+    },
+    "runtime": {
+      "ok": true,
+      "detail": null
+    },
+    "pixel-cats-3": {
+      "ok": true,
+      "detail": "[\"pc-cat-green\",\"pc-cat-white\",\"pc-cat-black\"]"
+    },
+    "wizard-2steps": {
+      "ok": true,
+      "detail": "2/2"
+    },
+    "cat-girl": {
+      "ok": true,
+      "detail": null
+    },
+    "docs-window": {
+      "ok": true,
+      "detail": null
+    },
+    "status-in-detection": {
+      "ok": true,
+      "detail": null
+    },
+    "login-in-cluster": {
+      "ok": true,
+      "detail": null
+    },
+    "rose-canvas": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"w\":225,\"h\":225,\"hasGL\":true,\"vitals\":null,\"glError\":0}"
+    },
+    "rose-webgl": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"w\":225,\"h\":225,\"hasGL\":true,\"vitals\":null,\"glError\":0}"
+    },
+    "detach-buttons": {
+      "ok": true,
+      "detail": "6"
+    },
+    "roseVitals": null,
+    "filteredConsoleErrors": [],
+    "console-errors": {
+      "ok": true,
+      "detail": null
+    }
+  }
+}

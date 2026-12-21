@@ -3,6 +3,13 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   launchEdge: () => ipcRenderer.invoke('launch-edge'),
+  qrFetch: (opts) => ipcRenderer.invoke('qr-login-fetch', opts),
+  discoverCourses: () => ipcRenderer.invoke('discover-courses'),
+  planExtraction: (opts) => ipcRenderer.invoke('plan-extraction', opts),
+  fontInspect: () => ipcRenderer.invoke('font-inspect'),
+  fontDecode: (text, fonts) => ipcRenderer.invoke('font-decode', text, fonts),
+  feedbackList: () => ipcRenderer.invoke('feedback-list'),
+  feedbackSave: (item) => ipcRenderer.invoke('feedback-save', item),
   saveAuth: () => ipcRenderer.invoke('save-auth'),
   restoreAuth: () => ipcRenderer.invoke('restore-auth'),
   status: () => ipcRenderer.invoke('status'),
@@ -25,17 +32,28 @@ contextBridge.exposeInMainWorld('api', {
   setLanguage: (lang) => ipcRenderer.invoke('set-language', lang),
   // 环境与部署 / 卸载
   envInfo: () => ipcRenderer.invoke('env-info'),
+  storageInfo: () => ipcRenderer.invoke('storage-info'),
+  pickExtractDir: () => ipcRenderer.invoke('pick-extract-dir'),
+  setExtractDir: (dir) => ipcRenderer.invoke('set-extract-dir', dir),
   pickBrowser: () => ipcRenderer.invoke('pick-browser'),
   setBrowserPath: (p) => ipcRenderer.invoke('set-browser-path', p),
   deployDecipher: () => ipcRenderer.invoke('deploy-decipher'),
   openAppDir: () => ipcRenderer.invoke('open-app-dir'),
   clearAppData: () => ipcRenderer.invoke('clear-app-data'),
   openUninstaller: () => ipcRenderer.invoke('open-uninstaller'),
+  // 全局任务控制：统一停止信号 / 最小等待心跳 / 已生成即展示
+  cancelExtraction: () => ipcRenderer.invoke('cancel-extraction'),
+  jobStatus: () => ipcRenderer.invoke('job-status'),
   onProgress: (cb) => { ipcRenderer.removeAllListeners('progress'); ipcRenderer.on('progress', (e, payload) => cb(payload)); },
+  onResultStream: (cb) => { ipcRenderer.removeAllListeners('result-stream'); ipcRenderer.on('result-stream', (e, payload) => cb(payload)); },
+  onHeartbeat: (cb) => { ipcRenderer.removeAllListeners('progress-heartbeat'); ipcRenderer.on('progress-heartbeat', (e, payload) => cb(payload)); },
+  onDiscoverProgress: (cb) => { ipcRenderer.removeAllListeners('discover-progress'); ipcRenderer.on('discover-progress', (e, payload) => cb(payload)); },
+  onPlanProgress: (cb) => { ipcRenderer.removeAllListeners('plan-progress'); ipcRenderer.on('plan-progress', (e, payload) => cb(payload)); },
   onAskExit: (cb) => { ipcRenderer.on('ask-exit', () => cb()); },
   confirmQuit: () => { ipcRenderer.send('confirm-quit'); },
   // MD 阅读编辑器
   readMdFile: (p) => ipcRenderer.invoke('read-md-file', p),
+  openDoc: (key) => ipcRenderer.invoke('open-doc', key),
   pickMdFile: () => ipcRenderer.invoke('pick-md-file'),
   writeMdFile: (p, content) => ipcRenderer.invoke('write-md-file', p, content),
   // 软件更新
