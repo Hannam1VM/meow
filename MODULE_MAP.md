@@ -51,7 +51,7 @@ chaoxing-desktop/
 │  │  ├─ dual-log.js                       #   window.MeowLogs：左提取日志 / 右反脚本监测日志；所有测试触发侦测
 │  │  └─ dual-log.css
 │  ├─ rose/                               # 3D 玫瑰图控件（Agent: rose-agent）
-│  │  └─ rose-chart.js                    #   WebGL raymarching 活体史莱姆 v15：黄环眼+双蚊香圈晕眩/匀速回正正面(1.9rad/s)/点击跳跃(g=9.8,回弹0.36)/眼神跟随/定时眨眼/无经纬线/三层渐变/6液泡绕动/心跳涌浪/旋转扰动/无圆点触感表面
+│  │  └─ rose-chart.js                    #   WebGL raymarching 活体史莱姆 v16：黑色瞳孔+白高光(v16)+双蚊香圈晕眩/匀速回正正面(1.9rad/s)/点击跳跃(g=9.8,回弹0.36)/眼神跟随/定时眨眼/无经纬线/三层渐变/6液泡绕动/心跳涌浪/旋转扰动/无圆点触感表面
 │  └─ assets/                             # 美术资产（Agent: aesthetic-agent）
 │     ├─ theme/tokens.css                 #   主题令牌（--det-* 绿黑白三色）
 │     ├─ animations/motion.css            #   动效八式
