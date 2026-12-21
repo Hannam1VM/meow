@@ -17,6 +17,8 @@ const M = (key, params) => I18N.t(key, params);
 let win = null;
 let splash = null;
 let isQuitting = false;
+// MD 编辑器只允许写回本次会话明确打开过的文件，防止 renderer 被注入后任意写盘
+const writableMdFiles = new Set();
 
 /* ===== 全局任务原则：统一停止信号 + 最小等待心跳 + 已生成即展示 ===== */
 function sendToRenderer(channel, payload) {
@@ -169,6 +171,38 @@ function portReady() {
   });
 }
 
+// 课程发现/规划/提取入口：必要时以无头模式静默启动专用 Edge，绝不弹窗抢焦点。
+// 与手动「启动 Edge」入口分开：手动入口仍会打开可见窗口供扫码登录。
+let silentEdge = null;
+async function ensureSilentEdge() {
+  if (await portReady()) return { ok: true };
+  const edge = findEdge();
+  if (!edge) return { ok: false, message: M('msg.edgeNotFound') };
+  const profile = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'cx-edge-profile');
+  try { fs.mkdirSync(profile, { recursive: true }); } catch (_) {}
+  try {
+    silentEdge = spawn(edge, [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--remote-debugging-port=9222',
+      '--user-data-dir=' + profile,
+      'about:blank',
+    ], { detached: true, stdio: 'ignore', windowsHide: true });
+    silentEdge.unref();
+  } catch (e) { return { ok: false, message: M('msg.edgeFail', { e: e.message }) }; }
+  for (let i = 0; i < 15; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    if (await portReady()) {
+      // 复用已保存的登录态，避免无头页停在登录页
+      await core.restoreAuth().catch(() => ({ ok: false }));
+      return { ok: true };
+    }
+  }
+  return { ok: false, message: M('msg.edgeNoPort') };
+}
+
 // 直接启动带调试端口的 Edge（不再依赖 .bat，避免 shell.openPath 对批处理不可靠）
 ipcMain.handle('launch-edge', async () => {
   if (await portReady()) return { ok: true, message: M('msg.edgeReady') };
@@ -208,6 +242,8 @@ ipcMain.handle('discover-courses', async () => {
   const ticket = jobControl.begin('discover');
   const stopHeartbeat = startHeartbeat(M('heartbeat.discover'));
   try {
+    const ready = await ensureSilentEdge();
+    if (!ready.ok) return { ok: false, error: ready.message || M('msg.edgeNoPort'), courses: [] };
     return await catalogDiscovery.discover({
       shouldStop: ticket.shouldStop,
       shouldStopThrow: true,
@@ -220,6 +256,8 @@ ipcMain.handle('plan-extraction', async (_e, opts) => {
   const ticket = jobControl.begin('plan');
   const stopHeartbeat = startHeartbeat(M('heartbeat.plan'));
   try {
+    const ready = await ensureSilentEdge();
+    if (!ready.ok) return { ok: false, error: ready.message || M('msg.edgeNoPort'), items: [] };
     return await catalogDiscovery.plan(Object.assign({}, opts || {}, {
       shouldStop: ticket.shouldStop,
       shouldStopThrow: true,
@@ -251,6 +289,25 @@ ipcMain.handle('feedback-save', async (_e, item) => {
     items.push(Object.assign({ time: new Date().toLocaleString('zh-CN', { hour12: false }) }, item || {}));
     fs.writeFileSync(FEEDBACK_FILE, JSON.stringify(items.slice(-200), null, 2), 'utf8');
     return { ok: true, path: FEEDBACK_FILE, count: items.length };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
+/* 首次使用条款签署留痕：写入 userData 的 JSONL 日志，不上传 */
+const TERMS_LOG = path.join(app.getPath('userData'), 'meow-terms-signatures.jsonl');
+ipcMain.handle('terms-sign', async (_e, payload) => {
+  try {
+    const signature = String((payload && payload.signature) || '').trim().slice(0, 80);
+    if (!signature) return { ok: false, error: '签名不能为空' };
+    // 主进程二次把关：必须先读完全文（渲染层滚动到底）才允许留痕
+    if (!payload || payload.readComplete !== true) return { ok: false, error: '请先完整阅读用户条款' };
+    const rec = {
+      ts: new Date().toISOString(), appVersion: app.getVersion(),
+      termsVersion: '1.0', signature, readComplete: true,
+      locale: String((payload && payload.locale) || ''),
+    };
+    fs.mkdirSync(path.dirname(TERMS_LOG), { recursive: true });
+    fs.appendFileSync(TERMS_LOG, JSON.stringify(rec) + '\n', 'utf8');
+    return { ok: true, path: TERMS_LOG };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -298,21 +355,37 @@ ipcMain.handle('set-browser-path', async (event, p) => {
   return { ok: true, path: p, message: M('msg.browserSaved', { p }) };
 });
 // 一键部署解密环境：pip 安装 numpy / Pillow / fontTools（有 Python 时）
-ipcMain.handle('deploy-decipher', async () => {
-  const py = core.pythonBin ? core.pythonBin() : null;
-  if (!py) return { ok: false, message: M('msg.deployHint') };
+// 失败时自动改用国内镜像重试一次；无 Python 返回可操作指引（前端提供下载入口）
+function pipInstall(py, args) {
   return new Promise((resolve) => {
-    let done = false, out = '';
-    const finish = (ok, extra) => { if (done) return; done = true; resolve({ ok, message: ok ? M('msg.deployOk', { n: 'numpy / Pillow / fontTools' }) : M('msg.deployFail') + (extra || '') }); };
+    let out = '';
     try {
-      const c = spawn(py, ['-m', 'pip', 'install', 'numpy', 'Pillow', 'fonttools'], { windowsHide: true });
-      const timer = setTimeout(() => { c.kill(); finish(false, 'timeout'); }, 180000);
+      const c = spawn(py, args, { windowsHide: true });
+      const timer = setTimeout(() => { c.kill(); resolve({ ok: false, out: out.slice(-400), timeout: true }); }, 150000);
       c.stdout.on('data', (d) => { out += d.toString(); });
       c.stderr.on('data', (d) => { out += d.toString(); });
-      c.on('error', (e) => { clearTimeout(timer); finish(false, e.message); });
-      c.on('close', (code) => { clearTimeout(timer); finish(code === 0, out.slice(-600)); });
-    } catch (e) { finish(false, e.message); }
+      c.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, out: e.message }); });
+      c.on('close', (code) => { clearTimeout(timer); resolve({ ok: code === 0, out: out.slice(-400) }); });
+    } catch (e) { resolve({ ok: false, out: e.message }); }
   });
+}
+ipcMain.handle('deploy-decipher', async () => {
+  const py = core.pythonBin ? core.pythonBin() : null;
+  if (!py) return {
+    ok: false, code: 'NO_PYTHON', python: '',
+    message: M('msg.deployHint') + ' 打开 python.org/downloads 下载并安装 Python 3（安装时勾选 Add Python to PATH），装完点「重新检测」再一键配置。',
+  };
+  const pkgs = ['numpy', 'Pillow', 'fonttools'];
+  let r = await pipInstall(py, ['-m', 'pip', 'install', ...pkgs]);
+  if (!r.ok && !r.timeout) {
+    // 网络原因导致官方源失败时，自动切清华镜像重试
+    r = await pipInstall(py, ['-m', 'pip', 'install', '-i', 'https://pypi.tuna.tsinghua.edu.cn/simple', ...pkgs]);
+  }
+  if (r.ok) return { ok: true, python: py, message: M('msg.deployOk', { n: 'numpy / Pillow / fontTools' }) };
+  return {
+    ok: false, code: r.timeout ? 'PIP_TIMEOUT' : 'PIP_FAIL', python: py,
+    message: M('msg.deployFail') + (r.timeout ? '安装超时，请检查网络后重试。' : (r.out || '').replace(/\s+/g, ' ').slice(-300)),
+  };
 });
 ipcMain.handle('open-app-dir', async () => { try { await shell.openPath(APP_DIR); return { ok: true, path: APP_DIR }; } catch (e) { return { ok: false, error: e.message }; } });
 ipcMain.handle('clear-app-data', async () => {
@@ -430,12 +503,34 @@ ipcMain.handle('extract', async (event, urls, waitMs, mode, opts) => {
   const ticket = jobControl.begin(opts && opts.source ? opts.source : 'extract');
   const stopHeartbeat = startHeartbeat(M('heartbeat.extract'));
   try {
+    if (opts && opts.source === 'catalog') {
+      const ready = await ensureSilentEdge();
+      if (!ready.ok) return { ok: false, error: ready.message || M('msg.edgeNoPort'), results: [], stopped: false };
+    }
+    // 保留计划在结果上的分类标签（章节测试 / 作业 / 考试 / 课程例题），避免结果树全部堆到默认分组
+    const metaByUrl = {};
+    (opts && Array.isArray(opts.items) ? opts.items : []).forEach((x) => {
+      if (x && x.url) metaByUrl[x.url] = x;
+    });
+    const attachMeta = (r) => {
+      const m = metaByUrl[r.input] || {};
+      if (m.kind) r.kind = m.kind;
+      if (m.title) r.label = m.title;
+      if (m.course) r.course = m.course;
+      return r;
+    };
+    // 向导来源按 payload 类型分模式：课程例题保持 'knowledge'（避免跳走已批阅例题 iframe），
+    // 章节测验 / 小结 / 练习 / 作业 / 考试允许自动切换含题 tab。
+    const effectiveMode = opts && opts.source === 'catalog'
+      ? (url) => (metaByUrl[url] && metaByUrl[url].checkKey === 'knowledge' ? 'knowledge' : 'quiz')
+      : mode;
     const results = await core.extractBatch(urls, {
-      waitMs, mode, acceptDialog: !!(opts && opts.acceptDialog),
+      waitMs, mode: effectiveMode, acceptDialog: !!(opts && opts.acceptDialog),
       shouldStop: ticket.shouldStop,
       // 已生成的结果立即展示，不等全部完成（最小等待原则）
-      onResult: (result, done, total) => sendToRenderer('result-stream', { result, done, total }),
+      onResult: (result, done, total) => sendToRenderer('result-stream', { result: attachMeta(result), done, total }),
     }, (done, total, label) => sendToRenderer('progress', { done, total, label }));
+    (results || []).forEach(attachMeta);
     return { ok: true, results, stopped: !!results.stopped };
   } catch (e) { return { ok: false, error: e.message }; }
   finally { stopHeartbeat(); jobControl.reset(); }
@@ -502,7 +597,14 @@ ipcMain.handle('pick-extract-dir', async () => {
 });
 ipcMain.handle('set-extract-dir', async (event, dir) => storage.set(dir));
 
-ipcMain.handle('open-external', async (event, url) => { await shell.openExternal(url); });
+// 外链白名单：仅允许 http/https，阻止 renderer 触发 file:// 或自定义协议处理器
+ipcMain.handle('open-external', async (event, url) => {
+  let u;
+  try { u = new URL(String(url || '')); } catch (_) { return { ok: false, error: M('msg.invalidUrl') || 'Invalid URL' }; }
+  if (!/^https?:$/i.test(u.protocol)) return { ok: false, error: M('msg.invalidUrl') || 'Invalid URL' };
+  try { await shell.openExternal(u.toString()); return { ok: true }; }
+  catch (e) { return { ok: false, error: e.message }; }
+});
 
 // 后台运行：最小化窗口（提取在主进程异步进行，不阻塞）
 ipcMain.handle('window-minimize', async () => {
@@ -546,6 +648,45 @@ ipcMain.handle('notify', async (event, opts) => {
 });
 
 /* ==================== MD 阅读编辑器 ==================== */
+// 把 md 里的相对图片内联为 data URI：安装版/便携版/阅读器浮窗都不依赖相对路径，避免"图片加载失败"。
+// content 仍是原文（编辑/保存用），viewContent 仅用于预览渲染。
+function inlineMdImages(md, baseDir, altDir) {
+  function resolveImage(src) {
+    const clean = decodeURIComponent(String(src).split(/[?#]/)[0]);
+    const candidates = [path.resolve(baseDir, clean)];
+    if (altDir) candidates.push(path.resolve(altDir, clean)); // 内置文档的图路径相对应用根目录
+    for (const p of candidates) {
+      try { if (fs.existsSync(p) && fs.statSync(p).isFile()) return p; } catch (_) {}
+    }
+    return null;
+  }
+  return String(md || '').replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function (whole, alt, src) {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(src)) return whole;
+    try {
+      const p = resolveImage(src);
+      if (!p) return whole;
+      const ext = path.extname(p).toLowerCase();
+      const mime = ext === '.png' ? 'image/png'
+        : (ext === '.jpg' || ext === '.jpeg') ? 'image/jpeg'
+        : ext === '.gif' ? 'image/gif' : ext === '.webp' ? 'image/webp'
+        : ext === '.svg' ? 'image/svg+xml' : null;
+      if (!mime) return whole;
+      return '![' + alt + '](data:' + mime + ';base64,' + fs.readFileSync(p).toString('base64') + ')';
+    } catch (_) { return whole; }
+  }).replace(/<img\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>/gi, function (whole, pre, src, post) {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(src)) return whole;
+    try {
+      const p = resolveImage(src);
+      if (!p) return whole;
+      const ext = path.extname(p).toLowerCase();
+      const mime = ext === '.png' ? 'image/png' : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg'
+        : ext === '.gif' ? 'image/gif' : ext === '.webp' ? 'image/webp' : ext === '.svg' ? 'image/svg+xml' : null;
+      if (!mime) return whole;
+      return '<img' + pre + ' src="data:' + mime + ';base64,' + fs.readFileSync(p).toString('base64') + '"' + post + '>';
+    } catch (_) { return whole; }
+  });
+}
+
 // 读取本地 md 文件（拖拽打开 / 打开文件）
 ipcMain.handle('read-md-file', async (event, filePath) => {
   try {
@@ -553,7 +694,8 @@ ipcMain.handle('read-md-file', async (event, filePath) => {
     const p = path.resolve(filePath);
     if (!/\.(md|markdown|txt)$/i.test(p)) return { ok: false, error: M('msg.onlyMd') };
     const content = fs.readFileSync(p, 'utf8');
-    return { ok: true, content, name: path.basename(p), filePath: p };
+    writableMdFiles.add(p);
+    return { ok: true, content, viewContent: inlineMdImages(content, path.dirname(p)), name: path.basename(p), filePath: p };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -568,12 +710,38 @@ ipcMain.handle('open-doc', async (event, key) => {
     algorithm: '算法说明.md',
     flow: path.join('docs', 'modules', '业务流程与字体解密.md'),
     rose: path.join('docs', 'modules', 'rose-活体运动公式.md'),
+    planning: path.join('docs', '软件企划.md'),
+    requirements: path.join('docs', '需求分析.md'),
+    terms: path.join('docs', '用户条款.md'),
+    privacy: path.join('docs', '隐私与免责声明.md'),
+    security: path.join('docs', '安全审查报告.md'),
+    // 分类分模块的功能说明（docs/功能说明/）
+    features: path.join('docs', '功能说明', '00-功能总览.md'),
+    featLogin: path.join('docs', '功能说明', '01-扫码登录.md'),
+    featRemember: path.join('docs', '功能说明', '02-记住登录.md'),
+    featCatalog: path.join('docs', '功能说明', '03-课程发现向导.md'),
+    featExtract: path.join('docs', '功能说明', '04-批量提取.md'),
+    featConfig: path.join('docs', '功能说明', '05-提取配置.md'),
+    featDetect: path.join('docs', '功能说明', '06-反脚本侦测面板.md'),
+    featParams: path.join('docs', '功能说明', '07-参数语义手册.md'),
+    featRose: path.join('docs', '功能说明', '08-玫瑰图交互.md'),
+    featReader: path.join('docs', '功能说明', '09-MD阅读器.md'),
+    featTree: path.join('docs', '功能说明', '10-项目树.md'),
+    featLogs: path.join('docs', '功能说明', '11-双日志.md'),
+    featFont: path.join('docs', '功能说明', '12-字体解密与反馈.md'),
+    featDetach: path.join('docs', '功能说明', '13-面板拖出与停靠.md'),
+    featTheme: path.join('docs', '功能说明', '14-主题与多语言.md'),
+    featTerms: path.join('docs', '功能说明', '15-首次使用条款.md'),
+    featSecurity: path.join('docs', '功能说明', '16-安全与隐私.md'),
+    featLinks: path.join('docs', '功能说明', '17-模块联动关系.md'),
+    manual: path.join('docs', '功能说明', '18-实机操作手册.md'),
   };
   const rel = MAP[key];
   if (!rel) return { ok: false, error: M('msg.docMissing') || '未知文档' };
   try {
     const p = path.join(APP_SRC, rel);
-    return { ok: true, content: fs.readFileSync(p, 'utf8'), name: path.basename(p), filePath: p };
+    const content = fs.readFileSync(p, 'utf8');
+    return { ok: true, content, viewContent: inlineMdImages(content, path.dirname(p), APP_SRC), name: path.basename(p), filePath: p };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -586,8 +754,10 @@ ipcMain.handle('pick-md-file', async () => {
   });
   if (res.canceled || !res.filePaths || !res.filePaths.length) return { ok: false, canceled: true };
   try {
-    const p = res.filePaths[0];
-    return { ok: true, content: fs.readFileSync(p, 'utf8'), name: path.basename(p), filePath: p };
+    const p = path.resolve(res.filePaths[0]);
+    const content = fs.readFileSync(p, 'utf8');
+    writableMdFiles.add(p);
+    return { ok: true, content, viewContent: inlineMdImages(content, path.dirname(p)), name: path.basename(p), filePath: p };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -595,8 +765,11 @@ ipcMain.handle('pick-md-file', async () => {
 ipcMain.handle('write-md-file', async (event, filePath, content) => {
   try {
     if (!filePath) return { ok: false, error: '未提供文件路径' };
-    fs.writeFileSync(filePath, content, 'utf8');
-    return { ok: true, filePath };
+    const p = path.resolve(filePath);
+    if (!writableMdFiles.has(p)) return { ok: false, error: M('msg.docReadOnly') || '该文件不在本次会话可写白名单中' };
+    if (!/\.(md|markdown|txt)$/i.test(p)) return { ok: false, error: M('msg.onlyMd') || '仅支持 md 文件' };
+    fs.writeFileSync(p, content, 'utf8');
+    return { ok: true, filePath: p };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -671,11 +844,12 @@ ipcMain.handle('apply-update', async (event, pkgPath) => {
     // 复制文件到应用源码目录（保留目录结构，不删除用户 bin/ 数据）
     const copyDir = (src, dst) => {
       fs.mkdirSync(dst, { recursive: true });
-      for (const name of fs.readdirSync(src)) {
-        const s = path.join(src, name), d = path.join(dst, name);
-        const st = fs.statSync(s);
-        if (st.isDirectory()) copyDir(s, d);
-        else fs.copyFileSync(s, d);
+      for (const name of fs.readdirSync(src, { withFileTypes: true })) {
+        // 拒绝符号链接：避免恶意更新包把外部文件映射进应用目录
+        if (name.isSymbolicLink()) continue;
+        const s = path.join(src, name.name), d = path.join(dst, name.name);
+        if (name.isDirectory()) copyDir(s, d);
+        else if (name.isFile()) fs.copyFileSync(s, d);
       }
     };
     copyDir(root, APP_SRC);

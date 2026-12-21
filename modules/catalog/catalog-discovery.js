@@ -115,7 +115,7 @@ async function discover(opts) {
     browser = await chromium.connectOverCDP(CDP);
     const ctx = browser.contexts()[0];
     if (!ctx) return { ok: false, error: 'CDP 无可用 context，请先启动 Edge' };
-    page = await ctx.newPage();
+    page = await core.newBackgroundPage(ctx); // 后台静默页，不抢 Edge 前台焦点
     const status = await core.checkStatus().catch(() => ({ loggedIn: false }));
     if (!status.loggedIn) return { ok: false, error: '尚未登录学习通，请先扫码登录', courses: [] };
     const entry = await courseEntryUrl(page);
@@ -149,7 +149,8 @@ async function plan(opts) {
   try {
     browser = await chromium.connectOverCDP(CDP);
     const ctx = browser.contexts()[0];
-    page = await ctx.newPage();
+    if (!ctx) throw new Error('CDP 无可用 context，请先启动 Edge');
+    page = await core.newBackgroundPage(ctx); // 后台静默页，不抢 Edge 前台焦点
     const courses = opts.courses || [];
     let i = 0;
     for (const c of courses) {
@@ -161,27 +162,24 @@ async function plan(opts) {
         await page.goto(c.homeUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
         await page.waitForTimeout(3200);
         const off = core.silenceDialogs(page);
-        const add = (list, kind) => {
+        const add = (list, fallbackKind) => {
           (list || []).forEach((x) => {
             if (!x || !x.url) return;
             items.push({
               courseId: c.id, course: c.name, folder: c.folder || '',
-              kind, title: x.title || kind, url: x.url,
+              kind: x.kind || fallbackKind, title: x.title || fallbackKind, url: x.url,
+              payloadType: x.payloadType || '', payloadLabel: x.payloadLabel || '', source: x.source || '',
             });
           });
         };
-        if (kinds.has('quiz') || kinds.has('knowledge')) {
-          const quiz = await core.scanCatalogQuizzes(page, 3500).catch(() => ({ ok: false }));
-          if (quiz.ok) add(quiz.items.filter((x) => /测验|考试|测试|小结|作业|习题|练习|试卷|测评|自测/.test(x.title || '')), '章节测试');
-          const know = await core.scanCatalogKnowledge(page).catch(() => ({ ok: false }));
-          if (know.ok && kinds.has('knowledge')) add(know.items, '课程例题');
-        }
-        if (kinds.has('homework') || kinds.has('exam')) {
-          const he = await core.scanHomeworkExams(page, 3500).catch(() => ({ ok: false }));
-          if (he.ok) {
-            if (kinds.has('homework')) add(he.items.filter((x) => x.kind === '作业'), '作业');
-            if (kinds.has('exam')) add(he.items.filter((x) => x.kind === '考试'), '考试');
-          }
+        // 一次性汇总所有可能含题的 payload：章节测验 / 测验 / 小结 / 练习 / 作业 / 考试 / 例题 / 课堂活动 / 题库
+        const scan = await core.scanQuestionPayloads(page, { kinds: [...kinds], waitMs: 3500 })
+          .catch((e) => ({ ok: false, error: (e && e.message) || String(e), items: [], errors: [] }));
+        if (scan.ok) {
+          add(scan.items, '章节测试');
+          (scan.errors || []).forEach((e) => errors.push(c.name + ': ' + e));
+        } else {
+          errors.push(c.name + ': ' + (scan.error || '扫描失败'));
         }
         off();
       } catch (e) {

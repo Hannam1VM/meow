@@ -16,6 +16,7 @@ const DICT = {
     'msg.noNotify': '系统不支持桌面通知', 'msg.notifyTitle': 'MEOW · 提取完成',
     'msg.applyUpdateTitle': '更新已应用，请在 3 秒后自动重启', 'msg.updateMissing': '更新包不存在',
     'msg.onlyMd': '仅支持 .md / .txt 文件', 'msg.noPath': '未提供文件路径',
+    'msg.invalidUrl': '无效链接：仅允许 http/https', 'msg.docReadOnly': '该文件不在本次会话可写白名单中',
     'msg.clearDataTitle': '清除应用数据', 'msg.clearDataDone': '已清除应用数据（bin/ 未动）。',
     'msg.noClearData': '没有可清除的应用数据。', 'msg.clearDataFail': '清除失败：',
     'msg.deployOk': '解密环境部署完成：{n}', 'msg.deployFail': '部署失败：', 'msg.deployHint': '请在「环境与部署」里手动安装 Python 3 后重试。',

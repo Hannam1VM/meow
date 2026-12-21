@@ -96,8 +96,8 @@
   .sortwrap:hover .sortpop,.sortwrap:focus-within .sortpop{opacity:1;}
 
   /* 像素进度条（放在阅读器与日志之间）——三只像素猫按不同速率蹦跳，直到提取完成 */
-  .px-prog{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
-  .px-track{position:relative;width:118px;height:6px;background:var(--hairline);border-radius:3px;overflow:visible;}
+  .px-prog{display:flex;flex:1;align-items:center;gap:6px;white-space:nowrap;min-width:0;}
+  .px-track{position:relative;flex:1;min-width:118px;height:8px;background:var(--hairline);border-radius:4px;overflow:visible;}
   /* 流光进度：底层目标值平滑推进 + 表面流动高光，等待时也有可见变化 */
   .px-fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary-deep),var(--primary),var(--primary-soft));background-size:200% 100%;border-radius:3px;transition:width .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 8px var(--sel);}
   .px-prog.run .px-fill{animation:pxFlow 1.4s linear infinite,pxGlow 1.1s ease-in-out infinite;}
@@ -107,17 +107,15 @@
   .px-track::after{content:'';position:absolute;top:0;left:0;width:18px;height:100%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--primary-soft),transparent);opacity:0;pointer-events:none;}
   .px-prog.run .px-track::after{animation:pxSweep 1.6s ease-in-out infinite;}
   @keyframes pxSweep{0%{left:-18px;opacity:0}20%{opacity:.9}80%{opacity:.9}100%{left:100%;opacity:0}}
-  .px-cats{position:absolute;bottom:-7px;left:5%;transform:translateX(-50%);transition:left .32s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
-  .progstrip{display:flex;align-items:center;gap:8px;padding:3px 11px;background:var(--darker);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);flex:none;min-height:32px;}
+  .px-cats{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none;}
+  .progstrip{display:flex;align-items:center;gap:8px;padding:17px 11px 5px;background:var(--darker);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);flex:none;min-height:46px;}
   .progstrip .plabel{font-size:11px;color:var(--mute);}
   .progstrip .pbeat{font-size:10.5px;color:var(--mute);font-family:var(--mono);opacity:0;transition:opacity .2s;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .progstrip .pbeat.on{opacity:1;}
   .progstrip .pct{font-size:11px;color:var(--primary-soft);font-family:var(--mono);min-width:34px;text-align:right;}
-  .progstrip .thin{flex:1;height:3px;background:var(--hairline);border-radius:2px;overflow:hidden;}
-  .progstrip .thin i{display:block;height:100%;width:0;background:var(--primary);border-radius:2px;transition:width .32s cubic-bezier(.2,.8,.2,1);}
 
   /* 按钮 */
-  button{font-family:inherit;font-size:12px;border:1px solid transparent;background:transparent;color:var(--body);border-radius:6px;padding:5px 9px;cursor:pointer;transition:.12s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;}
+  button{font-family:inherit;font-size:12px;border:1px solid transparent;background:transparent;color:var(--body);border-radius:6px;padding:5px 9px;cursor:pointer;transition:.12s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;}
   button:hover{background:var(--hover);color:var(--ink);}
   button:disabled{opacity:.4;cursor:not-allowed;}
   button.stop-btn{height:30px;border:1px solid var(--hairline);background:var(--canvas-soft);color:var(--mute);}
@@ -133,6 +131,10 @@
   .run-cluster{display:flex;align-items:center;gap:6px;padding:3px 7px;border:1px solid var(--hairline-soft);border-radius:8px;background:var(--darker);}
   .login-btn{height:30px;}
   .login-btn#btnEdge{color:var(--primary-soft);border-color:var(--primary-deep);}
+  /* 记住登录：检测结果直接映射为边框颜色，悬停显示错误值/原因 */
+  .login-btn#btnRemember.state-ok{color:var(--primary-soft);border-color:var(--primary);box-shadow:0 0 0 1px rgba(0,217,146,.22) inset;}
+  .login-btn#btnRemember.state-err{color:var(--red);border-color:var(--red);box-shadow:0 0 0 1px rgba(255,77,79,.18) inset;}
+  .login-btn#btnRemember.state-ok:hover{border-color:var(--primary-soft);}
   /* 运行配置下拉 */
   .run-group{display:flex;align-items:center;gap:5px;position:relative;}
   .cfg-wrap{position:relative;}
@@ -262,6 +264,16 @@
   .mv-table th,.mv-table td{border:1px solid var(--hairline);padding:6px 10px;text-align:left;}
   .mv-table th{background:var(--canvas-soft);color:var(--ink);font-weight:600;}
   .mv a{color:var(--blue);text-decoration:none;} .mv a:hover{text-decoration:underline;}
+  .mv-img{display:block;max-width:100%;height:auto;margin:12px 0;border:1px solid var(--hairline);border-radius:8px;box-shadow:0 8px 24px -12px rgba(0,0,0,.5);background:var(--darker);}
+  /* 首次条款：先读完全文再解锁签字 */
+  .terms-full{margin-top:12px;border:1px solid var(--hairline);border-radius:8px;background:var(--darker);overflow:hidden;}
+  .terms-full-head{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;font-size:12px;color:var(--primary-soft);border-bottom:1px solid var(--hairline);}
+  .terms-full-body{max-height:190px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.65;color:var(--body);}
+  .terms-full-body .mv-h1,.terms-full-body .mv-h2{font-size:14px;margin:8px 0;}
+  .terms-full-body .mv-p{margin:6px 0;}
+  .terms-full-hint{padding:6px 10px;font-size:11px;color:var(--muted,var(--primary-soft));border-top:1px solid var(--hairline);}
+  .terms-full.unlocked .terms-full-hint{color:var(--primary);}
+  .terms-full input:disabled,.qr-btn-mini:disabled{opacity:.45;cursor:not-allowed;}
   .md-edit-area{width:100%;height:100%;min-height:400px;background:var(--editor);color:var(--body);border:none;outline:none;resize:none;font-family:var(--mono);font-size:var(--fs-code);line-height:1.7;padding:14px 22px;}
 
   /* 运行日志 */
@@ -338,8 +350,9 @@
   .dlg-detach-btn{margin-left:4px;}
 
   /* 说明文档菜单 */
-  .doc-popover{position:fixed;left:52px;bottom:36px;width:210px;z-index:480;display:none;flex-direction:column;gap:2px;padding:6px;background:var(--canvas-soft);border:1px solid var(--hairline);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .13s ease-out;}
+  .doc-popover{position:fixed;left:52px;bottom:36px;width:222px;max-height:calc(100vh - 92px);overflow-y:auto;z-index:480;display:none;flex-direction:column;gap:2px;padding:6px;background:var(--canvas-soft);border:1px solid var(--hairline);border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .13s ease-out;scrollbar-width:thin;}
   .doc-popover.open{display:flex;}
+  .doc-pop-group{font-size:10px;font-weight:700;color:var(--primary-soft);letter-spacing:.4px;padding:6px 9px 3px;opacity:.9;}
   .doc-pop-head{display:flex;align-items:center;gap:6px;padding:5px 6px 8px;font-size:11px;color:var(--mute);font-weight:700;letter-spacing:.6px;border-bottom:1px solid var(--hairline-soft);margin-bottom:4px;}
   .doc-pop-head .spacer{flex:1;}
   .doc-popover button{text-align:left;justify-content:flex-start;font-size:12px;padding:7px 9px;color:var(--body);border-radius:6px;}
@@ -508,7 +521,7 @@
     </div>
 
     <!-- 可拖拽分隔条：项目树 / 侦测板块 -->
-    <div id="detSplit" data-i18n-tip="det.split.tip" title="拖拽调整高度"></div>
+    <div id="detSplit" data-i18n-tip="det.split.tip"></div>
 
     <!-- 侦测运行板块（以己之矛攻己之盾） -->
     <div id="detPane">
@@ -517,9 +530,10 @@
         <span data-i18n="det.title">反脚本侦测 · 行为自检</span>
         <span class="det-badge" data-i18n="det.badge">CDP MODEL</span>
         <span class="spacer"></span>
-        <button class="det-hbtn det-liquid" id="btnStatus" data-i18n-tip="btn.status.tip" title="检测登录状态"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></button>
-        <button class="det-hbtn det-liquid" id="detRun" data-i18n-tip="det.run.tip" title="运行自检"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
-        <button class="det-hbtn det-liquid" id="detToggle" data-i18n-tip="det.toggle.tip" title="折叠/展开"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="det-hbtn det-liquid" id="btnStatus" data-i18n-tip="btn.status.tip"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></button>
+        <button class="det-hbtn det-liquid" id="detRun" data-i18n-tip="det.run.tip"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <button class="det-hbtn det-liquid" id="detToggle" data-i18n-tip="det.toggle.tip"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="det-hbtn det-liquid" data-detach="detect" data-i18n-tip="det.detach.tip"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></button>
       </div>
       <div id="detBody" class="det-enter">
         <div class="det-rose-layout">
@@ -540,7 +554,14 @@
         </div>
         <div class="det-chain" id="detChain"></div>
         <p class="det-hint" data-i18n="det.hint">拖空白旋转软体 · 在表面上下「捏」参数（无圆点，直接摸胶质）· 鼠标移动追光。软体会自主呼吸搏动，8 个控制点覆盖 CV、熵、转移集中度、CUSUM 与 β/η/ε/σ，松手即重算。</p>
+        <!-- 参数语义速查 + 使用手册（常驻面板下方，避免歧义按钮） -->
+        <div class="det-manual" id="detManual">
+          <div class="det-manual-h" data-i18n="det.manual.title">参数使用手册 · 为什么调 / 有什么用</div>
+          <div class="det-param-legend" id="detParamLegend"></div>
+          <div class="det-manual-body" data-i18n="det.manual.body" data-i18n-html></div>
+        </div>
       </div>
+      <div class="pane-stub" id="stubDetect"><svg class="ic lg" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span data-i18n="panel.stub.detect">反脚本侦测已拖出为独立窗口</span><span class="mini" data-dock="detect" data-i18n="panel.dock" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
     </div>
   </div>
   <div class="splitter vsplit" data-target="workPane" data-dir="h"></div>
@@ -595,7 +616,6 @@
         <span class="px-track"><i class="px-fill" id="pxFill"></i><span class="px-cats" id="pxCats"></span></span>
       </span>
       <span class="pbeat" id="progBeat"></span>
-      <span class="thin"><i id="progressBar"></i></span>
       <span class="pct" id="progPct">0%</span>
     </div>
 
@@ -610,9 +630,10 @@
       </div>
       <div class="logsplit">
         <div class="logcol"><div class="logcap"><i class="mini-dot"></i><b data-i18n="log.title">运行日志</b><span class="spacer"></span><span data-i18n="log.cap.extract">提取</span></div><div class="log" id="log"></div></div>
-        <div class="logcol"><div class="logcap"><i class="mini-dot" style="background:var(--purple)"></i><b data-i18n="log.cap.detect">反脚本监测</b><span class="spacer"></span><span data-i18n="log.cap.monitor">监测</span></div><div class="log" id="detLog"></div></div>
+        <div class="logcol" id="detLogCol"><div class="logcap"><i class="mini-dot" style="background:var(--purple)"></i><b data-i18n="log.cap.detect">反脚本监测</b><span class="spacer"></span><span data-i18n="log.cap.monitor">监测</span><span class="ph-btn" data-detach="detlog" data-i18n-tip="panel.detach"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg></span></div><div class="log" id="detLog"></div></div>
       </div>
       <div class="pane-stub" id="stubLog" style="height:60px"><span data-i18n="panel.stub.log">日志已拖出为独立窗口</span><span class="mini" data-dock="log" data-i18n="panel.dock" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
+      <div class="pane-stub" id="stubDetLog" style="height:60px"><span data-i18n="panel.stub.detectlog">反脚本监测日志已拖出为独立窗口</span><span class="mini" data-dock="detlog" data-i18n-tip="panel.dock" style="color:var(--primary-soft);cursor:pointer">停靠回来</span></div>
     </div>
   </div>
 </div>
@@ -638,7 +659,7 @@
     <div class="qr-head">
       <svg class="ic lg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2z"/></svg>
       <span data-i18n="qr.title">扫码登录</span><span class="qr-spacer"></span>
-      <button class="ico-btn" id="qrClose" data-i18n-tip="settings.close" title="关闭">×</button>
+      <button class="ico-btn" id="qrClose" data-i18n-tip="settings.close">×</button>
     </div>
     <div class="qr-body">
       <div class="qr-stage">
@@ -664,7 +685,7 @@
   <div class="qr-success-card" role="dialog" aria-modal="true" aria-labelledby="qrSuccessTitle">
     <svg class="ic qr-success-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-7"/></svg>
     <div class="qr-success-title" id="qrSuccessTitle" data-i18n="qr.success.title">登录成功</div>
-    <div class="qr-success-body" data-i18n="qr.success.body">登录状态已写入并自动记住，可以关闭此窗口继续提取。</div>
+    <div class="qr-success-body" id="qrSuccessBody" data-i18n="qr.success.body">登录状态已写入并自动记住，可以关闭此窗口继续提取。</div>
     <div class="qr-success-detail" id="qrSuccessDetail"></div>
     <button class="qr-success-close" id="qrSuccessClose" data-i18n="qr.success.close">知道了</button>
   </div>
@@ -686,10 +707,11 @@
       </span>
       <span data-i18n="cat.title">课程与题目发现</span>
       <span class="cat-steps" id="catSteps"><i class="on">1</i><i>2</i></span>
-      <span class="spacer"></span><button class="ico-btn" id="catClose">×</button>
+      <span class="spacer"></span><button class="ico-btn" id="catClose" data-i18n-tip="cat.close.tip">×</button>
     </div>
     <!-- 搜索进度条：发现课程时显示，遵守最小等待原则 -->
     <div class="cat-search" id="catSearch" hidden>
+      <span class="cat-search-cats" id="catSearchCats" aria-hidden="true"></span>
       <span class="cat-search-label" id="catSearchLabel" data-i18n="cat.discovering">正在发现课程…</span>
       <span class="cat-search-track"><i id="catSearchFill"></i></span>
       <span class="cat-search-pct" id="catSearchPct">0%</span>
@@ -719,10 +741,10 @@
     </div>
     <div class="cat-foot">
       <span class="cat-stat" id="catStat"></span><span class="spacer"></span>
-      <button id="catBack" data-i18n="cat.back">上一步</button>
-      <button id="catCancel" data-i18n="cat.cancel">关闭</button>
-      <button id="catNext" class="primary" data-i18n="cat.next">下一步</button>
-      <button id="catExtract" class="primary" data-i18n="cat.extract" hidden>提取所选</button>
+      <button id="catBack" data-i18n="cat.back" data-i18n-tip="cat.back.tip">上一步</button>
+      <button id="catCancel" data-i18n="cat.exit" data-i18n-tip="cat.exit.tip">退出向导</button>
+      <button id="catNext" class="primary" data-i18n="cat.next" data-i18n-tip="cat.next.tip">下一步</button>
+      <button id="catExtract" class="primary" data-i18n="cat.extract" data-i18n-tip="cat.extract.tip" hidden>提取所选</button>
     </div>
   </div>
 </div>
@@ -755,15 +777,39 @@
   </div>
 </div>
 
+<!-- 首次使用：用户条款 / 注意事项 / 签字留痕 -->
+<div class="qr-overlay" id="termsOverlay">
+  <div class="qr-card" style="width:520px;max-width:94vw">
+    <div class="qr-head"><svg class="ic lg" viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/></svg><span data-i18n="terms.title">用户条款与首次使用注意事项</span></div>
+    <div class="qr-body" style="text-align:left;max-height:52vh;overflow:auto">
+      <div class="qr-tip" data-i18n="terms.body">本工具仅用于个人学习与题目整理：只读页面，不填写、不提交、不绕过风控；登录态与日志仅保存在本机，不上传。请自行确认你所在课程/平台允许此类整理，并自行承担合规责任。更新包请只从可信来源获取。完整条款见「说明文档 → 用户条款」。签字即表示你已阅读并同意，签署记录会备份到本地日志。</div>
+      <div class="terms-full" id="termsFull">
+        <div class="terms-full-head"><b data-i18n="terms.readTitle">请完整阅读用户条款（滚动到末尾）</b><span id="termsReadPct">0%</span></div>
+        <div class="terms-full-body" id="termsFullBody"><div data-i18n="terms.loading">正在加载条款…</div></div>
+        <div class="terms-full-hint" id="termsReadHint" data-i18n="terms.readHint">向下滚动到末尾后开启签字</div>
+      </div>
+      <label class="qr-auth-row" style="margin-top:12px"><input type="checkbox" id="termsAgree" disabled><span data-i18n="terms.agree">我已阅读并同意用户条款与注意事项</span></label>
+      <input class="dbg-input" id="termsSignature" data-i18n-ph="terms.signature" placeholder="请输入你的签名（昵称或姓名）" style="width:100%" disabled>
+      <div class="qr-state" id="termsState" style="min-height:18px"></div>
+    </div>
+    <div class="qr-foot"><button id="termsCancel" class="qr-btn-ghost" data-i18n="terms.cancel">暂不使用</button><span class="qr-spacer"></span><button id="termsConfirm" class="qr-btn-mini" data-i18n="terms.confirm" disabled>签字并继续</button></div>
+  </div>
+</div>
+
 <!-- 首次使用：字体解密环境一键配置 -->
 <div class="qr-overlay" id="firstSetup">
-  <div class="qr-card" style="width:420px">
+  <div class="qr-card" style="width:470px;max-width:94vw">
     <div class="qr-head"><svg class="ic lg" viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/></svg><span data-i18n="dbg.setup">一键配置解密环境</span></div>
     <div class="qr-body" style="text-align:left">
       <div class="qr-tip" data-i18n="dbg.setup.d">首次使用需要安装 numpy / Pillow / fontTools，用于学习通 hash 字体反爬解密。只在本机安装依赖，不上传任何数据。</div>
+      <div class="setup-steps" id="firstSetupSteps">
+        <div class="setup-step" data-step="python"><i class="st-dot"></i><div><b data-i18n="setup.step.py">1 · 安装 Python 3</b><span data-i18n="setup.step.py.d">用来解析加密字体；若未安装请点「下载 Python」，装完勾选 Add Python to PATH</span></div><em id="setupPyState" data-i18n="setup.checking">检测中…</em></div>
+        <div class="setup-step" data-step="deps"><i class="st-dot"></i><div><b data-i18n="setup.step.deps">2 · 安装解密依赖</b><span data-i18n="setup.step.deps.d">numpy / Pillow / fontTools（点「一键配置」自动安装，失败自动切换镜像）</span></div><em id="setupDepsState" data-i18n="setup.waiting">待配置</em></div>
+        <div class="setup-step" data-step="fonts"><i class="st-dot"></i><div><b data-i18n="setup.step.fonts">3 · 自动解密乱码</b><span data-i18n="setup.step.fonts.d">首次提取乱码页面时自动拾取字体并缓存，之后无需再配置</span></div><em id="setupFontsState" data-i18n="setup.auto">自动</em></div>
+      </div>
       <div class="dbg-meta" id="firstSetupState" style="margin-top:10px"></div>
     </div>
-    <div class="qr-foot"><button id="btnFirstSkip" class="qr-btn-ghost" data-i18n="dbg.skip">稍后再说</button><span class="qr-spacer"></span><button id="btnFirstSetup" class="qr-btn-mini" data-i18n="dbg.setup">一键配置解密环境</button></div>
+    <div class="qr-foot"><button id="btnFirstSkip" class="qr-btn-ghost" data-i18n="dbg.skip">稍后再说</button><span class="qr-spacer"></span><button class="qr-btn-ghost py-site-btn" data-i18n="setup.getPy">下载 Python</button><button id="btnFirstRecheck" class="qr-btn-ghost" data-i18n="env.recheck">重新检测</button><button id="btnFirstSetup" class="qr-btn-mini" data-i18n="dbg.setup">一键配置解密环境</button></div>
   </div>
 </div>
 
@@ -775,9 +821,28 @@
   <button data-doc="params" data-i18n="doc.params">参数说明</button>
   <button data-doc="aesthetic" data-i18n="doc.aesthetic">审美说明</button>
   <div class="doc-pop-sep"></div>
+  <div class="doc-pop-group" data-i18n="doc.group.features">▸ 功能说明（分类 · 分模块）</div>
+  <button data-doc="features" data-i18n="doc.features">功能总览</button>
+  <button data-doc="manual" data-i18n="doc.manual">实机操作手册（图解）</button>
+  <button data-doc="featLogin" data-i18n="doc.feat.login">· 扫码登录</button>
+  <button data-doc="featRemember" data-i18n="doc.feat.remember">· 记住登录</button>
+  <button data-doc="featCatalog" data-i18n="doc.feat.catalog">· 课程发现向导</button>
+  <button data-doc="featExtract" data-i18n="doc.feat.extract">· 批量提取</button>
+  <button data-doc="featDetect" data-i18n="doc.feat.detect">· 反脚本侦测面板</button>
+  <button data-doc="featParams" data-i18n="doc.feat.params">· 参数语义手册</button>
+  <button data-doc="featDetach" data-i18n="doc.feat.detach">· 面板拖出与停靠</button>
+  <button data-doc="featTheme" data-i18n="doc.feat.theme">· 主题与多语言</button>
+  <button data-doc="featLinks" data-i18n="doc.feat.links">· 模块联动关系</button>
+  <div class="doc-pop-sep"></div>
+  <div class="doc-pop-group" data-i18n="doc.group.proj">▸ 项目与合规文档</div>
   <button data-doc="algorithm" data-i18n="doc.algorithm">算法说明（7/6 定理）</button>
   <button data-doc="rose" data-i18n="doc.rose">玫瑰图运动公式</button>
   <button data-doc="flow" data-i18n="doc.flow">业务流程与字体解密</button>
+  <button data-doc="planning" data-i18n="doc.planning">软件企划</button>
+  <button data-doc="requirements" data-i18n="doc.requirements">需求分析</button>
+  <button data-doc="terms" data-i18n="doc.terms">用户条款</button>
+  <button data-doc="privacy" data-i18n="doc.privacy">隐私与免责声明</button>
+  <button data-doc="security" data-i18n="doc.security">安全审查报告</button>
   <button data-doc="module" data-i18n="doc.module">模块地图（多 Agent）</button>
 </div>
 
@@ -890,6 +955,7 @@
     </div>
     <div class="sf">
       <button id="btnEnvDocs" data-i18n="env.openDocs">打开 Edge 下载页</button>
+      <button class="py-site-btn" data-i18n="setup.getPy">下载 Python</button>
       <button id="btnDeployDecipher" data-i18n="env.deploy">一键部署解密环境</button>
       <span class="spacer"></span>
       <button id="btnEnvRecheck" data-i18n="env.recheck">重新检测</button>
@@ -1101,10 +1167,14 @@ $('waitMs').addEventListener('change', (e) => { setWaitValue(e.target.value); })
 $('waitMs').addEventListener('input', (e) => { setWaitValue(e.target.value, false); });
 
 /* ---------- 真实日志 ---------- */
+function clockText() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
 function log(msg, level) {
   const line = document.createElement('div');
   line.className = 'ln' + (level ? ' lv-' + level : '');
-  const t = new Date().toLocaleTimeString(window.__i18n ? window.__i18n.lang : 'zh-CN', { hour12: false });
+  const t = clockText();
   line.innerHTML = '<span class="t">'+t+'</span>  '+String(msg).replace(/</g, '&lt;');
   const box = $('log'); box.appendChild(line);
   while (box.childNodes.length > 600) box.removeChild(box.firstChild);
@@ -1117,10 +1187,21 @@ function shortLabel(label) {
   if (/^https?:/.test(s)) { const m = s.match(/(chapterId|workId|answerId|id)=(\d+)/); return m ? m[1]+'='+m[2] : s.split('?')[0].split('/').pop().slice(0,30); }
   return s.slice(0, 46);
 }
+function setRememberState(ok, value, reason) {
+  const b = $('btnRemember'); if (!b) return;
+  b.classList.toggle('state-ok', !!ok);
+  b.classList.toggle('state-err', !ok);
+  b.dataset.state = ok ? 'ok' : 'err';
+  var tipText = ok ? T('auth.state.ok')
+    : (T('auth.err.value', { v: value || 'UNKNOWN' }) + ' · ' + T('auth.err.reason', { r: reason || T('qr.unknownError') }));
+  // 只写自定义提示：再写原生 title 会与 data-tip 叠加成两个气泡
+  b.setAttribute('data-tip', tipText);
+  b.setAttribute('aria-label', tipText);
+}
 function setStatus(info) {
   const dot = $('dot'), t = $('statusText');
-  if (info && info.loggedIn) { dot.classList.add('on'); t.textContent = T('status.logged') + (info.pageType || ''); }
-  else { dot.classList.remove('on'); t.textContent = info ? T('status.notlogged') : T('status.unknown'); }
+  if (info && info.loggedIn) { dot.classList.add('on'); t.textContent = T('status.logged') + (info.pageType || ''); setRememberState(true); }
+  else { dot.classList.remove('on'); t.textContent = info ? T('status.notlogged') : T('status.unknown'); if (info) setRememberState(false, 'NOT_LOGGED_IN', info.error || info.message || T('status.notlogged')); }
 }
 function answerOnly() { return $('onlyAnswer') && $('onlyAnswer').checked; }
 function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -1256,7 +1337,7 @@ function closeTab(idx) {
 }
 function currentMdSource() {
   if (activeTab != null && results[activeTab]) return { md: fileMd(results[activeTab]), title: fileName(results[activeTab]), editable: false, idx: activeTab };
-  if (activeTab != null && localDocs.has(activeTab)) { const d = localDocs.get(activeTab); return { md: d.content, title: d.name, editable: true, idx: activeTab }; }
+  if (activeTab != null && localDocs.has(activeTab)) { const d = localDocs.get(activeTab); return { md: d.content, view: d.viewContent || d.content, title: d.name, editable: true, idx: activeTab }; }
   return null;
 }
 function setMdMode(mode) {
@@ -1282,7 +1363,7 @@ function renderEditor() {
     $('btnMdSave').style.display = '';
   } else if (mdMode === 'preview' || (mdMode === 'edit' && !src.editable)) {
     ed.classList.remove('code-mode');
-    ed.innerHTML = '<div class="mv">' + (window.__mdview ? window.__mdview.render(src.md) : '<pre>'+esc(src.md)+'</pre>') + '</div>';
+    ed.innerHTML = '<div class="mv">' + (window.__mdview ? window.__mdview.render(src.view || src.md) : '<pre>'+esc(src.md)+'</pre>') + '</div>';
     $('btnMdSave').style.display = 'none';
   } else {
     ed.classList.add('code-mode');
@@ -1296,7 +1377,7 @@ $('btnMdSave').onclick = async () => {
   const ta = $('mdEditArea'); if (!ta) return;
   const src = currentMdSource(); if (!src || !src.editable) return;
   const r = await window.api.writeMdFile(src.idx, ta.value);
-  if (r.ok) { localDocs.get(src.idx).content = ta.value; log(T('md.saved'), 'ok'); }
+  if (r.ok) { const d = localDocs.get(src.idx); d.content = ta.value; d.viewContent = ta.value; log(T('md.saved'), 'ok'); }
   else log(T('update.fail') + (r.error || ''), 'err');
 };
 $('btnOpenMd').onclick = async () => {
@@ -1305,7 +1386,7 @@ $('btnOpenMd').onclick = async () => {
 };
 function openLocalDoc(r) {
   const key = 'local:' + (r.filePath || r.name);
-  localDocs.set(key, { name: r.name, content: r.content, filePath: r.filePath });
+  localDocs.set(key, { name: r.name, content: r.content, viewContent: r.viewContent || r.content, filePath: r.filePath });
   activeTab = key;
   if (!tabs.find(t => t.idx === key)) tabs.push({ idx: key, name: r.name });
   renderTabs(); setMdMode('preview'); renderEditor();
@@ -1335,43 +1416,62 @@ window.addEventListener('drop', async (e) => {
 });
 function hasFile(e) { return e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files'); }
 
-/* ---------- 浮动独立窗口（毛玻璃） ---------- */
+/* ---------- 浮动独立窗口（毛玻璃）----------
+ * 双向可归还：detach 时记录原父节点与原「下一个兄弟」锚点，dock 时精确插回原位。
+ * 这样任何面板（项目/反侦测/阅读器/日志）拖出后都能成功放回，不再错位或丢失。
+ * 支持面板：tree / detect / editor / log（覆盖主界面全部四个可独立面板）。 */
 const PANES = {
-  tree: { title:'项目', body:() => $('tree'), stub:() => $('stubTree') },
-  editor: { title:'MD 阅读器', body:() => $('editor'), stub:() => $('stubEditor') },
-  log: { title:'运行日志', body:() => $('log'), stub:() => $('stubLog') },
+  tree:   { title:'项目',       body:() => $('tree'),    stub:() => $('stubTree'),   home:() => $('treeTop') },
+  detect: { title:'反脚本侦测', body:() => $('detPane'), stub:() => $('stubDetect'), home:() => $('treePane') },
+  editor: { title:'MD 阅读器',  body:() => $('editor'),  stub:() => $('stubEditor'), home:() => $('workPane') },
+  log:    { title:'运行日志',   body:() => $('log'),     stub:() => $('stubLog'),    home:() => $('logpanel') },
+  detlog: { title:'反脚本监测', body:() => $('detLogCol'), stub:() => $('stubDetLog'), home:() => $('logpanel') },
 };
 const floatWins = {};
 function detachPane(name) {
   if (floatWins[name]) return;
   const p = PANES[name], el = p.body(), stub = p.stub();
-  const win = document.createElement('div'); win.className = 'float-win'; win.dataset.pane = name;
+  if (!el || !stub) return;
   const rect = el.getBoundingClientRect();
   const w = Math.max(280, Math.min(560, rect.width)), h = Math.max(220, Math.min(520, rect.height || 360));
   const x = Math.max(0, Math.min(window.innerWidth - w - 10, rect.left)), y = Math.max(0, Math.min(window.innerHeight - h - 10, 90));
+  // 记录原位锚点：父节点 + 后继兄弟，放回时精确归位
+  const parent = el.parentNode, next = el.nextSibling;
+  const win = document.createElement('div'); win.className = 'float-win'; win.dataset.pane = name;
   win.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
+  win._anchor = { parent: parent, next: next };
   win.innerHTML = '<div class="float-head"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg><span>'+p.title+'</span><span class="spacer"></span>'+
-    '<span class="fh-btn" data-dock="'+name+'" title="'+T('panel.dock')+'"><svg class="ic sm" viewBox="0 0 24 24"><path d="M10 14L4 8l6-6M4 8h9a7 7 0 0 1 7 7v5"/></svg></span>'+
-    '<span class="fh-btn" data-floatclose="'+name+'" title="'+T('panel.close')+'">×</span></div>'+
+    '<span class="fh-btn" data-dock="'+name+'" data-i18n-tip="panel.dock"><svg class="ic sm" viewBox="0 0 24 24"><path d="M10 14L4 8l6-6M4 8h9a7 7 0 0 1 7 7v5"/></svg></span>'+
+    '<span class="fh-btn" data-floatclose="'+name+'" data-i18n-tip="panel.close">×</span></div>'+
     '<div class="float-body"></div><div class="rz"></div>';
   $('floatLayer').appendChild(win);
   win.querySelector('.float-body').appendChild(el);
   stub.classList.add('on');
+  if (name === 'detect') { $('detSplit') && $('detSplit').classList.add('hidden'); }
   const head = win.querySelector('.float-head'), rz = win.querySelector('.rz');
   dragFloat(win, head); resizeFloat(win, rz);
   win.querySelectorAll('[data-dock]').forEach(b => b.onclick = () => dockPane(name));
   win.querySelector('[data-floatclose]').onclick = () => dockPane(name);
+  // 新注入的 tooltip 即时生效
+  try { if (window.__i18n) window.__i18n.apply(win); } catch (_) {}
   floatWins[name] = win;
   if (name === 'editor') renderEditor();
+  if (name === 'detect' && window.DetPanel) { try { DetPanel.run(); } catch (_) {} }
 }
 function dockPane(name) {
   const win = floatWins[name]; if (!win) return;
-  const body = win.querySelector('.float-body'), el = body.firstElementChild;
-  const origin = { tree:() => $('treePane').insertBefore(el, $('stubTree')), editor:() => $('workPane').insertBefore(el, $('progStrip')), log:() => $('logpanel').appendChild(el) }[name];
-  if (el) origin();
+  const el = win.querySelector('.float-body').firstElementChild;
+  const a = win._anchor || {};
+  if (el) {
+    const parent = (a.parent && a.parent.isConnected) ? a.parent : PANES[name].home();
+    const next = (a.next && a.next.parentNode === parent) ? a.next : null;
+    if (next) parent.insertBefore(el, next); else parent.appendChild(el);
+  }
   win.remove(); delete floatWins[name];
   PANES[name].stub().classList.remove('on');
+  if (name === 'detect') { $('detSplit') && $('detSplit').classList.remove('hidden'); }
   if (name === 'editor') renderEditor();
+  if (name === 'detect' && window.DetPanel) { try { DetPanel.run(); } catch (_) {} }
 }
 function dragFloat(win, handle) {
   handle.addEventListener('pointerdown', (e) => {
@@ -1411,13 +1511,12 @@ function setRunning(on) {
   if (!on) { $('progBeat').classList.remove('on'); $('progBeat').textContent = ''; }
   try { if (window.MeowRuntime) window.MeowRuntime.setState({ busy: on, source: on ? window.MeowRuntime.state.source : null }); } catch (_) {}
 }
-// 挂载三只像素猫（绿/白/黑，黄瞳，不同速率蹦跳）
-if (window.PixelCats && $('pxCats')) window.PixelCats.__mount = window.PixelCats.mount($('pxCats'), { size: 20 });
+// 挂载三只参考图小猫（蓝/黄/粉，不同速率与跳跃高度）
+if (window.PixelCats && $('pxCats')) window.PixelCats.__mount = window.PixelCats.mount($('pxCats'), { size: 22 });
 
 window.api.onProgress((p) => {
   const pct = Math.max(0, Math.min(100, p.done / p.total * 100));
-  $('progressBar').style.width = pct + '%'; $('pxFill').style.width = pct + '%';
-  $('pxCats').style.left = 'calc(' + pct + '% * 0.9 + 5%)'; $('progPct').textContent = Math.round(pct) + '%';
+  $('pxFill').style.width = pct + '%'; $('progPct').textContent = Math.round(pct) + '%';
   window.MeowRuntime.progress(p);
   log(T('log.progress.template', { done: p.done, total: p.total, label: esc(shortLabel(p.label)) }), 'info');
 });
@@ -1493,7 +1592,7 @@ async function runScan() {
     if (window.DetPanel) { try { window.DetPanel.run(); } catch (_) {} }
     if ($('bgRun').checked) window.api.notify({ title:'MEOW', body:summary }).catch(() => {});
   } finally {
-    setRunning(false); $('progressBar').style.width='0%'; $('pxFill').style.width='0%'; $('pxCats').style.left='5%'; $('progPct').textContent='0%';
+    setRunning(false); $('pxFill').style.width='0%'; $('progPct').textContent='0%';
   }
 }
 $('btnRun').onclick = runScan;
@@ -1551,7 +1650,12 @@ document.addEventListener('keydown', (e) => {
     else if ($('settingsOverlay').classList.contains('open')) closeSettings();
   }
 });
-$('btnClearLog').onclick = () => { $('log').innerHTML = ''; if ($('detLog')) $('detLog').innerHTML = ''; const f = document.querySelector('.float-win[data-pane=log] .log'); if (f) f.innerHTML = ''; };
+$('btnClearLog').onclick = () => {
+  $('log').innerHTML = '';
+  if (window.MeowLogs && window.MeowLogs.clearDetection) window.MeowLogs.clearDetection();
+  else if ($('detLog')) $('detLog').innerHTML = '';
+  document.querySelectorAll('.float-win[data-pane="log"] .log').forEach(f => { f.innerHTML = ''; });
+};
 $('btnToggleLog').onclick = () => {
   const p = $('logpanel'); p.classList.toggle('collapsed');
   $('btnToggleLog').querySelector('span').textContent = p.classList.contains('collapsed') ? T('log.show') : T('log.hide');
@@ -1563,6 +1667,15 @@ $('stBin').onclick = async () => { const r = await window.api.openBin(); if (r.o
 $('onlyAnswer').onchange = () => { renderTree(); renderEditor(); };
 $('btnStatus').onclick = async () => { log(T('log.checking'), 'info'); const r = await window.api.status(); if (r.ok) { setStatus(r.data); log(r.data.loggedIn ? T('log.loggedIn') : T('log.notLoggedIn'), r.data.loggedIn ? 'ok' : 'err'); } else log(T('log.statusFail') + r.error, 'err'); };
 $('btnEdge').onclick = async () => {
+  log(T('log.checking'), 'info');
+  // 已登录时直接弹「已登录」，不再进入扫码弹窗，避免误扫/重复登录
+  const st = await window.api.status().catch(() => ({ ok: false }));
+  if (st.ok && st.data && st.data.loggedIn) {
+    setStatus(st.data);
+    if (window.QrPanel) window.QrPanel.showSuccess({ titleKey: 'qr.already.title', bodyKey: 'qr.already.body', already: true });
+    log(T('qr.alreadyLoggedIn'), 'ok');
+    return;
+  }
   log(T('log.starting'), 'info');
   const r = await window.api.launchEdge();
   log(r.message, r.ok ? 'ok' : 'err');
@@ -1575,7 +1688,21 @@ $('btnEdge').onclick = async () => {
     else window.api.status().then(s => { if (s.ok) setStatus(s.data); }).catch(() => {});
   } });
 };
-$('btnRemember').onclick = async () => { log(T('log.savingAuth'), 'info'); const r = await window.api.saveAuth(); if (r.ok && r.data.ok) log(T('log.authSaved', { n: r.data.cookies }), 'ok'); else log(T('log.authFail'), 'err'); };
+$('btnRemember').onclick = async () => {
+  log(T('log.savingAuth'), 'info');
+  const r = await window.api.saveAuth().catch(e => ({ ok: false, error: e.message || String(e) }));
+  const s = await window.api.status().catch(e => ({ ok: false, error: e.message || String(e) }));
+  const ok = !!(r.ok && r.data && r.data.ok && s.ok && s.data && s.data.loggedIn);
+  if (ok) {
+    setRememberState(true);
+    log(T('log.authSaved', { n: r.data.cookies }), 'ok');
+  } else {
+    const value = (r.ok === false && r.error) || (s.ok === false && s.error) || 'AUTH_CHECK_FAILED';
+    const reason = (r.data && r.data.error) || s.error || (s.data && s.data.error) || T('qr.unknownError');
+    setRememberState(false, value, reason);
+    log(T('log.authFail') + ' ' + value + ' · ' + reason, 'err');
+  }
+};
 /* 说明文档：使用说明与说明文档合并为单一入口，分文件在 MD 阅读器打开（可拖出独立子窗口） */
 $('ibDocs').onclick = (e) => { e.stopPropagation(); $('docPopover').classList.toggle('open'); };
 $('docPopClose').onclick = () => $('docPopover').classList.remove('open');
@@ -1727,7 +1854,17 @@ if (window.__i18n) {
   window.__i18n.on(() => {
     try { renderAllText(); renderTree(); renderEditor(); } catch (_) {}
     var nowLang = window.__i18n.lang;
-    if (lastLang && lastLang !== nowLang) log(T('log.langSwitched', { lang: nowLang }), 'info');
+    if (lastLang && lastLang !== nowLang) {
+      // 图例 tooltip 重建 + 监测日志清掉旧语言历史，避免简中界面残留韩语等
+      try { if (window.DetPanel && window.DetPanel.refreshManual) window.DetPanel.refreshManual(); } catch (_) {}
+      log(T('log.langSwitched', { lang: nowLang }), 'info');
+      try {
+        if (window.MeowLogs && window.MeowLogs.resetDetection) {
+          window.MeowLogs.resetDetection();
+          window.MeowLogs.detection(T('log.langSwitched', { lang: nowLang }), 'info');
+        }
+      } catch (_) {}
+    }
     lastLang = nowLang;
   });
   window.__i18n.setLang(cfg.lang);
@@ -1772,28 +1909,129 @@ if (window.CatalogPanel && window.CatalogPanel.setOnDone) window.CatalogPanel.se
 <script>
 try { if (window.CatalogPanel) window.CatalogPanel.init(); } catch (e) { console.error('[CatalogPanel] init failed', e); }
 try { if (window.DebugPanel) window.DebugPanel.init(); } catch (e) { console.error('[DebugPanel] init failed', e); }
+/* 首次使用：先完整阅读条款（滚动到末尾）再解锁签字，签署记录备份到本地日志 */
+(function () {
+  var key = 'meow.termsAccepted.v1';
+  var done = false; try { done = localStorage.getItem(key) === '1'; } catch (_) {}
+  if (done) return;
+  var ov = $('termsOverlay');
+  if (ov) ov.classList.add('open');
+  var state = $('termsState'), confirm = $('termsConfirm');
+  var agreeEl = $('termsAgree'), sigEl = $('termsSignature');
+  var full = $('termsFull'), body = $('termsFullBody'), pct = $('termsReadPct'), hint = $('termsReadHint');
+  var readDone = false;
+  function say(msg, ok) { if (state) { state.textContent = msg || ''; state.className = 'qr-state' + (ok ? ' ok' : ' err'); } }
+  function unlock() {
+    if (readDone) return;
+    readDone = true;
+    if (agreeEl) agreeEl.disabled = false;
+    if (sigEl) sigEl.disabled = false;
+    if (confirm) confirm.disabled = false;
+    if (full) full.classList.add('unlocked');
+    var msg = T('terms.unlocked');
+    if (pct) pct.textContent = msg;
+    if (hint) hint.textContent = msg;
+  }
+  function checkRead() {
+    if (!body || readDone) return;
+    var max = body.scrollHeight - body.clientHeight;
+    var p = max <= 8 ? 100 : Math.min(100, Math.round(body.scrollTop / max * 100));
+    if (pct) pct.textContent = p + '%';
+    if (p >= 96 || max <= 8) unlock();
+  }
+  if (body) {
+    body.addEventListener('scroll', checkRead, { passive: true });
+    var req = (window.api && window.api.openDoc) ? window.api.openDoc('terms') : Promise.resolve({ ok: false, error: 'openDoc unavailable' });
+    Promise.resolve(req).then(function (r) {
+      if (r && r.ok) {
+        var md = r.viewContent || r.content || '';
+        body.innerHTML = '<div class="mv">' + (window.__mdview ? window.__mdview.render(md) : '<pre>' + String(md).replace(/</g, '&lt;') + '</pre>') + '</div>';
+      } else {
+        body.innerHTML = '<div class="mv-p">' + T('terms.loadFail') + ' ' + ((r && r.error) || '') + '</div><div class="mv-p">' + T('terms.body') + '</div>';
+      }
+      checkRead();
+    }).catch(function (e) {
+      body.innerHTML = '<div class="mv-p">' + T('terms.loadFail') + ' ' + (e.message || '') + '</div>';
+      unlock();
+    });
+  } else unlock();
+  if (confirm) confirm.onclick = async function () {
+    var sig = sigEl ? String(sigEl.value || '').trim() : '';
+    if (!readDone) { say(T('terms.needRead'), false); return; }
+    if (!agreeEl || !agreeEl.checked) { say(T('terms.err'), false); return; }
+    if (!sig) { say(T('terms.err'), false); return; }
+    confirm.disabled = true;
+    try {
+      var r = await (window.api.termsSign ? window.api.termsSign({
+        signature: sig, locale: (window.__i18n && window.__i18n.lang) || '', readComplete: true
+      }) : Promise.resolve({ ok: false, error: 'termsSign unavailable' }));
+      if (r && r.ok) {
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+        log(T('terms.saved') + ' ' + (r.path || ''), 'ok');
+        if (ov) ov.classList.remove('open');
+      } else { say((r && r.error) || T('terms.err'), false); confirm.disabled = false; }
+    } catch (e) { say(e.message || String(e), false); confirm.disabled = false; }
+  };
+  var cancel = $('termsCancel');
+  if (cancel) cancel.onclick = function () { try { window.api.requestClose(); } catch (_) {} };
+})();
+
 /* 首次使用：字体解密环境未配置时提示一键配置（本机安装依赖，不联网上传数据） */
 (function () {
   var key = 'meow.fontSetupDone';
   var done = false; try { done = localStorage.getItem(key) === '1'; } catch (_) {}
+  // 「下载 Python」入口在首次弹窗与「环境与部署」里都可用
+  document.querySelectorAll('.py-site-btn').forEach(function (b) {
+    b.onclick = function () { try { window.api.openExternal('https://www.python.org/downloads/'); } catch (_) {} };
+  });
+  function step(id, cls, label) {
+    var el = $(id); if (!el) return;
+    el.className = cls || '';
+    el.textContent = label || '';
+    var row = el.closest('.setup-step');
+    if (row) { row.classList.remove('ok', 'fail'); if (cls) row.classList.add(cls); }
+  }
+  function paint(env) {
+    if (!env) return;
+    step('setupPyState', env.python ? 'ok' : 'fail', env.python ? T('setup.ok') : T('setup.missing'));
+    step('setupDepsState', env.deps ? 'ok' : 'fail', env.deps ? T('setup.ok') : T('setup.waiting'));
+    var f = $('setupFontsState');
+    if (f) { f.className = ''; f.textContent = (env.fontMaps > 0 ? env.fontMaps + ' · ' : '') + T('setup.auto'); }
+  }
+  var btn = $('btnFirstSetup'), skip = $('btnFirstSkip'), recheck = $('btnFirstRecheck');
   if (done || !window.api || !window.api.envInfo) return;
-  window.api.envInfo().then(function (env) {
-    if (env && env.python && env.deps) { try { localStorage.setItem(key, '1'); } catch (_) {} return; }
-    var ov = $('firstSetup');
-    if (ov) ov.classList.add('open');
-  }).catch(function () {});
-  var btn = $('btnFirstSetup');
+  var termsDone = false; try { termsDone = localStorage.getItem('meow.termsAccepted.v1') === '1'; } catch (_) {}
+  if (!termsDone) return;
+  var ov = $('firstSetup');
+  function check() {
+    return window.api.envInfo().then(function (env) {
+      paint(env);
+      if (env && env.python && env.deps) {
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+        if (ov) ov.classList.remove('open');
+        return true;
+      }
+      if (ov) ov.classList.add('open');
+      return false;
+    }).catch(function () { if (ov) ov.classList.add('open'); return false; });
+  }
+  check();
+  if (recheck) recheck.onclick = function () { check(); };
   if (btn) btn.onclick = function () {
     btn.disabled = true;
+    var st = $('firstSetupState');
+    if (st) st.textContent = T('setup.installing');
     window.api.deployDecipher().then(function (r) {
-      var st = $('firstSetupState');
       if (st) st.textContent = (r && r.message) || '';
-      if (r && r.ok) { try { localStorage.setItem(key, '1'); } catch (_) {} setTimeout(function () { $('firstSetup').classList.remove('open'); }, 900); }
-      else btn.disabled = false;
+      if (r && r.ok) {
+        try { localStorage.setItem(key, '1'); } catch (_) {}
+        return check();
+      }
+      btn.disabled = false;
+      return window.api.envInfo().then(paint).catch(function () {});
     });
   };
-  var skip = $('btnFirstSkip');
-  if (skip) skip.onclick = function () { $('firstSetup').classList.remove('open'); try { localStorage.setItem(key, '1'); } catch (_) {} };
+  if (skip) skip.onclick = function () { if (ov) ov.classList.remove('open'); try { localStorage.setItem(key, '1'); } catch (_) {} };
 })();
 </script>
 </body>

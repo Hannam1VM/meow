@@ -15,6 +15,9 @@
       'cat.detect': '反脚本侦测 · {why}', 'cat.detect.discover': '课程发现前自检', 'cat.detect.plan': '题目页面规划前自检', 'cat.detect.extract': '批量提取前自检', 'cat.detect.done': '提取完成后自检',
       'cat.back': '上一步', 'cat.next': '下一步', 'cat.filter.ph': '搜索课程…', 'cat.filter.empty': '没有匹配的课程',
       'cat.summary.courses': '已选科目', 'cat.summary.kinds': '提取内容', 'cat.stopped': '已停止',
+      'cat.exit':'退出向导', 'cat.exit.tip':'放弃当前选择并关闭（右上 × 则是保留选择、稍后继续）',
+      'cat.close.tip':'关闭窗口（保留已选课程，下次打开继续）；要放弃选择请用底部「退出向导」',
+      'cat.back.tip':'回到上一步重新选择科目', 'cat.next.tip':'进入下一步选择要提取的内容', 'cat.extract.tip':'按当前选择开始批量提取，完成后窗口自动关闭',
     },
     'zh-TW': {
       'cat.title': '課程與題目發現', 'cat.discover': '發現全部課程', 'cat.selectAll': '全選', 'cat.selectNone': '清空選擇',
@@ -28,6 +31,9 @@
       'cat.detect': '反腳本偵測 · {why}', 'cat.detect.discover': '課程發現前自檢', 'cat.detect.plan': '題目頁面規劃前自檢', 'cat.detect.extract': '批次擷取前自檢', 'cat.detect.done': '擷取完成後自檢',
       'cat.back': '上一步', 'cat.next': '下一步', 'cat.filter.ph': '搜尋課程…', 'cat.filter.empty': '沒有符合的課程',
       'cat.summary.courses': '已選科目', 'cat.summary.kinds': '擷取內容', 'cat.stopped': '已停止',
+      'cat.exit':'退出嚮導', 'cat.exit.tip':'放棄當前選擇並關閉（右上 × 則是保留選擇、稍後繼續）',
+      'cat.close.tip':'關閉視窗（保留已選課程，下次開啟繼續）；要放棄選擇請用底部「退出嚮導」',
+      'cat.back.tip':'回到上一步重新選擇科目', 'cat.next.tip':'進入下一步選擇要擷取的內容', 'cat.extract.tip':'依當前選擇開始批次擷取，完成後視窗自動關閉',
     },
     'en': {
       'cat.title': 'Course & question discovery', 'cat.discover': 'Discover all courses', 'cat.selectAll': 'Select all', 'cat.selectNone': 'Clear selection',
@@ -41,6 +47,9 @@
       'cat.detect': 'Anti-script check · {why}', 'cat.detect.discover': 'before discovery', 'cat.detect.plan': 'before planning', 'cat.detect.extract': 'before extraction', 'cat.detect.done': 'after extraction',
       'cat.back': 'Back', 'cat.next': 'Next', 'cat.filter.ph': 'Search courses…', 'cat.filter.empty': 'No matching courses',
       'cat.summary.courses': 'Selected subjects', 'cat.summary.kinds': 'Content to extract', 'cat.stopped': 'Stopped',
+      'cat.exit':'Exit wizard', 'cat.exit.tip':'Discard current selection and close (the top-right × keeps your selection for later)',
+      'cat.close.tip':'Close window (keeps selected courses, resume next time); to discard use "Exit wizard" at the bottom',
+      'cat.back.tip':'Go back one step to reselect courses', 'cat.next.tip':'Go to the next step to pick content', 'cat.extract.tip':'Start batch extraction with current selection; window closes when done',
     },
     'ja': {
       'cat.title': 'コース・問題の検出', 'cat.discover': '全コースを検出', 'cat.selectAll': 'すべて選択', 'cat.selectNone': '選択解除',
@@ -54,6 +63,9 @@
       'cat.detect': 'アンチスクリプト検査 · {why}', 'cat.detect.discover': '検出前', 'cat.detect.plan': '計画前', 'cat.detect.extract': '抽出前', 'cat.detect.done': '抽出後',
       'cat.back': '戻る', 'cat.next': '次へ', 'cat.filter.ph': 'コースを検索…', 'cat.filter.empty': '一致するコースがありません',
       'cat.summary.courses': '選択した科目', 'cat.summary.kinds': '抽出内容', 'cat.stopped': '停止しました',
+      'cat.exit':'ウィザードを終了', 'cat.exit.tip':'現在の選択を破棄して閉じます（右上×は選択を保持して後で続行）',
+      'cat.close.tip':'ウィンドウを閉じる（選択した科目を保持し次回続行）；破棄するには下部「ウィザードを終了」を使う',
+      'cat.back.tip':'前のステップに戻って科目を再選択', 'cat.next.tip':'次のステップへ進み抽出内容を選択', 'cat.extract.tip':'現在の選択で一括抽出を開始し、完了すると自動で閉じます',
     },
     'ko': {
       'cat.title': '강좌·문제 탐색', 'cat.discover': '모든 강좌 찾기', 'cat.selectAll': '전체 선택', 'cat.selectNone': '선택 해제',
@@ -67,6 +79,9 @@
       'cat.detect': '안티스크립트 검사 · {why}', 'cat.detect.discover': '탐색 전', 'cat.detect.plan': '계획 전', 'cat.detect.extract': '추출 전', 'cat.detect.done': '추출 후',
       'cat.back': '이전', 'cat.next': '다음', 'cat.filter.ph': '강좌 검색…', 'cat.filter.empty': '일치하는 강좌가 없습니다',
       'cat.summary.courses': '선택한 과목', 'cat.summary.kinds': '추출 내용', 'cat.stopped': '중지됨',
+      'cat.exit':'마법사 종료', 'cat.exit.tip':'현재 선택을 버리고 닫기(오른쪽 위 ×는 선택을 유지하고 나중에 계속)',
+      'cat.close.tip':'창 닫기(선택한 과목 유지, 다음에 계속); 버리려면 하단 "마법사 종료" 사용',
+      'cat.back.tip':'이전 단계로 돌아가 과목 다시 선택', 'cat.next.tip':'다음 단계로 가서 추출 내용 선택', 'cat.extract.tip':'현재 선택으로 일괄 추출 시작, 완료 시 자동 닫힘',
     },
     'fr': {
       'cat.title': 'Découverte des cours', 'cat.discover': 'Découvrir tous les cours', 'cat.selectAll': 'Tout sélectionner', 'cat.selectNone': 'Effacer',
@@ -80,6 +95,9 @@
       'cat.detect': 'Vérification anti-script · {why}', 'cat.detect.discover': 'avant découverte', 'cat.detect.plan': 'avant planification', 'cat.detect.extract': 'avant extraction', 'cat.detect.done': 'après extraction',
       'cat.back': 'Retour', 'cat.next': 'Suivant', 'cat.filter.ph': 'Rechercher un cours…', 'cat.filter.empty': 'Aucun cours correspondant',
       'cat.summary.courses': 'Matières sélectionnées', 'cat.summary.kinds': 'Contenus à extraire', 'cat.stopped': 'Arrêté',
+      'cat.exit':'Quitter l’assistant', 'cat.exit.tip':'Abandonner la sélection actuelle et fermer (le × en haut à droite conserve la sélection)',
+      'cat.close.tip':'Fermer la fenêtre (conserve les cours sélectionnés) ; pour abandonner, utilisez « Quitter l’assistant » en bas',
+      'cat.back.tip':'Revenir à l’étape précédente pour rechoisir les cours', 'cat.next.tip':'Passer à l’étape suivante pour choisir le contenu', 'cat.extract.tip':'Lancer l’extraction groupée avec la sélection actuelle ; fermeture automatique à la fin',
     },
     'de': {
       'cat.title': 'Kurse & Fragen entdecken', 'cat.discover': 'Alle Kurse finden', 'cat.selectAll': 'Alle auswählen', 'cat.selectNone': 'Auswahl aufheben',
@@ -93,6 +111,9 @@
       'cat.detect': 'Anti-Script-Prüfung · {why}', 'cat.detect.discover': 'vor der Suche', 'cat.detect.plan': 'vor der Planung', 'cat.detect.extract': 'vor der Extraktion', 'cat.detect.done': 'nach der Extraktion',
       'cat.back': 'Zurück', 'cat.next': 'Weiter', 'cat.filter.ph': 'Kurse suchen…', 'cat.filter.empty': 'Keine passenden Kurse',
       'cat.summary.courses': 'Ausgewählte Fächer', 'cat.summary.kinds': 'Inhalte extrahieren', 'cat.stopped': 'Gestoppt',
+      'cat.exit':'Assistent beenden', 'cat.exit.tip':'Aktuelle Auswahl verwerfen und schließen (das × oben rechts behält die Auswahl)',
+      'cat.close.tip':'Fenster schließen (behält ausgewählte Kurse); zum Verwerfen unten „Assistent beenden" nutzen',
+      'cat.back.tip':'Zurück zum vorigen Schritt, Kurse neu wählen', 'cat.next.tip':'Zum nächsten Schritt, Inhalte wählen', 'cat.extract.tip':'Stapel-Extraktion mit aktueller Auswahl starten; schließt automatisch nach Abschluss',
     },
     'es': {
       'cat.title': 'Descubrir cursos y preguntas', 'cat.discover': 'Descubrir todos los cursos', 'cat.selectAll': 'Seleccionar todo', 'cat.selectNone': 'Borrar selección',
@@ -106,6 +127,9 @@
       'cat.detect': 'Comprobación anti-script · {why}', 'cat.detect.discover': 'antes de descubrir', 'cat.detect.plan': 'antes de planificar', 'cat.detect.extract': 'antes de extraer', 'cat.detect.done': 'después de extraer',
       'cat.back': 'Atrás', 'cat.next': 'Siguiente', 'cat.filter.ph': 'Buscar cursos…', 'cat.filter.empty': 'No hay cursos coincidentes',
       'cat.summary.courses': 'Materias seleccionadas', 'cat.summary.kinds': 'Contenido a extraer', 'cat.stopped': 'Detenido',
+      'cat.exit':'Salir del asistente', 'cat.exit.tip':'Descartar la selección actual y cerrar (la × arriba a la derecha conserva la selección)',
+      'cat.close.tip':'Cerrar la ventana (conserva los cursos seleccionados); para descartar usa «Salir del asistente» abajo',
+      'cat.back.tip':'Volver al paso anterior para reseleccionar cursos', 'cat.next.tip':'Ir al siguiente paso para elegir el contenido', 'cat.extract.tip':'Iniciar extracción por lotes con la selección actual; se cierra al terminar',
     },
   };
   Object.keys(P).forEach(function (l) { window.__i18n.addPack(l, P[l]); });

@@ -14,7 +14,8 @@
       'qr.alreadyLoggedIn': '当前已登录，无需扫码', 'qr.fail': '二维码获取失败', 'qr.unknownError': '未知错误',
       'qr.saveFail': '登录态保存失败：{e}', 'qr.statusFail': '登录状态检测失败：{e}',
       'qr.success.title': '登录成功', 'qr.success.body': '登录状态已写入并自动记住，可以关闭此窗口继续提取。',
-      'qr.success.detail': '已保存 {n} 项 cookie', 'qr.success.close': '知道了'
+      'qr.success.detail': '已保存 {n} 项 cookie', 'qr.success.close': '知道了',
+      'qr.already.title': '已登录', 'qr.already.body': '当前登录态已就绪，无需再次扫码。', 'auth.state.ok': '已检测到登录', 'auth.state.err': '检测异常', 'auth.err.value': '错误值：{v}', 'auth.err.reason': '原因：{r}'
     },
     'zh-TW': {
       'qr.success.nosave': '已登入（本次未記錄 Cookie）',
@@ -26,7 +27,8 @@
       'qr.alreadyLoggedIn': '目前已登入，無需掃碼', 'qr.fail': 'QR 碼取得失敗', 'qr.unknownError': '未知錯誤',
       'qr.saveFail': '登入狀態儲存失敗：{e}', 'qr.statusFail': '登入狀態偵測失敗：{e}',
       'qr.success.title': '登入成功', 'qr.success.body': '登入狀態已寫入並自動記住，可以關閉此視窗繼續擷取。',
-      'qr.success.detail': '已儲存 {n} 項 cookie', 'qr.success.close': '知道了'
+      'qr.success.detail': '已儲存 {n} 項 cookie', 'qr.success.close': '知道了',
+      'qr.already.title': '已登录', 'qr.already.body': '当前登录态已就绪，无需再次扫码。', 'auth.state.ok': '已检测到登录', 'auth.state.err': '检测异常', 'auth.err.value': '错误值：{v}', 'auth.err.reason': '原因：{r}'
     },
     'en': {
       'qr.success.nosave': 'Signed in (cookie not saved this time)',
@@ -38,7 +40,8 @@
       'qr.alreadyLoggedIn': 'Already logged in; no need to scan', 'qr.fail': 'Could not fetch QR code', 'qr.unknownError': 'Unknown error',
       'qr.saveFail': 'Failed to save login state: {e}', 'qr.statusFail': 'Failed to check login state: {e}',
       'qr.success.title': 'Login successful', 'qr.success.body': 'Your session has been saved and will be restored next time. You can close this window and continue extracting.',
-      'qr.success.detail': '{n} cookies saved', 'qr.success.close': 'Got it'
+      'qr.success.detail': '{n} cookies saved', 'qr.success.close': 'Got it',
+      'qr.already.title': 'Already logged in', 'qr.already.body': 'Your session is ready; no need to scan again.', 'auth.state.ok': 'Logged in detected', 'auth.state.err': 'Detection failed', 'auth.err.value': 'Error value: {v}', 'auth.err.reason': 'Reason: {r}'
     },
     'ja': {
       'qr.success.nosave': 'ログイン済み（今回は Cookie 未保存）',
@@ -50,7 +53,8 @@
       'qr.alreadyLoggedIn': 'すでにログイン済みです', 'qr.fail': 'QR コードの取得に失敗', 'qr.unknownError': '不明なエラー',
       'qr.saveFail': 'ログイン状態の保存に失敗：{e}', 'qr.statusFail': 'ログイン状態の確認に失敗：{e}',
       'qr.success.title': 'ログイン成功', 'qr.success.body': 'ログイン状態は保存され、次回も自動復元されます。このウィンドウを閉じて抽出を続けられます。',
-      'qr.success.detail': '{n} 件の cookie を保存', 'qr.success.close': 'わかりました'
+      'qr.success.detail': '{n} 件の cookie を保存', 'qr.success.close': 'わかりました',
+      'qr.already.title': 'ログイン済み', 'qr.already.body': '現在のログイン状態は有効です。再スキャンは不要です。', 'auth.state.ok': 'ログインを検出', 'auth.state.err': '検出失敗', 'auth.err.value': 'エラー値: {v}', 'auth.err.reason': '理由: {r}'
     },
     'ko': {
       'qr.success.nosave': '로그인됨(이번에는 Cookie 저장 안 함)',
@@ -62,7 +66,8 @@
       'qr.alreadyLoggedIn': '이미 로그인되어 있습니다', 'qr.fail': 'QR 코드 가져오기 실패', 'qr.unknownError': '알 수 없는 오류',
       'qr.saveFail': '로그인 상태 저장 실패: {e}', 'qr.statusFail': '로그인 상태 확인 실패: {e}',
       'qr.success.title': '로그인 성공', 'qr.success.body': '로그인 상태가 저장되어 다음에 자동 복원됩니다. 이 창을 닫고 추출을 계속할 수 있습니다.',
-      'qr.success.detail': 'cookie {n}개 저장', 'qr.success.close': '확인'
+      'qr.success.detail': 'cookie {n}개 저장', 'qr.success.close': '확인',
+      'qr.already.title': '이미 로그인됨', 'qr.already.body': '현재 로그인 상태가 유효합니다. 다시 스캔할 필요가 없습니다.', 'auth.state.ok': '로그인 감지됨', 'auth.state.err': '감지 실패', 'auth.err.value': '오류 값: {v}', 'auth.err.reason': '이유: {r}'
     },
     'fr': {
       'qr.success.nosave': 'Connecté (cookie non enregistré cette fois)',
@@ -74,7 +79,8 @@
       'qr.alreadyLoggedIn': 'Déjà connecté, aucun scan nécessaire', 'qr.fail': 'Échec de récupération du QR code', 'qr.unknownError': 'Erreur inconnue',
       'qr.saveFail': 'Échec de l’enregistrement de la session : {e}', 'qr.statusFail': 'Échec de la vérification de la session : {e}',
       'qr.success.title': 'Connexion réussie', 'qr.success.body': 'Votre session est enregistrée et sera restaurée automatiquement. Vous pouvez fermer cette fenêtre et continuer l’extraction.',
-      'qr.success.detail': '{n} cookies enregistrés', 'qr.success.close': 'Compris'
+      'qr.success.detail': '{n} cookies enregistrés', 'qr.success.close': 'Compris',
+      'qr.already.title': 'Déjà connecté', 'qr.already.body': 'Votre session est prête ; inutile de scanner à nouveau.', 'auth.state.ok': 'Connexion détectée', 'auth.state.err': 'Échec de détection', 'auth.err.value': 'Valeur d’erreur : {v}', 'auth.err.reason': 'Raison : {r}'
     },
     'de': {
       'qr.success.nosave': 'Angemeldet (Cookie diesmal nicht gespeichert)',
@@ -86,7 +92,8 @@
       'qr.alreadyLoggedIn': 'Bereits angemeldet, kein Scan nötig', 'qr.fail': 'QR-Code konnte nicht geladen werden', 'qr.unknownError': 'Unbekannter Fehler',
       'qr.saveFail': 'Anmeldung konnte nicht gespeichert werden: {e}', 'qr.statusFail': 'Anmeldestatus konnte nicht geprüft werden: {e}',
       'qr.success.title': 'Anmeldung erfolgreich', 'qr.success.body': 'Ihre Anmeldung wurde gespeichert und wird beim nächsten Start wiederhergestellt. Sie können dieses Fenster schließen und fortfahren.',
-      'qr.success.detail': '{n} Cookies gespeichert', 'qr.success.close': 'Verstanden'
+      'qr.success.detail': '{n} Cookies gespeichert', 'qr.success.close': 'Verstanden',
+      'qr.already.title': 'Bereits angemeldet', 'qr.already.body': 'Ihre Anmeldung ist bereit; erneutes Scannen ist nicht nötig.', 'auth.state.ok': 'Anmeldung erkannt', 'auth.state.err': 'Erkennung fehlgeschlagen', 'auth.err.value': 'Fehlerwert: {v}', 'auth.err.reason': 'Grund: {r}'
     },
     'es': {
       'qr.success.nosave': 'Sesión iniciada (cookie no guardado esta vez)',
@@ -98,7 +105,8 @@
       'qr.alreadyLoggedIn': 'Ya has iniciado sesión, no hace falta escanear', 'qr.fail': 'No se pudo obtener el QR', 'qr.unknownError': 'Error desconocido',
       'qr.saveFail': 'No se pudo guardar la sesión: {e}', 'qr.statusFail': 'No se pudo comprobar la sesión: {e}',
       'qr.success.title': 'Sesión iniciada', 'qr.success.body': 'Tu sesión se ha guardado y se restaurará automáticamente. Puedes cerrar esta ventana y seguir extrayendo.',
-      'qr.success.detail': '{n} cookies guardadas', 'qr.success.close': 'Entendido'
+      'qr.success.detail': '{n} cookies guardadas', 'qr.success.close': 'Entendido',
+      'qr.already.title': 'Ya has iniciado sesión', 'qr.already.body': 'Tu sesión está lista; no hace falta escanear de nuevo.', 'auth.state.ok': 'Sesión detectada', 'auth.state.err': 'Detección fallida', 'auth.err.value': 'Valor de error: {v}', 'auth.err.reason': 'Motivo: {r}'
     }
   };
   Object.keys(P).forEach(function (lang) { window.__i18n.addPack(lang, P[lang]); });

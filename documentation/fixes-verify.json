@@ -1,0 +1,140 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "docs": {
+      "manualOk": true,
+      "manualImgCount": 5,
+      "readmeHtml": true,
+      "clock": true
+    },
+    "manual-images-inlined": {
+      "ok": true,
+      "detail": "{\"manualOk\":true,\"manualImgCount\":5,\"readmeHtml\":true,\"clock\":true}"
+    },
+    "manual-image-count": {
+      "ok": true,
+      "detail": "5"
+    },
+    "readme-html-rendered": {
+      "ok": true,
+      "detail": "{\"manualOk\":true,\"manualImgCount\":5,\"readmeHtml\":true,\"clock\":true}"
+    },
+    "clock-fixed-format": {
+      "ok": true,
+      "detail": null
+    },
+    "detlog": {
+      "afterDetach": {
+        "float": true,
+        "moved": true,
+        "stubOn": true
+      },
+      "afterDock": {
+        "float": false,
+        "home": true,
+        "stubOff": true
+      }
+    },
+    "detlog-detach": {
+      "ok": true,
+      "detail": "{\"float\":true,\"moved\":true,\"stubOn\":true}"
+    },
+    "detlog-dock": {
+      "ok": true,
+      "detail": "{\"float\":false,\"home\":true,\"stubOff\":true}"
+    },
+    "language": {
+      "log": "23:04:52  界面语言已切换为 zh-CN，上方历史日志保留原语言。",
+      "tip": "操作间隔的波动幅度：越规律越像脚本，CV 越低越易被判定",
+      "times": [
+        "23:04:52"
+      ]
+    },
+    "detlog-language-reset": {
+      "ok": true,
+      "detail": "23:04:52  界面语言已切换为 zh-CN，上方历史日志保留原语言。"
+    },
+    "detlog-time-format": {
+      "ok": true,
+      "detail": "[\"23:04:52\"]"
+    },
+    "legend-tip-localized": {
+      "ok": true,
+      "detail": "操作间隔的波动幅度：越规律越像脚本，CV 越低越易被判定"
+    },
+    "no-double-tooltip": {
+      "ok": true,
+      "detail": "[]"
+    },
+    "termsLocked": {
+      "open": true,
+      "agree": true,
+      "sig": true,
+      "confirm": true,
+      "bodyLen": 974
+    },
+    "terms-initially-locked": {
+      "ok": true,
+      "detail": "{\"open\":true,\"agree\":true,\"sig\":true,\"confirm\":true,\"bodyLen\":974}"
+    },
+    "terms-full-text-loaded": {
+      "ok": true,
+      "detail": "974"
+    },
+    "termsUnlocked": {
+      "agree": false,
+      "sig": false,
+      "confirm": false,
+      "pct": "✓ 已读完全文，可以签字"
+    },
+    "terms-unlocked-after-read": {
+      "ok": true,
+      "detail": "{\"agree\":false,\"sig\":false,\"confirm\":false,\"pct\":\"✓ 已读完全文，可以签字\"}"
+    },
+    "setupWizard": {
+      "steps": 3,
+      "pyBtn": 2,
+      "recheck": true,
+      "t": "1 · 安装 Python 3"
+    },
+    "setup-wizard": {
+      "ok": true,
+      "detail": "{\"steps\":3,\"pyBtn\":2,\"recheck\":true,\"t\":\"1 · 安装 Python 3\"}"
+    },
+    "payloadScan": {
+      "types": [
+        "quiz",
+        "summary",
+        "practice",
+        "homework",
+        "exam",
+        "example",
+        "activity",
+        "bank",
+        "answer"
+      ],
+      "cls": [
+        "quiz",
+        "summary",
+        "practice",
+        "exam"
+      ],
+      "aggregator": true,
+      "planWired": true,
+      "modeSplit": true
+    },
+    "payload-taxonomy": {
+      "ok": true,
+      "detail": "[\"quiz\",\"summary\",\"practice\",\"homework\",\"exam\",\"example\",\"activity\",\"bank\",\"answer\"]"
+    },
+    "payload-classify": {
+      "ok": true,
+      "detail": "[\"quiz\",\"summary\",\"practice\",\"exam\"]"
+    },
+    "payload-wiring": {
+      "ok": true,
+      "detail": "{\"types\":[\"quiz\",\"summary\",\"practice\",\"homework\",\"exam\",\"example\",\"activity\",\"bank\",\"answer\"],\"cls\":[\"quiz\",\"summary\",\"practice\",\"exam\"],\"aggregator\":true,\"planWired\":true,\"modeSplit\":true}"
+    }
+  }
+}

@@ -9,7 +9,7 @@
   'use strict';
   var overlay, list, stat, discoverBtn, extractBtn, filterInput;
   var courses = [], selected = {}, kinds = { quiz: true, homework: true, exam: true, knowledge: true };
-  var onDone = null, busy = false, step = 1, filterText = '';
+  var onDone = null, busy = false, step = 1, filterText = '', searchCats = null;
 
   function el(id) { return document.getElementById(id); }
   function T(k, p) { try { return window.__i18n ? window.__i18n.t(k, p) : k; } catch (_) { return k; } }
@@ -94,6 +94,8 @@
     var s = el('catSearch'); if (!s) return;
     s.hidden = !on;
     if (on && label) el('catSearchLabel').textContent = label;
+    // 三只小猫只在课程生成过程中跳动，全部生成完毕即停
+    if (searchCats) { if (on) searchCats.start(); else searchCats.stop(); }
     if (!on) { el('catSearchFill').style.width = '0%'; el('catSearchPct').textContent = '0%'; }
   }
   function searchProgress(p) {
@@ -158,7 +160,7 @@
     var waitMs = Number(el('waitMs') && el('waitMs').value) || 9000;
     // 统一任务状态，通知右上角暂停键可中断此入口
     try { if (window.MeowRuntime) window.MeowRuntime.setState({ busy: true, source: 'catalog' }); } catch (_) {}
-    var rr = await A().extract(items.map(function (x) { return x.url; }), waitMs, 'knowledge', { acceptDialog: true, source: 'catalog' }).catch(function (e) { return { ok: false, error: e.message, results: [], stopped: false }; });
+    var rr = await A().extract(items.map(function (x) { return x.url; }), waitMs, 'knowledge', { acceptDialog: true, source: 'catalog', items: items }).catch(function (e) { return { ok: false, error: e.message, results: [], stopped: false }; });
     if (rr.stopped) log('extraction', T('cat.stopped'));
     else if (!rr.ok) log('extraction', T('cat.extractFail') + ' ' + (rr.error || ''));
     var byUrl = {};
@@ -179,11 +181,20 @@
   function init() {
     overlay = el('catOverlay');
     if (!overlay) return;
+    if (window.PixelCats && el('catSearchCats')) searchCats = window.PixelCats.mount(el('catSearchCats'), { size: 20 });
     list = el('catList'); stat = el('catStat'); discoverBtn = el('catDiscover'); extractBtn = el('catExtract');
     filterInput = el('catFilter');
     var openBtn = el('btnCatalog'); if (openBtn) openBtn.onclick = open;
-    var closeBtn = el('catClose'); if (closeBtn) closeBtn.onclick = close;
-    var cancel = el('catCancel'); if (cancel) cancel.onclick = close;
+    // 右上 ×：仅关闭窗口，保留已选，下次打开可继续
+    var closeBtn = el('catClose'); if (closeBtn) closeBtn.onclick = function () { close(); };
+    // 底部「退出向导」：放弃本次选择、回到第 1 步并关闭（与右上 × 语义区分）
+    var cancel = el('catCancel'); if (cancel) cancel.onclick = function () {
+      selected = {};
+      Object.keys(kinds).forEach(function (k) { kinds[k] = true; });
+      filterText = '';
+      if (filterInput) filterInput.value = '';
+      goto(1); render(); close();
+    };
     var back = el('catBack'); if (back) back.onclick = function () { goto(step - 1); };
     var next = el('catNext'); if (next) next.onclick = function () { goto(step + 1); };
     overlay.addEventListener('click', function (e) { if (e.target === overlay && !busy) close(); });

@@ -34,6 +34,10 @@
       'run.tip': '执行提取', 'run.stop.tip': '停止提取（当前项完成后中断）',
       'ib.project': '项目：提取结果文件树', 'ib.log': '运行日志窗口',
       'ib.settings': '设置：主题、语言、字体、等待时间等', 'ib.help': '使用说明', 'ib.docs': '说明文档（README / 参数 / 审美，可拖出独立窗口）', 'doc.title':'说明文档', 'doc.index':'说明索引', 'doc.readme':'README 使用说明', 'doc.params':'参数说明', 'doc.aesthetic':'审美说明', 'doc.algorithm':'算法说明（7/6 定理）', 'doc.rose':'玫瑰图运动公式', 'doc.flow':'业务流程与字体解密', 'doc.module':'模块地图（多 Agent）', 'doc.openFail':'打开说明失败：',
+      'doc.group.features':'▸ 功能说明（分类 · 分模块）','doc.group.proj':'▸ 项目与合规文档',
+      'doc.features':'功能总览','doc.feat.login':'· 扫码登录','doc.feat.remember':'· 记住登录','doc.feat.catalog':'· 课程发现向导','doc.feat.extract':'· 批量提取','doc.feat.detect':'· 反脚本侦测面板','doc.feat.params':'· 参数语义手册','doc.feat.detach':'· 面板拖出与停靠','doc.feat.theme':'· 主题与多语言','doc.feat.links':'· 模块联动关系',
+      'doc.manual':'实机操作手册（图解）',
+      'doc.planning':'软件企划', 'doc.requirements':'需求分析', 'doc.terms':'用户条款', 'doc.privacy':'隐私与免责声明', 'doc.security':'安全审查报告', 'terms.title':'用户条款与首次使用注意事项', 'terms.body':'本工具仅用于个人学习与题目整理：只读页面，不填写、不提交、不绕过风控；登录态与日志仅保存在本机，不上传。请自行确认你所在课程/平台允许此类整理，并自行承担合规责任。更新包请只从可信来源获取。签字即表示你已阅读并同意，签署记录会备份到本地日志。', 'terms.agree':'我已阅读并同意用户条款与注意事项', 'terms.signature':'请输入你的签名（昵称或姓名）', 'terms.confirm':'签字并继续', 'terms.cancel':'暂不使用', 'terms.err':'请先勾选同意并填写签名', 'terms.saved':'条款签署已备份到本地日志：',
       'tree.title': '项目', 'tree.exportAll': '导出全部', 'tree.exportAll.tip': '把所有结果 md 保存到 bin 目录',
       'tree.clear': '清空', 'tree.clear.tip': '清空当前结果列表',
       'tree.root': '提取文件夹', 'tree.generated': '生成内容',
@@ -126,6 +130,10 @@
       'run.tip': '執行擷取', 'run.stop.tip': '停止擷取（目前的項目完成後中斷）',
       'ib.project': '專案：擷取結果檔案樹', 'ib.log': '執行記錄視窗',
       'ib.settings': '設定：主題、語言、字型、等待時間等', 'ib.help': '使用說明', 'ib.docs': '說明文件（README / 參數 / 審美，可拖出獨立視窗）', 'doc.title':'說明文件', 'doc.index':'說明索引', 'doc.readme':'README 使用說明', 'doc.params':'參數說明', 'doc.aesthetic':'審美說明', 'doc.algorithm':'演算法說明（7/6 定理）', 'doc.rose':'玫瑰圖運動公式', 'doc.flow':'業務流程與字體解密', 'doc.module':'模組地圖（多 Agent）', 'doc.openFail':'開啟說明失敗：',
+      'doc.group.features':'▸ 功能說明（分類 · 分模組）','doc.group.proj':'▸ 專案與合規文件',
+      'doc.features':'功能總覽','doc.feat.login':'· 掃碼登入','doc.feat.remember':'· 記住登入','doc.feat.catalog':'· 課程發現嚮導','doc.feat.extract':'· 批次擷取','doc.feat.detect':'· 反腳本偵測面板','doc.feat.params':'· 參數語義手冊','doc.feat.detach':'· 面板拖出與停靠','doc.feat.theme':'· 主題與多語言','doc.feat.links':'· 模組聯動關係',
+      'doc.manual':'實機操作手冊（圖解）',
+      'doc.planning':'軟體企劃', 'doc.requirements':'需求分析', 'doc.terms':'使用者條款', 'doc.privacy':'隱私與免責聲明', 'doc.security':'安全審查報告', 'terms.title':'使用者條款與首次使用注意事項', 'terms.body':'本工具僅供個人學習與題目整理：唯讀頁面，不填寫、不提交、不繞過風控；登入狀態與日誌僅保存在本機，不上傳。請自行確認課程/平台允許此類整理，並自行承擔合規責任。更新套件請只從可信來源取得。簽字即表示你已閱讀並同意，簽署紀錄會備份到本機日誌。', 'terms.agree':'我已閱讀並同意使用者條款與注意事項', 'terms.signature':'請輸入你的簽名（暱稱或姓名）', 'terms.confirm':'簽字並繼續', 'terms.cancel':'暫不使用', 'terms.err':'請先勾選同意並填寫簽名', 'terms.saved':'條款簽署已備份到本機日誌：',
       'tree.title': '專案', 'tree.exportAll': '匯出全部', 'tree.exportAll.tip': '把所有結果 md 儲存到 bin 目錄',
       'tree.clear': '清空', 'tree.clear.tip': '清空目前結果清單',
       'tree.root': '擷取資料夾', 'tree.generated': '產生的內容',
@@ -218,6 +226,10 @@
       'run.tip': 'Extract', 'run.stop.tip': 'Stop extraction (after current item)',
       'ib.project': 'Project: result file tree', 'ib.log': 'Run log panel',
       'ib.settings': 'Settings: theme, language, font, wait time', 'ib.help': 'Help', 'ib.docs': 'Documentation (README / parameters / aesthetics, detachable)', 'doc.title':'Documentation', 'doc.index':'Documentation index', 'doc.readme':'README · User guide', 'doc.params':'Parameter spec', 'doc.aesthetic':'Aesthetic spec', 'doc.algorithm':'Algorithm (7/6 theorem)', 'doc.rose':'Rose-chart motion formulas', 'doc.flow':'Workflow & font deciphering', 'doc.module':'Module map (multi-agent)', 'doc.openFail':'Failed to open doc: ',
+      'doc.group.features':'▸ Features (by category / module)','doc.group.proj':'▸ Project & compliance docs',
+      'doc.features':'Feature overview','doc.feat.login':'· QR login','doc.feat.remember':'· Remember login','doc.feat.catalog':'· Course discovery','doc.feat.extract':'· Batch extraction','doc.feat.detect':'· Anti-script panel','doc.feat.params':'· Parameter manual','doc.feat.detach':'· Panel detach/dock','doc.feat.theme':'· Theme & language','doc.feat.links':'· Module links',
+      'doc.manual':'Illustrated user manual',
+      'doc.planning':'Product plan', 'doc.requirements':'Requirements analysis', 'doc.terms':'Terms of use', 'doc.privacy':'Privacy & disclaimer', 'doc.security':'Security review report', 'terms.title':'Terms of use & first-run notice', 'terms.body':'This tool is for personal study and question organization only: pages are read-only; nothing is filled, submitted, or used to bypass controls. Login state and logs stay on this device and are never uploaded. You are responsible for confirming that your course/platform allows this kind of organization and for compliance. Only obtain updates from trusted sources. Signing means you have read and agreed; the record is backed up to a local log.', 'terms.agree':'I have read and agree to the terms and notice', 'terms.signature':'Enter your signature (nickname or name)', 'terms.confirm':'Sign & continue', 'terms.cancel':'Not now', 'terms.err':'Please agree and enter your signature', 'terms.saved':'Terms signature backed up to local log: ',
       'tree.title': 'Project', 'tree.exportAll': 'Export all', 'tree.exportAll.tip': 'Save all result md files to bin/',
       'tree.clear': 'Clear', 'tree.clear.tip': 'Clear the current result list',
       'tree.root': 'Extraction folder', 'tree.generated': 'Generated',
@@ -309,6 +321,10 @@
       'run.tip': '抽出実行', 'run.stop.tip': '抽出を停止（現在の項目完了後）',
       'ib.project': 'プロジェクト：結果ファイルツリー', 'ib.log': '実行ログ',
       'ib.settings': '設定：テーマ、言語、フォント、待機時間など', 'ib.help': '使い方', 'ib.docs': 'ドキュメント（README / パラメータ / 審美、独立ウィンドウ化可）', 'doc.title':'ドキュメント', 'doc.index':'ドキュメント索引', 'doc.readme':'README 使用説明', 'doc.params':'パラメータ説明', 'doc.aesthetic':'審美説明', 'doc.algorithm':'アルゴリズム説明（7/6 定理）', 'doc.rose':'ローズチャート運動公式', 'doc.flow':'業務フローとフォント復号', 'doc.module':'モジュールマップ（マルチエージェント）', 'doc.openFail':'ドキュメントを開けません: ',
+      'doc.group.features':'▸ 機能説明（分類 · モジュール別）','doc.group.proj':'▸ プロジェクトと合规文書',
+      'doc.features':'機能一覧','doc.feat.login':'· QRログイン','doc.feat.remember':'· ログイン記憶','doc.feat.catalog':'· コース発見','doc.feat.extract':'· 一括抽出','doc.feat.detect':'· アンチスクリプト面板','doc.feat.params':'· パラメータ手冊','doc.feat.detach':'· パネル切出し/ドック','doc.feat.theme':'· テーマと言語','doc.feat.links':'· モジュール連携',
+      'doc.manual':'実機操作マニュアル（図解）',
+      'doc.planning':'软件企划', 'doc.requirements':'要件定義', 'doc.terms':'利用規約', 'doc.privacy':'プライバシーと免責事項', 'doc.security':'セキュリティ審査報告', 'terms.title':'利用規約と初回使用時の注意', 'terms.body':'本ツールは個人学習と問題整理のみに使用してください。ページは読み取り専用で、入力・提出・風控回避は行いません。ログイン状態とログは本機にのみ保存され、アップロードされません。更新パッケージは信頼できる入手元のみから取得してください。署名は規約を読んで同意したものとみなされ、記録はローカルログにバックアップされます。', 'terms.agree':'規約と注意事項を読み、同意しました', 'terms.signature':'署名（ニックネームまたは氏名）を入力', 'terms.confirm':'署名して続行', 'terms.cancel':'今は使用しない', 'terms.err':'同意にチェックし署名を入力してください', 'terms.saved':'規約署名をローカルログにバックアップしました: ',
       'tree.title': 'プロジェクト', 'tree.exportAll': 'すべて書き出し', 'tree.exportAll.tip': '全結果 md を bin に保存',
       'tree.clear': 'クリア', 'tree.clear.tip': '現在の結果一覧をクリア',
       'tree.root': '抽出フォルダー', 'tree.generated': '生成内容',
@@ -416,6 +432,10 @@
       'ib.settings': '설정: 테마, 언어, 글꼴, 대기 시간',
       'ib.help': '도움말',
       'ib.docs': '문서 (README / 매개변수 / 미학, 독립 창으로 분리 가능)', 'doc.title':'문서', 'doc.index':'문서 색인', 'doc.readme':'README 사용 설명', 'doc.params':'매개변수 설명', 'doc.aesthetic':'미학 설명', 'doc.algorithm':'알고리즘 설명 (7/6 정리)', 'doc.rose':'로즈 차트 운동 공식', 'doc.flow':'업무 흐름 및 글꼴 복호화', 'doc.module':'모듈 맵 (멀티 에이전트)', 'doc.openFail':'문서 열기 실패: ',
+      'doc.group.features':'▸ 기능 설명(분류 · 모듈별)','doc.group.proj':'▸ 프로젝트 및 컴플라이언스 문서',
+      'doc.features':'기능 개요','doc.feat.login':'· QR 로그인','doc.feat.remember':'· 로그인 기억','doc.feat.catalog':'· 강좌 탐색','doc.feat.extract':'· 일괄 추출','doc.feat.detect':'· 안티 스크립트 패널','doc.feat.params':'· 매개변수 설명서','doc.feat.detach':'· 패널 분리/도킹','doc.feat.theme':'· 테마 및 언어','doc.feat.links':'· 모듈 연동',
+      'doc.manual':'실기 조작 매뉴얼(도해)',
+      'doc.planning':'소프트웨어 기획', 'doc.requirements':'요구사항 분석', 'doc.terms':'이용 약관', 'doc.privacy':'개인정보 및 면책', 'doc.security':'보안 검토 보고서', 'terms.title':'이용 약관 및 첫 사용 주의사항', 'terms.body':'본 도구는 개인 학습과 문제 정리를 위한 것입니다. 페이지는 읽기 전용이며 입력·제출·우회를 하지 않습니다. 로그인 상태와 로그는 이 기기에만 저장되며 업로드되지 않습니다. 업데이트는 신뢰할 수 있는 출처에서만 받으세요. 서명은 약관을 읽고 동의한 것으로 간주되며 기록은 로컬 로그에 백업됩니다.', 'terms.agree':'약관과 주의사항을 읽고 동의합니다', 'terms.signature':'서명(닉네임 또는 이름)을 입력하세요', 'terms.confirm':'서명하고 계속', 'terms.cancel':'잠시 사용 안 함', 'terms.err':'동의 체크와 서명을 입력하세요', 'terms.saved':'약관 서명이 로컬 로그에 백업되었습니다: ',
       'tree.title': '프로젝트',
       'tree.exportAll': '모두 내보내기',
       'tree.exportAll.tip': '모든 결과 md 파일을 bin/에 저장합니다',
@@ -702,6 +722,10 @@
       'ib.settings': 'Paramètres : thème, langue, police, délai',
       'ib.help': 'Aide',
       'ib.docs': 'Documentation (README / paramètres / esthétique, détachable)', 'doc.title':'Documentation', 'doc.index':'Index de la documentation', 'doc.readme':'README · Guide d’utilisation', 'doc.params':'Spécification des paramètres', 'doc.aesthetic':'Spécification esthétique', 'doc.algorithm':'Algorithme (théorème 7/6)', 'doc.rose':'Formules de mouvement du graphique rose', 'doc.flow':'Flux de travail & déchiffrement des polices', 'doc.module':'Carte des modules (multi-agents)', 'doc.openFail':'Échec de l’ouverture du doc : ',
+      'doc.group.features':'▸ Fonctions (par catégorie / module)','doc.group.proj':'▸ Documents projet & conformité',
+      'doc.features':'Aperçu des fonctions','doc.feat.login':'· Connexion QR','doc.feat.remember':'· Mémoriser la connexion','doc.feat.catalog':'· Découverte des cours','doc.feat.extract':'· Extraction groupée','doc.feat.detect':'· Panneau anti-script','doc.feat.params':'· Manuel des paramètres','doc.feat.detach':'· Détacher/ancrer le panneau','doc.feat.theme':'· Thème et langue','doc.feat.links':'· Liens entre modules',
+      'doc.manual':'Manuel d’utilisation illustré',
+      'doc.planning':'Plan logiciel', 'doc.requirements':'Analyse des besoins', 'doc.terms':'Conditions d’utilisation', 'doc.privacy':'Confidentialité et avertissement', 'doc.security':'Rapport de revue de sécurité', 'terms.title':'Conditions d’utilisation et notice de première exécution', 'terms.body':'Cet outil est réservé à l’étude personnelle et à l’organisation de questions : les pages sont en lecture seule ; rien n’est saisi, soumis ou contourné. L’état de connexion et les journaux restent sur cet appareil et ne sont jamais téléversés. N’obtenez les mises à jour que de sources fiables. Signer vaut lecture et acceptation ; la signature est sauvegardée dans un journal local.', 'terms.agree':'J’ai lu et j’accepte les conditions et la notice', 'terms.signature':'Saisissez votre signature (pseudo ou nom)', 'terms.confirm':'Signer et continuer', 'terms.cancel':'Plus tard', 'terms.err':'Cochez l’accord et saisissez une signature', 'terms.saved':'Signature sauvegardée dans le journal local : ',
       'tree.title': 'Projet',
       'tree.exportAll': 'Tout exporter',
       'tree.exportAll.tip': 'Enregistrer tous les fichiers md dans bin/',
@@ -988,6 +1012,10 @@
       'ib.settings': 'Einstellungen: Design, Sprache, Schrift, Wartezeit',
       'ib.help': 'Hilfe',
       'ib.docs': 'Dokumentation (README / Parameter / Ästhetik, ablösbar)', 'doc.title':'Dokumentation', 'doc.index':'Dokumentationsindex', 'doc.readme':'README · Benutzerhandbuch', 'doc.params':'Parameter-Spezifikation', 'doc.aesthetic':'Ästhetik-Spezifikation', 'doc.algorithm':'Algorithmus (7/6-Theorem)', 'doc.rose':'Bewegungsformeln des Rosen-Diagramms', 'doc.flow':'Arbeitsablauf & Schrift-Entschlüsselung', 'doc.module':'Modulkarte (Multi-Agent)', 'doc.openFail':'Dokument konnte nicht geöffnet werden: ',
+      'doc.group.features':'▸ Funktionen (nach Kategorie / Modul)','doc.group.proj':'▸ Projekt- & Compliance-Dokumente',
+      'doc.features':'Funktionsübersicht','doc.feat.login':'· QR-Anmeldung','doc.feat.remember':'· Anmeldung merken','doc.feat.catalog':'· Kursentdeckung','doc.feat.extract':'· Stapel-Extraktion','doc.feat.detect':'· Anti-Skript-Panel','doc.feat.params':'· Parameterhandbuch','doc.feat.detach':'· Panel auslösen/andocken','doc.feat.theme':'· Design & Sprache','doc.feat.links':'· Modulverknüpfungen',
+      'doc.manual':'Illustriertes Benutzerhandbuch',
+      'doc.planning':'Software-Planung', 'doc.requirements':'Anforderungsanalyse', 'doc.terms':'Nutzungsbedingungen', 'doc.privacy':'Datenschutz und Haftungsausschluss', 'doc.security':'Sicherheitsprüfbericht', 'terms.title':'Nutzungsbedingungen und Hinweis zur Erstnutzung', 'terms.body':'Dieses Tool dient nur dem persönlichen Lernen und der Aufgabensammlung. Seiten werden nur gelesen; es wird nichts eingegeben, gesendet oder umgangen. Anmeldestatus und Protokolle bleiben auf diesem Gerät und werden nicht hochgeladen. Updates bitte nur aus vertrauenswürdigen Quellen beziehen. Die Signatur gilt als Zustimmung; sie wird in einem lokalen Protokoll gespeichert.', 'terms.agree':'Ich habe die Bedingungen und Hinweise gelesen und stimme zu', 'terms.signature':'Signatur (Spitzname oder Name) eingeben', 'terms.confirm':'Unterschreiben und fortfahren', 'terms.cancel':'Später', 'terms.err':'Bitte zustimmen und eine Signatur eingeben', 'terms.saved':'Signatur im lokalen Protokoll gespeichert: ',
       'tree.title': 'Projekt',
       'tree.exportAll': 'Alle exportieren',
       'tree.exportAll.tip': 'Alle md-Ergebnisse in bin/ speichern',
@@ -1274,6 +1302,10 @@
       'ib.settings': 'Ajustes: tema, idioma, fuente, tiempo de espera',
       'ib.help': 'Ayuda',
       'ib.docs': 'Documentación (README / parámetros / estética, separable)', 'doc.title':'Documentación', 'doc.index':'Índice de documentación', 'doc.readme':'README · Guía de uso', 'doc.params':'Especificación de parámetros', 'doc.aesthetic':'Especificación estética', 'doc.algorithm':'Algoritmo (teorema 7/6)', 'doc.rose':'Fórmulas de movimiento del gráfico rosa', 'doc.flow':'Flujo de trabajo y descifrado de fuentes', 'doc.module':'Mapa de módulos (multiagente)', 'doc.openFail':'Error al abrir el documento: ',
+      'doc.group.features':'▸ Funciones (por categoría / módulo)','doc.group.proj':'▸ Documentos de proyecto y cumplimiento',
+      'doc.features':'Resumen de funciones','doc.feat.login':'· Inicio de sesión QR','doc.feat.remember':'· Recordar sesión','doc.feat.catalog':'· Descubrimiento de cursos','doc.feat.extract':'· Extracción por lotes','doc.feat.detect':'· Panel anti-script','doc.feat.params':'· Manual de parámetros','doc.feat.detach':'· Separar/acoplar panel','doc.feat.theme':'· Tema e idioma','doc.feat.links':'· Relación de módulos',
+      'doc.manual':'Manual de uso ilustrado',
+      'doc.planning':'Plan de software', 'doc.requirements':'Análisis de requisitos', 'doc.terms':'Términos de uso', 'doc.privacy':'Privacidad y descargo', 'doc.security':'Informe de revisión de seguridad', 'terms.title':'Términos de uso y aviso de primer uso', 'terms.body':'Esta herramienta es solo para estudio personal y organización de preguntas: las páginas son de solo lectura; no se rellena, envía ni elude nada. El estado de sesión y los registros permanecen en este dispositivo y nunca se suben. Obtén las actualizaciones solo de fuentes confiables. Firmar implica que has leído y aceptado; el registro se guarda en un registro local.', 'terms.agree':'He leído y acepto los términos y el aviso', 'terms.signature':'Escribe tu firma (apodo o nombre)', 'terms.confirm':'Firmar y continuar', 'terms.cancel':'Ahora no', 'terms.err':'Marca la aceptación y escribe tu firma', 'terms.saved':'Firma guardada en el registro local: ',
       'tree.title': 'Proyecto',
       'tree.exportAll': 'Exportar todo',
       'tree.exportAll.tip': 'Guardar todos los archivos md en bin/',
@@ -1709,6 +1741,38 @@
   Object.keys(EXTRA).forEach(function (lang) {
     if (!DICT[lang]) return;
     Object.keys(EXTRA[lang]).forEach(function (k) { DICT[lang][k] = EXTRA[lang][k]; });
+  });
+
+  /* 追加：监测日志独立窗口占位 + 条款先读后签（8 语） */
+  var EXTRA3 = {
+    'zh-CN': { 'panel.stub.detectlog': '反脚本监测日志已拖出为独立窗口', 'terms.readTitle': '请先完整阅读用户条款（滚动到末尾）', 'terms.loading': '正在加载条款…', 'terms.readHint': '向下滚动到末尾后开启签字', 'terms.unlocked': '✓ 已读完全文，可以签字', 'terms.needRead': '请先把用户条款滚动到末尾读完', 'terms.loadFail': '条款加载失败，已显示摘要：' },
+    'zh-TW': { 'panel.stub.detectlog': '反腳本監測日誌已拖出為獨立視窗', 'terms.readTitle': '請先完整閱讀使用者條款（捲動到末尾）', 'terms.loading': '正在載入條款…', 'terms.readHint': '向下捲動到末尾後開啟簽字', 'terms.unlocked': '✓ 已讀完全文，可以簽字', 'terms.needRead': '請先把使用者條款捲動到末尾讀完', 'terms.loadFail': '條款載入失敗，已顯示摘要：' },
+    'en': { 'panel.stub.detectlog': 'Anti-script monitor log detached into a separate window', 'terms.readTitle': 'Read the full terms first (scroll to the end)', 'terms.loading': 'Loading terms…', 'terms.readHint': 'Scroll to the end to unlock signing', 'terms.unlocked': '✓ Full terms read - you may sign', 'terms.needRead': 'Please scroll to the end of the terms first', 'terms.loadFail': 'Failed to load the full terms; showing summary:' },
+    'ja': { 'panel.stub.detectlog': 'アンチスクリプト監視ログを別ウィンドウに切り出しました', 'terms.readTitle': 'まず利用規約を最後までお読みください', 'terms.loading': '規約を読み込み中…', 'terms.readHint': '最後までスクロールすると署名できます', 'terms.unlocked': '✓ 全文を読みました。署名できます', 'terms.needRead': '先に規約を最後までお読みください', 'terms.loadFail': '規約の読み込みに失敗しました。概要を表示：' },
+    'ko': { 'panel.stub.detectlog': '안티 스크립트 모니터 로그가 별도 창으로 분리되었습니다', 'terms.readTitle': '먼저 이용 약관을 끝까지 읽어 주세요', 'terms.loading': '약관을 불러오는 중…', 'terms.readHint': '끝까지 스크롤하면 서명이 활성화됩니다', 'terms.unlocked': '✓ 전문을 읽었습니다. 서명할 수 있습니다', 'terms.needRead': '먼저 이용 약관을 끝까지 읽어 주세요', 'terms.loadFail': '약관을 불러오지 못해 요약을 표시합니다:' },
+    'fr': { 'panel.stub.detectlog': 'Journal de surveillance anti-script détaché en fenêtre autonome', 'terms.readTitle': 'Veuillez d’abord lire les conditions jusqu’au bout', 'terms.loading': 'Chargement des conditions…', 'terms.readHint': 'Faites défiler jusqu’à la fin pour activer la signature', 'terms.unlocked': '✓ Conditions lues - vous pouvez signer', 'terms.needRead': 'Veuillez d’abord lire les conditions jusqu’au bout', 'terms.loadFail': 'Échec du chargement des conditions ; résumé :' },
+    'de': { 'panel.stub.detectlog': 'Anti-Skript-Monitorprotokoll in eigenes Fenster ausgelagert', 'terms.readTitle': 'Bitte lesen Sie die Bedingungen vollständig', 'terms.loading': 'Bedingungen werden geladen…', 'terms.readHint': 'Zum Ende scrollen, um die Signatur freizuschalten', 'terms.unlocked': '✓ Vollständig gelesen - Sie können unterschreiben', 'terms.needRead': 'Bitte lesen Sie die Bedingungen zuerst bis zum Ende', 'terms.loadFail': 'Bedingungen konnten nicht geladen werden; Zusammenfassung:' },
+    'es': { 'panel.stub.detectlog': 'Registro del monitor anti-scripts separado en una ventana independiente', 'terms.readTitle': 'Lea primero los términos completos (desplace hasta el final)', 'terms.loading': 'Cargando términos…', 'terms.readHint': 'Desplace hasta el final para habilitar la firma', 'terms.unlocked': '✓ Términos leídos - ya puede firmar', 'terms.needRead': 'Desplace hasta el final de los términos primero', 'terms.loadFail': 'No se pudieron cargar los términos; resumen:' },
+  };
+  Object.keys(EXTRA3).forEach(function (lang) {
+    if (!DICT[lang]) return;
+    Object.keys(EXTRA3[lang]).forEach(function (k) { DICT[lang][k] = EXTRA3[lang][k]; });
+  });
+
+  /* 追加：首次解码环境配置向导（8 语） */
+  var EXTRA4 = {
+    'zh-CN': {'setup.step.py':'1 · 安装 Python 3', 'setup.step.py.d':'用来解析加密字体；若未安装请点「下载 Python」，装完勾选 Add Python to PATH', 'setup.step.deps':'2 · 安装解密依赖', 'setup.step.deps.d':'numpy / Pillow / fontTools（点「一键配置」自动安装，失败自动切换镜像）', 'setup.step.fonts':'3 · 自动解密乱码', 'setup.step.fonts.d':'首次提取乱码页面时自动拾取字体并缓存，之后无需再配置', 'setup.checking':'检测中…', 'setup.waiting':'待配置', 'setup.auto':'自动', 'setup.getPy':'下载 Python', 'setup.ok':'✓ 已就绪', 'setup.missing':'未检测到', 'setup.installing':'正在安装依赖，请稍候…' },
+    'zh-TW': {'setup.step.py':'1 · 安裝 Python 3', 'setup.step.py.d':'用於解析加密字體；若未安裝請點「下載 Python」，裝完勾選 Add Python to PATH', 'setup.step.deps':'2 · 安裝解密依賴', 'setup.step.deps.d':'numpy / Pillow / fontTools（點「一鍵設定」自動安裝，失敗自動切換鏡像）', 'setup.step.fonts':'3 · 自動解密亂碼', 'setup.step.fonts.d':'首次擷取亂碼頁面時自動擷取字體並快取，之後無須再設定', 'setup.checking':'偵測中…', 'setup.waiting':'待設定', 'setup.auto':'自動', 'setup.getPy':'下載 Python', 'setup.ok':'✓ 已就緒', 'setup.missing':'未偵測到', 'setup.installing':'正在安裝依賴，請稍候…' },
+    'en': {'setup.step.py':'1 · Install Python 3', 'setup.step.py.d':'Used to parse cipher fonts. If missing, click Download Python and tick Add Python to PATH', 'setup.step.deps':'2 · Install decrypt dependencies', 'setup.step.deps.d':'numpy / Pillow / fontTools (auto-installed; switches to a mirror on failure)', 'setup.step.fonts':'3 · Auto-decode garbled text', 'setup.step.fonts.d':'On the first garbled extraction the font is picked up and cached automatically', 'setup.checking':'Checking…', 'setup.waiting':'Pending', 'setup.auto':'Auto', 'setup.getPy':'Download Python', 'setup.ok':'✓ Ready', 'setup.missing':'Not found', 'setup.installing':'Installing dependencies, please wait…' },
+    'ja': {'setup.step.py':'1 · Python 3 をインストール', 'setup.step.py.d':'暗号化フォントの解析に使用します。未導入なら「Python をダウンロード」から PATH 追加にチェックして導入してください', 'setup.step.deps':'2 · 復号依存関係をインストール', 'setup.step.deps.d':'numpy / Pillow / fontTools（自動導入、失敗時はミラーへ切替）', 'setup.step.fonts':'3 · 文字化けを自動復号', 'setup.step.fonts.d':'最初の文字化け抽出時にフォントを自動取得・キャッシュします', 'setup.checking':'確認中…', 'setup.waiting':'未設定', 'setup.auto':'自動', 'setup.getPy':'Python をダウンロード', 'setup.ok':'✓ 準備完了', 'setup.missing':'未検出', 'setup.installing':'依存関係をインストール中…' },
+    'ko': {'setup.step.py':'1 · Python 3 설치', 'setup.step.py.d':'암호화 글꼴 분석에 필요합니다. 없으면 「Python 다운로드」 후 Add Python to PATH를 선택하세요', 'setup.step.deps':'2 · 복호화 의존성 설치', 'setup.step.deps.d':'numpy / Pillow / fontTools (자동 설치, 실패 시 미러로 전환)', 'setup.step.fonts':'3 · 깨진 글자 자동 복호화', 'setup.step.fonts.d':'깨진 페이지를 처음 추출할 때 글꼴을 자동 수집·캐시합니다', 'setup.checking':'확인 중…', 'setup.waiting':'대기', 'setup.auto':'자동', 'setup.getPy':'Python 다운로드', 'setup.ok':'✓ 준비됨', 'setup.missing':'없음', 'setup.installing':'의존성 설치 중…' },
+    'fr': {'setup.step.py':'1 · Installer Python 3', 'setup.step.py.d':'Nécessaire pour analyser les polices chiffrées ; cochez Add Python to PATH', 'setup.step.deps':'2 · Installer les dépendances', 'setup.step.deps.d':'numpy / Pillow / fontTools (installation auto, bascule miroir en cas d’échec)', 'setup.step.fonts':'3 · Déchiffrement automatique', 'setup.step.fonts.d':'Au premier texte illisible, la police est récupérée et mise en cache', 'setup.checking':'Vérification…', 'setup.waiting':'En attente', 'setup.auto':'Auto', 'setup.getPy':'Télécharger Python', 'setup.ok':'✓ Prêt', 'setup.missing':'Introuvable', 'setup.installing':'Installation en cours…' },
+    'de': {'setup.step.py':'1 · Python 3 installieren', 'setup.step.py.d':'Zum Analysieren verschlüsselter Schriften; bei Installation Add Python to PATH aktivieren', 'setup.step.deps':'2 · Abhängigkeiten installieren', 'setup.step.deps.d':'numpy / Pillow / fontTools (automatisch, bei Fehler Mirror-Wechsel)', 'setup.step.fonts':'3 · Automatisch entschlüsseln', 'setup.step.fonts.d':'Beim ersten verunstallten Text wird die Schrift automatisch geladen und zwischengespeichert', 'setup.checking':'Prüfung…', 'setup.waiting':'Ausstehend', 'setup.auto':'Automatisch', 'setup.getPy':'Python herunterladen', 'setup.ok':'✓ Bereit', 'setup.missing':'Nicht gefunden', 'setup.installing':'Abhängigkeiten werden installiert…' },
+    'es': {'setup.step.py':'1 · Instalar Python 3', 'setup.step.py.d':'Para analizar fuentes cifradas; marque Add Python to PATH al instalar', 'setup.step.deps':'2 · Instalar dependencias', 'setup.step.deps.d':'numpy / Pillow / fontTools (instalación automática, con espejo si falla)', 'setup.step.fonts':'3 · Descifrado automático', 'setup.step.fonts.d':'En la primera extracción ilegible la fuente se detecta y cachea automáticamente', 'setup.checking':'Comprobando…', 'setup.waiting':'Pendiente', 'setup.auto':'Auto', 'setup.getPy':'Descargar Python', 'setup.ok':'✓ Listo', 'setup.missing':'No detectado', 'setup.installing':'Instalando dependencias…' },
+  };
+  Object.keys(EXTRA4).forEach(function (lang) {
+    if (!DICT[lang]) return;
+    Object.keys(EXTRA4[lang]).forEach(function (k) { DICT[lang][k] = EXTRA4[lang][k]; });
   });
 
   /* 追加：运行日志文案（渲染进程） */

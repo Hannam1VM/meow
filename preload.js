@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('api', {
   fontDecode: (text, fonts) => ipcRenderer.invoke('font-decode', text, fonts),
   feedbackList: () => ipcRenderer.invoke('feedback-list'),
   feedbackSave: (item) => ipcRenderer.invoke('feedback-save', item),
+  termsSign: (payload) => ipcRenderer.invoke('terms-sign', payload),
   saveAuth: () => ipcRenderer.invoke('save-auth'),
   restoreAuth: () => ipcRenderer.invoke('restore-auth'),
   status: () => ipcRenderer.invoke('status'),

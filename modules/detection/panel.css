@@ -23,6 +23,7 @@
 #detSplit::after { content: ''; position: absolute; left: 12%; right: 12%; top: 3px; height: 1px; background: var(--det-line); opacity: .7; }
 #detSplit:hover, #detSplit.drag { background: var(--det-sel); }
 #detSplit::before { content: ''; position: absolute; left: 50%; top: 2px; width: 30px; height: 4px; margin-left: -15px; border-radius: 3px; background: var(--det-line); opacity: .55; }
+#detSplit.hidden { display: none; }
 
 /* 侦测板块容器：下限保护 + 弹性高度 */
 #detPane {
@@ -102,6 +103,18 @@
   .det-rose-host { max-width: 150px; }
   .det-chain, .det-hint { font-size: 9.5px; }
 }
+
+/* ── 参数语义速查 + 使用手册（面板下方留白区）── */
+.det-manual { margin-top: 14px; border-top: 1px dashed var(--det-line); padding-top: 11px; }
+.det-manual-h { font-size: 11px; font-weight: 700; color: var(--det-primary-soft); letter-spacing: .3px; margin-bottom: 8px; }
+.det-param-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.det-param-legend .pl-item { display: flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid var(--det-line);
+  border-radius: 6px; background: var(--det-canvas-soft); cursor: help; min-width: 0; }
+.det-param-legend .pl-key { font: 700 11px var(--det-monofont); color: var(--det-primary); white-space: nowrap; }
+.det-param-legend .pl-name { font-size: 9.5px; color: var(--det-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-manual-body { font: 10px/1.7 var(--det-monofont); color: var(--det-mute); margin-top: 9px; overflow-wrap: anywhere; }
+.det-manual-body b { color: var(--det-ink); }
+@container detbody (max-width: 320px) { .det-param-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 折叠态 */
 #detPane.collapsed { height: 34px !important; min-height: 34px !important; }

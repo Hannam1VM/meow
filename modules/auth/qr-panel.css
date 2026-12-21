@@ -52,6 +52,20 @@
 .qr-btn-ghost:hover{background:var(--hover);color:var(--ink);border-color:var(--primary);}
 .qr-btn-mini{background:var(--primary);color:var(--on-primary);border:1px solid var(--primary);font-weight:700;}
 .qr-btn-mini:hover{background:var(--primary-soft);}
+.qr-btn-mini:disabled{opacity:.55;cursor:default;}
+
+/* 首次解码环境配置：三步状态清单 */
+.setup-steps{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.setup-step{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--hairline);border-radius:8px;background:var(--canvas-soft);}
+.setup-step .st-dot{width:8px;height:8px;margin-top:5px;border-radius:50%;flex:none;background:var(--mute);}
+.setup-step.ok .st-dot{background:var(--primary);}
+.setup-step.fail .st-dot{background:var(--red);}
+.setup-step>div{flex:1;min-width:0;}
+.setup-step b{display:block;font-size:12px;color:var(--ink);line-height:1.4;}
+.setup-step span{display:block;font-size:11px;color:var(--mute);line-height:1.5;margin-top:2px;}
+.setup-step em{font-size:10.5px;font-style:normal;color:var(--mute);white-space:nowrap;flex:none;margin-top:2px;}
+.setup-step.ok em{color:var(--primary-soft);}
+.setup-step.fail em{color:var(--red);}
 
 /* 扫码成功：结果弹窗由用户手动关闭，绝不自动消失 */
 .qr-success-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.64);

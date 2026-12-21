@@ -13,12 +13,29 @@
   // 行内解析（在已转义文本上操作）
   function inline(s) {
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // 图片：![alt](path) —— 支持相对路径（相对 index.html）与 http(s)、file://
+    s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img class="mv-img" src="$2" alt="$1" loading="lazy">');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
     s = s.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
     return s;
   }
 
+  // README 等文档含少量展示用 HTML（<p align>、<div>、<img>、<br>），
+  // 只放行白名单标签并清掉事件属性/javascript:，避免预览里显示源码或注入脚本。
+  var HTML_TAGS = 'p|div|span|a|img|br|picture|source|h[1-6]|ul|ol|li|table|thead|tbody|tr|td|th|b|strong|i|em|hr|center|blockquote|sup|sub';
+  var HTML_START_RE = new RegExp('^\\s*</?(' + HTML_TAGS + ')(\\s|>|/)', 'i');
+  var HTML_PAIR_RE = /<\/?(p|div|a|picture|ul|ol|table|blockquote|center|h[1-6])\b[^>]*>/gi;
+  function sanitizeHtmlLine(s) {
+    return String(s)
+      .replace(/<\s*(script|iframe|object|embed|link|meta|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+      .replace(/<\s*\/?\s*(script|iframe|object|embed|link|meta|style)\b[^>]*>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/javascript:/gi, '')
+      // HTML 块里的 markdown 链接 / 图片仍按 markdown 语法渲染，避免显示 [文字](url)
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img class="mv-img" src="$2" alt="$1" loading="lazy">')
+      .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+  }
   function isTableSep(line) {
     return /^\s*\|?[\s:\-|]+\|[\s:\-|]*$/.test(line) && /-/.test(line);
   }
@@ -40,6 +57,25 @@
         while (i < n && !/^\s*```\s*$/.test(lines[i])) { buf.push(esc(lines[i])); i++; }
         if (i < n) i++;
         out.push('<pre class="mv-code"' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '><code>' + buf.join('\n') + '</code></pre>');
+        continue;
+      }
+
+      // HTML 展示块（README 的 align/div/img/br 等）：原样渲染但先做白名单清洗
+      if (HTML_START_RE.test(line)) {
+        var hb = [], depth = 0, guard = 0;
+        while (i < n && guard++ < 200) {
+          var cur = lines[i];
+          hb.push(sanitizeHtmlLine(cur));
+          var pairs = cur.match(HTML_PAIR_RE) || [];
+          pairs.forEach(function (tag) {
+            if (/^<\//.test(tag)) depth--; else if (!/\/>$/.test(tag)) depth++;
+          });
+          i++;
+          if (depth <= 0) break;
+          // 闭合标签缺失时遇到空行也收尾，避免吞掉后面的正文
+          if (!cur.trim() && i < n && !HTML_START_RE.test(lines[i])) break;
+        }
+        out.push('<div class="mv-html">' + hb.join('\n') + '</div>');
         continue;
       }
 

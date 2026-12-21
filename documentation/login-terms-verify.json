@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "termsOverlayShown": {
+      "ok": true,
+      "detail": null
+    },
+    "i18nKeys": {
+      "ok": true,
+      "detail": "[\"已登录\",\"当前登录态已就绪，无需再次扫码。\",\"用户条款与首次使用注意事项\"]"
+    },
+    "buttonCentered": {
+      "ok": true,
+      "detail": "center"
+    },
+    "alreadyPopup": {
+      "ok": true,
+      "detail": "{\"successOpen\":true,\"qrOpen\":false,\"title\":\"已登录\",\"detail\":\"当前已登录，无需扫码\"}"
+    },
+    "noEdgeLaunch": {
+      "ok": true,
+      "detail": "launchCalls=0"
+    },
+    "rememberGreen": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"err\":false,\"title\":\"已检测到登录\"}"
+    },
+    "rememberRed": {
+      "ok": true,
+      "detail": "{\"ok\":false,\"err\":true,\"title\":\"错误值：E_AUTH · 原因：cookie expired\"}"
+    },
+    "termsSigned": {
+      "ok": true,
+      "detail": "{\"flag\":\"1\",\"open\":false}"
+    },
+    "termsPayload": {
+      "ok": true,
+      "detail": "{\"signature\":\"测试签名\",\"locale\":\"zh-CN\"}"
+    }
+  }
+}

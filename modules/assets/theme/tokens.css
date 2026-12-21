@@ -4,7 +4,16 @@
  * 变量前缀 --det- 避免与主程序全局变量冲突；值回退到主程序变量。
  * Agent 归属：aesthetic-agent（仅改本文件即可换肤）
  * ============================================================ */
+/* 颜色令牌定义在 body 作用域：body[data-theme="light"] 覆盖 --canvas/--ink 后，
+   var(--canvas) 会在此处解析成浅色值，反检测面板随主题「刷白」；
+   :root 仅保留尺寸与静态令牌，供脱离 body 的独立页面回退使用。 */
 :root {
+  --det-radius: 10px;
+  --det-gap: 8px;
+  --det-pad: 12px;
+  --det-monofont: var(--mono, "SFMono-Regular", Consolas, monospace);
+}
+body {
   /* 三色体系（回退到主程序 --primary 等，独立打开时给默认值） */
   --det-primary: var(--primary, #00d992);
   --det-primary-soft: var(--primary-soft, #2fd6a1);
@@ -22,10 +31,4 @@
   --det-rose-stroke: var(--det-primary);
   --det-rose-grid: color-mix(in srgb, var(--det-line) 70%, transparent);
   --det-rose-glow: color-mix(in srgb, var(--det-primary) 40%, transparent);
-
-  /* 尺寸与节奏 */
-  --det-radius: 10px;
-  --det-gap: 8px;
-  --det-pad: 12px;
-  --det-monofont: var(--mono, "SFMono-Regular", Consolas, monospace);
 }

@@ -6,9 +6,10 @@ dist/
 # 登录态（含 cookie，绝不入库）
 .cx-auth.json
 
-# 字体解密缓存（体积大，可重新生成）
+# 字体解密缓存（体积大、含运行时样本，可重新生成，不随仓库发布）
 ref_bits.npy
 fonts/cache/
+fonts/cx_*
 *.npy
 
 # 生成内容

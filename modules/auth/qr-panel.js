@@ -43,9 +43,13 @@
     if (!successOverlay) return;
     info = info || {};
     lastSuccessInfo = info;
+    var titleEl = el('qrSuccessTitle'), bodyEl = el('qrSuccessBody');
+    if (titleEl) titleEl.textContent = info.title || T(info.titleKey || 'qr.success.title');
+    if (bodyEl) bodyEl.textContent = info.body || T(info.bodyKey || 'qr.success.body');
     if (successDetail) {
       successDetail.textContent = info.error
         ? T('qr.saveFail', { e: info.error })
+        : info.already ? T('qr.alreadyLoggedIn')
         : info.skipped ? T('qr.success.nosave')
         : (info.n != null ? T('qr.success.detail', { n: info.n }) : '');
       successDetail.style.color = info.error ? 'var(--red)' : '';
@@ -63,7 +67,7 @@
     function done() {
       var ok = wantSave ? n != null : true;
       lastAuth = { called: wantSave && !!api.saveAuth, n: n, error: err, status: status, skipped: !wantSave };
-      showSuccess({ n: n, error: err, status: status, skipped: !wantSave });
+      showSuccess({ n: n, error: err, status: status, skipped: !wantSave, already: !!(info && info.already) });
       var finalMsg = !wantSave ? T('qr.success.nosave')
         : ok ? T('qr.success') : T('qr.saveFail', { e: err || T('qr.unknownError') });
       try { if (cb) cb(finalMsg, ok ? 'ok' : 'err', { n: n, status: status, error: err, already: !!(info && info.already) }); } catch (_) {}

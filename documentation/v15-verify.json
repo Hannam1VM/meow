@@ -58,15 +58,16 @@
         "setTitleBarTheme",
         "status",
         "storageInfo",
+        "termsSign",
         "updateInfo",
         "writeMdFile"
       ],
       "runtime": true,
       "pixelCats": true,
       "pixelCatsColors": [
-        "pc-cat-green",
-        "pc-cat-white",
-        "pc-cat-black"
+        "pc-cat-blue",
+        "pc-cat-yellow",
+        "pc-cat-pink"
       ],
       "wizardSteps": 2,
       "wizardDots": 2,
@@ -88,7 +89,7 @@
     },
     "api-bridge": {
       "ok": true,
-      "detail": "[\"applyUpdate\",\"cancelExtraction\",\"clearAppData\",\"confirmQuit\",\"deployDecipher\",\"discoverCourses\",\"envInfo\",\"extract\",\"extractOpen\",\"feedbackList\",\"feedbackSave\",\"fontDecode\",\"fontInspect\",\"jobStatus\",\"launchEdge\",\"listPages\",\"maximize\",\"minimize\",\"notify\",\"onAskExit\",\"onDiscoverProgress\",\"onHeartbeat\",\"onPlanProgress\",\"onProgress\",\"onResultStream\",\"openAppDir\",\"openBin\",\"openDoc\",\"openExternal\",\"openUninstaller\",\"openUpdateDir\",\"pickBrowser\",\"pickExtractDir\",\"pickMdFile\",\"pickUpdatePackage\",\"planExtraction\",\"qrFetch\",\"readMdFile\",\"requestClose\",\"restartApp\",\"restoreAuth\",\"saveAuth\",\"saveBatch\",\"saveFile\",\"saveToBin\",\"scanCatalog\",\"scanHomeworkExams\",\"scanKnowledge\",\"setBrowserPath\",\"setExtractDir\",\"setLanguage\",\"setTitleBarTheme\",\"status\",\"storageInfo\",\"updateInfo\",\"writeMdFile\"]"
+      "detail": "[\"applyUpdate\",\"cancelExtraction\",\"clearAppData\",\"confirmQuit\",\"deployDecipher\",\"discoverCourses\",\"envInfo\",\"extract\",\"extractOpen\",\"feedbackList\",\"feedbackSave\",\"fontDecode\",\"fontInspect\",\"jobStatus\",\"launchEdge\",\"listPages\",\"maximize\",\"minimize\",\"notify\",\"onAskExit\",\"onDiscoverProgress\",\"onHeartbeat\",\"onPlanProgress\",\"onProgress\",\"onResultStream\",\"openAppDir\",\"openBin\",\"openDoc\",\"openExternal\",\"openUninstaller\",\"openUpdateDir\",\"pickBrowser\",\"pickExtractDir\",\"pickMdFile\",\"pickUpdatePackage\",\"planExtraction\",\"qrFetch\",\"readMdFile\",\"requestClose\",\"restartApp\",\"restoreAuth\",\"saveAuth\",\"saveBatch\",\"saveFile\",\"saveToBin\",\"scanCatalog\",\"scanHomeworkExams\",\"scanKnowledge\",\"setBrowserPath\",\"setExtractDir\",\"setLanguage\",\"setTitleBarTheme\",\"status\",\"storageInfo\",\"termsSign\",\"updateInfo\",\"writeMdFile\"]"
     },
     "runtime": {
       "ok": true,
@@ -96,7 +97,7 @@
     },
     "pixel-cats-3": {
       "ok": true,
-      "detail": "[\"pc-cat-green\",\"pc-cat-white\",\"pc-cat-black\"]"
+      "detail": "[\"pc-cat-blue\",\"pc-cat-yellow\",\"pc-cat-pink\"]"
     },
     "wizard-2steps": {
       "ok": true,

@@ -20,15 +20,16 @@
   function T(k, p) { try { return root.__i18n ? root.__i18n.t(k, p) : k; } catch (_) { return k; } }
 
   // 玫瑰图的 8 条轴：检测阈值 + 模型参数（抽象为统一刻度）
+  // sem：简短语义（tooltip，一句话说明「这个参数在判定什么」）
   var AXES = [
-    { key: 'cvThreshold',   label: 'CV 阈值',   short: 'CV',    min: 0.10, max: 0.80, step: 0.01, value: 0.35, group: 'det' },
-    { key: 'HThreshold',    label: '序列熵阈值', short: 'H',     min: 0.50, max: 4.00, step: 0.05, value: 2.00, group: 'det' },
-    { key: 'maxPjThreshold',label: '转移集中度', short: 'Pij',  min: 0.40, max: 0.99, step: 0.01, value: 0.80, group: 'det' },
-    { key: 'cusumH',        label: 'CUSUM h',   short: 'CUSUM', min: 2.00, max: 8.00, step: 0.5,  value: 4.00, group: 'det' },
-    { key: 'beta',          label: '逆温度 β',  short: 'β',     min: -6.0, max: 6.00, step: 0.1,  value: 1.5,  group: 'model' },
-    { key: 'eta',           label: '风格惯性 η', short: 'η',    min: 0.00, max: 1.50, step: 0.05, value: 0.60, group: 'model' },
-    { key: 'eps',           label: '平滑 ε',    short: 'ε',     min: 0.05, max: 0.60, step: 0.01, value: 0.35, group: 'model' },
-    { key: 'realSigma',     label: '人类波动 σ', short: 'σ',    min: 0.20, max: 1.40, step: 0.05, value: 0.80, group: 'model' },
+    { key: 'cvThreshold',   label: 'CV 阈值',   short: 'CV',    min: 0.10, max: 0.80, step: 0.01, value: 0.35, group: 'det',   semKey: 'det.sem.cvThreshold' },
+    { key: 'HThreshold',    label: '序列熵阈值', short: 'H',     min: 0.50, max: 4.00, step: 0.05, value: 2.00, group: 'det',   semKey: 'det.sem.HThreshold' },
+    { key: 'maxPjThreshold',label: '转移集中度', short: 'Pij',  min: 0.40, max: 0.99, step: 0.01, value: 0.80, group: 'det',   semKey: 'det.sem.maxPjThreshold' },
+    { key: 'cusumH',        label: 'CUSUM h',   short: 'CUSUM', min: 2.00, max: 8.00, step: 0.5,  value: 4.00, group: 'det',   semKey: 'det.sem.cusumH' },
+    { key: 'beta',          label: '逆温度 β',  short: 'β',     min: -6.0, max: 6.00, step: 0.1,  value: 1.5,  group: 'model', semKey: 'det.sem.beta' },
+    { key: 'eta',           label: '风格惯性 η', short: 'η',    min: 0.00, max: 1.50, step: 0.05, value: 0.60, group: 'model', semKey: 'det.sem.eta' },
+    { key: 'eps',           label: '平滑 ε',    short: 'ε',     min: 0.05, max: 0.60, step: 0.01, value: 0.35, group: 'model', semKey: 'det.sem.eps' },
+    { key: 'realSigma',     label: '人类波动 σ', short: 'σ',    min: 0.20, max: 1.40, step: 0.05, value: 0.80, group: 'model', semKey: 'det.sem.realSigma' },
   ];
 
   var rose = null, timer = null;
@@ -153,6 +154,21 @@
     } catch (_) {}
   }
 
+  // ---- 参数语义图例（每项一句话 tooltip）+ 使用手册 ----
+  // data-i18n-tip 让 tooltip 随语言切换自动更新，不再残留旧语言
+  function initManual() {
+    var legend = $('detParamLegend');
+    if (legend) {
+      legend.innerHTML = AXES.map(function (a) {
+        var sem = T(a.semKey);
+        // 只保留自定义 data-tip：同时写 title 会让浏览器原生气泡与自定义气泡叠加成两个注释
+        return '<span class="pl-item" data-i18n-tip="' + a.semKey + '" data-tip="' + String(sem).replace(/"/g, '&quot;') + '">'
+          + '<b class="pl-key">' + a.short + '</b><span class="pl-name">' + T('det.axis.' + a.key) + '</span></span>';
+      }).join('');
+      try { if (root.__i18n && root.__i18n.apply) root.__i18n.apply(legend); } catch (_) {}
+    }
+  }
+
   // ---- 预设按钮 ----
   function initPresets() {
     var wrap = $('detPresets');
@@ -196,6 +212,7 @@
     }
     initDrag();
     initPresets();
+    initManual();
     var btn = $('detRun');
     if (btn) btn.addEventListener('click', runOnce);
     if (root.__i18n && root.__i18n.on) root.__i18n.on(function () { try { runOnce(); } catch (_) {} });
@@ -204,5 +221,5 @@
 
   // 调试/协作出口：读取当前玫瑰图参数（rose-agent 与 detection-agent 解耦）
   function getValues() { return rose ? rose.getValues() : null; }
-  root.DetPanel = { init: init, run: runOnce, AXES: AXES, getValues: getValues };
+  root.DetPanel = { init: init, run: runOnce, AXES: AXES, getValues: getValues, refreshManual: initManual };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

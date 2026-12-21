@@ -8,13 +8,13 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 版本说明：[v1.1 beta](版本说明.md) | 算法说明：[7/6 定理与论文图表](算法说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.0 alpha 先锋版](版本说明.md) | 算法说明：[7/6 定理与论文图表](算法说明.md)
 
 </div>
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.1.0--beta-blue)](https://github.com/Hannam1VM/meow)
+[![version](https://img.shields.io/badge/version-1.1.0--alpha%20先锋版-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-alpha)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
 [![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
@@ -33,6 +33,35 @@
 7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
 8. **结果归位:** 按课程例题 / 作业 / 考试分类写入 `bin/`，不覆盖项目源码。
 9. **模型驱动延宕:** 统一预测模型按角色/系统参数采样 CDP 操作延宕，总体时间严格控制在基线的 7/6 内；[算法说明](算法说明.md)附论文格式图表与严谨性论证。
+
+## 首次使用须知（重要）
+
+第一次启动会显示**用户条款与注意事项**，弹窗内嵌完整条款：先滚动到末尾读完，才解锁勾选 / 签名 / 签字；主进程二次校验，签署记录（时间、版本、签名、语言、已读完标记）只写入本机 `meow-terms-signatures.jsonl`，不上传。请在使用前完整阅读：
+
+- [用户条款](docs/用户条款.md) — 许可范围、使用限制、用户责任
+- [隐私与免责声明](docs/隐私与免责声明.md) — 本机数据处理、Cookie 安全、无遥测
+- [软件企划](docs/软件企划.md) / [需求分析](docs/需求分析.md) — 产品边界与需求追踪
+- [安全审查报告](docs/安全审查报告.md) — 企业开源式审查流程、发现项与修复状态
+
+## 使用文档（分类 · 分模块）
+
+- [功能总览](docs/功能说明/00-功能总览.md) — 按 A–G 分类列出全部功能与入口
+- [实机操作手册（图解）](docs/功能说明/18-实机操作手册.md) — 深色 / 浅色 / 向导 / 文档菜单实机截图 + 逐步讲解
+- [参数语义手册](docs/功能说明/07-参数语义手册.md) — CV/H/Pij/CUSUM/β/η/ε/σ 各自含义与调参目的
+- [面板拖出与停靠](docs/功能说明/13-面板拖出与停靠.md) — 四个面板 + 六类对话框双向拖出归还
+- [模块联动关系](docs/功能说明/17-模块联动关系.md) — 与事件模块的连接与端到端检查
+
+> 全部 19 份功能文档见 `docs/功能说明/`，软件内「左下角说明文档 → 功能说明」菜单同步可打开。
+
+MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
+
+## 当前发布：v1.1.0 alpha（先锋版）
+
+`v1.1.0 alpha` 为**先锋版**（预览/尝鲜构建）：包含全量含题 payload 扫描（章节测验 / 测验 / 小结 / 练习 / 作业 / 考试 / 例题 / 活动 / 题库）、首次条款「先读完再签字」、解码环境三步向导、实机截图操作手册与八语界面。
+- Release 页：[v1.1.0 alpha（先锋版）](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-alpha)
+- 随附文档：[README.md](README.md) · [参考说明文档包](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-alpha/MEOW-v1.1.0-alpha-Docs.zip)（含 19 份功能说明、实机操作手册、用户条款、隐私与免责声明、安全审查报告、算法说明、模块地图）
+
+> 先锋版用于先行体验最新代码；需要稳定安装包请继续使用下方 `v1.1.0-beta` 安装程序，或自行按源码运行 `npm start`。
 
 ## 快速安装
 

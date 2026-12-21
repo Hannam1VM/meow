@@ -53,6 +53,8 @@
     if (!overlay || overlay.dataset.detached === '1') return;
     var card = overlay.querySelector(cfg.card);
     if (!card) return;
+    // 精确锚点：父节点 + 后继兄弟；停靠时原样归位，避免顺序错乱
+    var anchor = { parent: card.parentNode, next: card.nextSibling };
     var rect = card.getBoundingClientRect();
     var w = Math.max(320, Math.min(rect.width || 520, root.innerWidth - 40));
     var h = Math.max(260, Math.min(rect.height || 480, root.innerHeight - 100));
@@ -64,8 +66,8 @@
     win.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;';
     win.innerHTML = '<div class="float-head"><svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M4 20l8-8"/></svg>'
       + '<span>' + T(cfg.titleKey) + '</span><span class="spacer"></span>'
-      + '<span class="fh-btn" data-dock title="' + T('panel.dock') + '"><svg class="ic sm" viewBox="0 0 24 24"><path d="M10 14L4 8l6-6M4 8h9a7 7 0 0 1 7 7v5"/></svg></span>'
-      + '<span class="fh-btn" data-close title="' + T('panel.close') + '">×</span></div>'
+      + '<span class="fh-btn" data-dock data-i18n-tip="panel.dock"><svg class="ic sm" viewBox="0 0 24 24"><path d="M10 14L4 8l6-6M4 8h9a7 7 0 0 1 7 7v5"/></svg></span>'
+      + '<span class="fh-btn" data-close data-i18n-tip="panel.close">×</span></div>'
       + '<div class="float-body"></div><div class="rz"></div>';
 
     var layer = el('floatLayer') || document.body;
@@ -77,21 +79,18 @@
     dragFloat(win, win.querySelector('.float-head'));
     resizeFloat(win, win.querySelector('.rz'));
 
-    function dock() {
-      var body = win.querySelector('.float-body');
-      overlay.appendChild(card);
+    function restore() {
+      var parent = (anchor.parent && anchor.parent.isConnected) ? anchor.parent : overlay;
+      var next = (anchor.next && anchor.next.parentNode === parent) ? anchor.next : null;
+      if (next) parent.insertBefore(card, next); else parent.appendChild(card);
       overlay.dataset.detached = '';
       win.remove();
-      overlay.classList.add('open');
     }
-    function closeDialog() {
-      overlay.appendChild(card);
-      overlay.dataset.detached = '';
-      overlay.classList.remove('open');
-      win.remove();
-    }
+    function dock() { restore(); overlay.classList.add('open'); }
+    function closeDialog() { restore(); overlay.classList.remove('open'); }
     win.querySelector('[data-dock]').onclick = dock;
     win.querySelector('[data-close]').onclick = closeDialog;
+    try { if (root.__i18n && root.__i18n.apply) root.__i18n.apply(win); } catch (_) {}
   }
 
   function init() {
@@ -107,7 +106,6 @@
       var btn = document.createElement('span');
       btn.className = 'ico-btn dlg-detach-btn';
       btn.setAttribute('data-i18n-tip', 'panel.detach');
-      btn.title = T('panel.detach');
       btn.innerHTML = '<svg class="ic sm" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M10 20H4v-6M4 20l8-8"/></svg>';
       btn.onclick = function (e) { e.stopPropagation(); detach(cfg); };
       head.appendChild(btn);
