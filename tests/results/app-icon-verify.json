@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "win-icon-configured": {
+      "ok": true,
+      "detail": "app.ico"
+    },
+    "afterPack-hook-configured": {
+      "ok": true,
+      "detail": "scripts/after-pack-icon.js"
+    },
+    "app-ico-has-256-frame": {
+      "ok": true,
+      "detail": "84252"
+    },
+    "exe-embeds-app-ico": {
+      "ok": true,
+      "detail": "175862468"
+    }
+  }
+}
