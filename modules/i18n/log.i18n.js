@@ -9,8 +9,8 @@
       'log.det.header': '【监测】',
       'log.langSwitched': '界面语言已切换为 {lang}，上方历史日志保留原语言。',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': '已实时保存 {count} → bin/（{label}）',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': '已实时保存 {count} → {dir}（{label}）',
+      'log.binPath': '提取文件夹: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'zh-TW': {
@@ -18,8 +18,8 @@
       'log.det.header': '【監測】',
       'log.langSwitched': '介面語言已切換為 {lang}，上方歷史日誌保留原語言。',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': '已即時儲存 {count} → bin/（{label}）',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': '已即時儲存 {count} → {dir}（{label}）',
+      'log.binPath': '擷取資料夾: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'en': {
@@ -27,8 +27,8 @@
       'log.det.header': '[Monitor]',
       'log.langSwitched': 'Interface language switched to {lang}; earlier log lines keep their original language.',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': 'Saved in real time {count} → bin/ ({label})',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': 'Saved in real time {count} → {dir} ({label})',
+      'log.binPath': 'Extraction folder: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'ja': {
@@ -36,8 +36,8 @@
       'log.det.header': '【監視】',
       'log.langSwitched': '表示言語を {lang} に切り替えました。それ以前のログは元の言語のままです。',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': 'リアルタイム保存 {count} → bin/（{label}）',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': 'リアルタイム保存 {count} → {dir}（{label}）',
+      'log.binPath': '抽出フォルダー: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'ko': {
@@ -45,8 +45,8 @@
       'log.det.header': '[모니터]',
       'log.langSwitched': '인터페이스 언어가 {lang}(으)로 변경되었습니다. 이전 로그는 원래 언어로 유지됩니다.',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': '실시간 저장 {count} → bin/({label})',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': '실시간 저장 {count} → {dir}({label})',
+      'log.binPath': '추출 폴더: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'fr': {
@@ -54,26 +54,26 @@
       'log.det.header': '[Surveillance]',
       'log.langSwitched': 'Langue de l’interface passée à {lang} ; les journaux précédents conservent leur langue d’origine.',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': 'Enregistré en direct {count} → bin/ ({label})',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': 'Enregistré en direct {count} → {dir} ({label})',
+      'log.binPath': 'Dossier d’extraction : {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'de': {
       'log.cap.extract': 'Extraktion', 'log.cap.detect': 'Anti-Script-Monitor', 'log.cap.monitor': 'Monitor',
-      'log.det.header': '[Überwachung]',
+      'log.det.header': '[Monitor]',
       'log.langSwitched': 'Oberflächensprache auf {lang} geändert; ältere Protokollzeilen bleiben in ihrer ursprünglichen Sprache.',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': 'Live gespeichert {count} → bin/ ({label})',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': 'Live gespeichert {count} → {dir} ({label})',
+      'log.binPath': 'Extraktionsordner: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     },
     'es': {
       'log.cap.extract': 'Extracción', 'log.cap.detect': 'Monitor anti-script', 'log.cap.monitor': 'Monitor',
       'log.det.header': '[Monitor]',
-      'log.langSwitched': 'Idioma de la interfaz cambiado a {lang}; los registros anteriores conservan su idioma original.',
+      'log.langSwitched': 'Idioma de la interfaz cambiado a {lang}; los registros anteriores conservan su idioma de origen.',
       'log.progress.template': '··· {done}/{total}  {label}',
-      'log.binSummary.template': 'Guardado en tiempo real {count} → bin/ ({label})',
-      'log.binPath': 'bin/: {path}',
+      'log.binSummary.template': 'Guardado en tiempo real {count} → {dir} ({label})',
+      'log.binPath': 'Carpeta de extracción: {path}',
       'log.summary.banner': '━━ {summary} ━━'
     }
   };
