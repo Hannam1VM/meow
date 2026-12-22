@@ -64,7 +64,7 @@ git push -u origin hotfix/<问题>
   - `beta` = 公测版；无后缀 = 稳定版。
 - 发布流程：在 `main` 上确认检查通过 → `git tag -a vX.Y.Z[-alpha|-beta] -m "<标题>"` → `git push origin vX.Y.Z...` → 在 GitHub 基于 tag 创建 Release，上传 README、说明文档包与安装包。
 - **不再创建 `release/*` 分支**；tag 就是发布记录，Release 就是发布说明。
-- 当前发布：`v1.1.3-beta`（热修复），对应 `main` 的发布提交；从 `main` 拉 `hotfix/v1.1.3-beta` 并双向合回。远端历史 Release：`v1.1.1-beta`、`v1.1.0-alpha`、`v1.1.0-beta`、`v1.0.0-beta`。
+- 当前发布：`v1.1.4-alpha`（热修复），对应 `main` 的发布提交；从 `main` 拉 `hotfix/v1.1.4-alpha` 并双向合回。远端历史 Release：`v1.1.1-beta`、`v1.1.0-alpha`、`v1.1.0-beta`、`v1.0.0-beta`。
 
 ## 5 · 提交与检查规范
 
