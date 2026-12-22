@@ -64,7 +64,7 @@
       "artifactName": "MEOW-v${version}-Setup-${arch}.${ext}"
     },
     "portable": {
-      "artifactName": "MEOW-v${version}-点击即用-${arch}.${ext}"
+      "artifactName": "MEOW-v${version}-Portable-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
