@@ -46,6 +46,12 @@ const APP_SRC = fs.existsSync(path.join(APP_DIR, 'resources', 'app', 'main.js'))
   : __dirname;
 // 更新包默认查找目录
 const UPDATE_DIR = path.join(APP_DIR, 'updates');
+// 登录态固定落在可写的 userData（app.asar 只读，写进去会报 ENOENT/AUTH_CHECK_FAILED）
+const AUTH_FILE = path.join(app.getPath('userData'), '.cx-auth.json');
+core.setAuthFile(AUTH_FILE);
+const legacyAuth = path.join(APP_SRC, '.cx-auth.json');
+const authMigration = core.migrateLegacyAuth([path.join(APP_DIR, '.cx-auth.json'), legacyAuth]);
+if (authMigration.migrated) console.log('[MEOW] 登录态已从旧目录迁移到', AUTH_FILE);
 // 用户自定义浏览器路径（配置不全的终端可手动指定，不写入源码目录）
 const ENV_FILE = path.join(app.getPath('userData'), 'meow-env.json');
 function readEnvCfg() { try { return JSON.parse(fs.readFileSync(ENV_FILE, 'utf8')); } catch (_) { return {}; } }
@@ -171,74 +177,98 @@ function portReady() {
   });
 }
 
-// 课程发现/规划/提取入口：必要时以无头模式静默启动专用 Edge，绝不弹窗抢焦点。
-// 与手动「启动 Edge」入口分开：手动入口仍会打开可见窗口供扫码登录。
+// 等待 9222 /json/list 出现指定的页面（首次启动必须等登录页真正加载出来，避免抓到空页/临时页）
+async function waitForEdgePage(matchRe, timeoutMs) {
+  const end = Date.now() + (timeoutMs || 8000);
+  while (Date.now() < end) {
+    try {
+      const list = await new Promise((resolve, reject) => {
+        const req = http.get('http://127.0.0.1:9222/json/list', (res) => {
+          let s = ''; res.on('data', (d) => { s += d; });
+          res.on('end', () => { try { resolve(JSON.parse(s)); } catch (e) { reject(e); } });
+        });
+        req.setTimeout(1200, () => { req.destroy(); reject(new Error('timeout')); });
+        req.on('error', reject);
+      });
+      if (list.some((p) => p.type === 'page' && matchRe.test(p.url || ''))) return true;
+    } catch (_) {}
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return false;
+}
+
+// 启动带调试端口的专用 Edge：默认无头静默（二维码直接抓进软件，无需弹窗），
+// 首次启用若主配置被可见 Edge 占用导致端口不出，自动切备用配置重试；
+// 需要手动在浏览器里操作时，可在设置里开启 edgeVisible 或传 opts.visible=true。
 let silentEdge = null;
-async function ensureSilentEdge() {
-  if (await portReady()) return { ok: true };
+async function ensureEdge(opts) {
+  opts = opts || {};
+  const visible = opts.visible === true;
+  if (await portReady()) return { ok: true, already: true, silent: false };
   const edge = findEdge();
-  if (!edge) return { ok: false, message: M('msg.edgeNotFound') };
-  const profile = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'cx-edge-profile');
-  try { fs.mkdirSync(profile, { recursive: true }); } catch (_) {}
-  try {
-    silentEdge = spawn(edge, [
-      '--headless=new',
-      '--disable-gpu',
+  if (!edge) return { ok: false, message: M('msg.edgeNotFound'), code: 'edge_not_found' };
+  const base = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'cx-edge-profile');
+  const profiles = visible ? [base] : [base, base + '-silent'];
+  for (let i = 0; i < profiles.length; i++) {
+    const profile = profiles[i];
+    try { fs.mkdirSync(profile, { recursive: true }); } catch (_) {}
+    const args = [
+      '--remote-debugging-port=9222',
+      '--remote-allow-origins=*',
+      '--user-data-dir=' + profile,
       '--no-first-run',
       '--no-default-browser-check',
-      '--remote-debugging-port=9222',
-      '--user-data-dir=' + profile,
-      'about:blank',
-    ], { detached: true, stdio: 'ignore', windowsHide: true });
-    silentEdge.unref();
-  } catch (e) { return { ok: false, message: M('msg.edgeFail', { e: e.message }) }; }
-  for (let i = 0; i < 15; i++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    if (await portReady()) {
-      // 复用已保存的登录态，避免无头页停在登录页
-      await core.restoreAuth().catch(() => ({ ok: false }));
-      return { ok: true };
+      '--disable-features=msEdgeFirstRunExperience',
+    ];
+    if (!visible) args.push('--headless=new', '--disable-gpu');
+    args.push('https://i.chaoxing.com');
+    try {
+      silentEdge = spawn(edge, args, visible
+        ? { detached: true, stdio: 'ignore' }
+        : { detached: true, stdio: 'ignore', windowsHide: true });
+      silentEdge.unref();
+    } catch (e) { return { ok: false, message: M('msg.edgeFail', { e: e.message }) }; }
+    for (let k = 0; k < 20; k++) {
+      await new Promise((r) => setTimeout(r, 500));
+      if (await portReady()) {
+        const restored = await core.restoreAuth().catch(() => ({ ok: false }));
+        await waitForEdgePage(/chaoxing\.com/i, 8000);
+        return { ok: true, profile, restored, silent: !visible };
+      }
     }
   }
   return { ok: false, message: M('msg.edgeNoPort') };
 }
+async function ensureSilentEdge() { return await ensureEdge({ visible: false }); }
 
-// 直接启动带调试端口的 Edge（不再依赖 .bat，避免 shell.openPath 对批处理不可靠）
-ipcMain.handle('launch-edge', async () => {
-  if (await portReady()) return { ok: true, message: M('msg.edgeReady') };
-  const edge = findEdge();
-  if (!edge) return { ok: false, message: M('msg.edgeNotFound'), code: 'edge_not_found' };
-  const profile = path.join(process.env.LOCALAPPDATA || app.getPath('userData'), 'cx-edge-profile');
-  try { fs.mkdirSync(profile, { recursive: true }); } catch (_) {}
-  try {
-    const child = spawn(edge, [
-      '--remote-debugging-port=9222',
-      '--user-data-dir=' + profile,
-      '--no-first-run',
-      '--no-default-browser-check',
-      'https://i.chaoxing.com',
-    ], { detached: true, stdio: 'ignore' });
-    child.unref();
-  } catch (e) { return { ok: false, message: M('msg.edgeFail', { e: e.message }) }; }
-  for (let i = 0; i < 15; i++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    if (await portReady()) {
-      const restored = await core.restoreAuth();
-      const tail = restored.ok ? M('msg.edgeAuthRestored', { n: restored.cookies }) : M('msg.edgeAuthHint');
-      return { ok: true, message: M('msg.edgeStarted') + tail };
-    }
-  }
-  return { ok: false, message: M('msg.edgeNoPort') };
+// 登录入口：默认静默无头启动，返回后二维码已在真实登录页里加载好
+ipcMain.handle('launch-edge', async (_e, opts) => {
+  const gate = termsGate();
+  if (gate) return gate;
+  const visible = !!(opts && opts.visible === true) || readEnvCfg().edgeVisible === true;
+  const r = await ensureEdge({ visible });
+  if (!r.ok) return r;
+  if (r.already) return { ok: true, message: M('msg.edgeReady'), silent: false };
+  const restored = r.restored || { ok: false };
+  const tail = restored.ok ? M('msg.edgeAuthRestored', { n: restored.cookies }) : M('msg.edgeAuthHint');
+  return { ok: true, silent: r.silent, message: M('msg.edgeStarted') + tail };
 });
+ipcMain.handle('set-edge-visible', async (_e, visible) => ({ ok: writeEnvCfg({ edgeVisible: !!visible }), visible: !!visible }));
 
 // 抓取学习通登录页二维码（在工具内直接扫码）；只读取页面图片，不填表单
 ipcMain.handle('qr-login-fetch', async (_e, opts) => {
   try { return await qrLogin.fetchQr(opts || {}); }
   catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
 });
+ipcMain.handle('qr-login-release', async () => {
+  try { return await qrLogin.releaseQrTab(); }
+  catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+});
 
 /* ==================== 课程发现 / 批量规划 ==================== */
 ipcMain.handle('discover-courses', async () => {
+  const gate = termsGate();
+  if (gate) return gate;
   const ticket = jobControl.begin('discover');
   const stopHeartbeat = startHeartbeat(M('heartbeat.discover'));
   try {
@@ -253,6 +283,8 @@ ipcMain.handle('discover-courses', async () => {
   finally { stopHeartbeat(); jobControl.reset(); }
 });
 ipcMain.handle('plan-extraction', async (_e, opts) => {
+  const gate = termsGate();
+  if (gate) return gate;
   const ticket = jobControl.begin('plan');
   const stopHeartbeat = startHeartbeat(M('heartbeat.plan'));
   try {
@@ -293,7 +325,32 @@ ipcMain.handle('feedback-save', async (_e, item) => {
 });
 
 /* 首次使用条款签署留痕：写入 userData 的 JSONL 日志，不上传 */
+const TERMS_VERSION = '1.1';
 const TERMS_LOG = path.join(app.getPath('userData'), 'meow-terms-signatures.jsonl');
+function readTermsRecords() {
+  try {
+    return fs.readFileSync(TERMS_LOG, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
+  } catch (_) { return []; }
+}
+function termsAccepted() {
+  return readTermsRecords().some((r) => r && r.termsVersion === TERMS_VERSION && r.readComplete === true && r.signature);
+}
+ipcMain.handle('terms-status', async () => {
+  const recs = readTermsRecords();
+  return {
+    ok: true,
+    data: {
+      accepted: termsAccepted(), version: TERMS_VERSION,
+      count: recs.length,
+      signedVersions: [...new Set(recs.map((r) => r.termsVersion).filter(Boolean))],
+      log: TERMS_LOG,
+    },
+  };
+});
+// 主进程闸门：未签署当前版本条款时，不允许启动 Edge / 发现课程 / 提取
+function termsGate() {
+  return termsAccepted() ? null : { ok: false, code: 'TERMS_REQUIRED', message: M('msg.termsRequired') };
+}
 ipcMain.handle('terms-sign', async (_e, payload) => {
   try {
     const signature = String((payload && payload.signature) || '').trim().slice(0, 80);
@@ -302,12 +359,12 @@ ipcMain.handle('terms-sign', async (_e, payload) => {
     if (!payload || payload.readComplete !== true) return { ok: false, error: '请先完整阅读用户条款' };
     const rec = {
       ts: new Date().toISOString(), appVersion: app.getVersion(),
-      termsVersion: '1.0', signature, readComplete: true,
+      termsVersion: TERMS_VERSION, signature, readComplete: true,
       locale: String((payload && payload.locale) || ''),
     };
     fs.mkdirSync(path.dirname(TERMS_LOG), { recursive: true });
     fs.appendFileSync(TERMS_LOG, JSON.stringify(rec) + '\n', 'utf8');
-    return { ok: true, path: TERMS_LOG };
+    return { ok: true, path: TERMS_LOG, version: TERMS_VERSION };
   } catch (e) { return { ok: false, error: e.message }; }
 });
 
@@ -332,7 +389,7 @@ ipcMain.handle('env-info', async () => {
   try { fontMaps = fs.readdirSync(path.join(APP_SRC, 'fonts')).filter((f) => /\.map\.json$/i.test(f)).length; } catch (_) {}
   return {
     ok: true,
-    browser: findEdge(), browserPath: (readEnvCfg().browserPath || ''),
+    browser: findEdge(), browserPath: (readEnvCfg().browserPath || ''), edgeVisible: readEnvCfg().edgeVisible === true,
     cdp: await portReady(), python: py, deps: await pyDepsOk(py), fontMaps,
     appDir: APP_DIR, binDir: BIN_DIR, extractDir: storage.get().dir, userData: app.getPath('userData'),
   };
@@ -390,7 +447,7 @@ ipcMain.handle('deploy-decipher', async () => {
 ipcMain.handle('open-app-dir', async () => { try { await shell.openPath(APP_DIR); return { ok: true, path: APP_DIR }; } catch (e) { return { ok: false, error: e.message }; } });
 ipcMain.handle('clear-app-data', async () => {
   const removed = [];
-  for (const p of [path.join(APP_SRC, '.cx-auth.json'), path.join(__dirname, '.cx-auth.json'), ENV_FILE]) {
+  for (const p of [AUTH_FILE, path.join(APP_SRC, '.cx-auth.json'), path.join(__dirname, '.cx-auth.json'), ENV_FILE]) {
     try { if (fs.existsSync(p)) { fs.unlinkSync(p); removed.push(p); } } catch (_) {}
   }
   return { ok: true, removed, message: removed.length ? M('msg.clearDataDone') : M('msg.noClearData') };
@@ -406,6 +463,12 @@ ipcMain.handle('open-uninstaller', async () => {
   try { spawn(exe, [], { detached: true, stdio: 'ignore' }).unref(); return { ok: true, path: exe }; }
   catch (e) { return { ok: false, error: e.message }; }
 });
+
+// 登录态路径自检：供验证脚本与设置页确认不落在只读 asar 内
+ipcMain.handle('auth-file-info', async () => ({
+  ok: true,
+  data: { file: core.authFile(), exists: fs.existsSync(core.authFile()), migrated: !!(authMigration && authMigration.migrated) },
+}));
 
 // 手动保存/恢复登录态
 ipcMain.handle('save-auth', async () => {
@@ -476,6 +539,8 @@ ipcMain.handle('list-pages', async () => {
 
 // 直接读取已打开页面（不重新加载，最省事）
 ipcMain.handle('extract-open', async (event, pages, waitMs) => {
+  const gate = termsGate();
+  if (gate) return gate;
   try {
     const results = await core.extractOpenPages(pages, waitMs, (done, total, label) => {
       if (win && !win.isDestroyed()) win.webContents.send('progress', { done, total, label });
@@ -500,6 +565,8 @@ ipcMain.handle('set-titlebar-theme', (event, theme) => {
 
 // 批量提取；进度 + 已生成结果实时推送；暂停键对任何入口一致生效
 ipcMain.handle('extract', async (event, urls, waitMs, mode, opts) => {
+  const gate = termsGate();
+  if (gate) return gate;
   const ticket = jobControl.begin(opts && opts.source ? opts.source : 'extract');
   const stopHeartbeat = startHeartbeat(M('heartbeat.extract'));
   try {

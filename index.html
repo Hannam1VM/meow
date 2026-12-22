@@ -670,6 +670,7 @@
       <div class="qr-hold" id="qrHold" data-i18n="qr.hold"></div>
       <div class="qr-tip" data-i18n="qr.tip">用学习通 App 扫描二维码，并在手机上点「确认登录」</div>
       <label class="qr-auth-row"><input type="checkbox" id="qrRemember" checked><span data-i18n="qr.remember">记录 Cookie</span><span class="qr-cookie-state" id="qrCookieState" data-i18n="qr.cookieStatus">Cookie 记录：已就绪</span></label>
+      <label class="qr-auth-row"><input type="checkbox" id="qrEdgeVisible"><span data-i18n="qr.edgeVisible">显示 Edge 窗口（关闭静默模式）</span></label>
       <div class="qr-state" id="qrState" data-i18n="qr.fetching">正在获取二维码…</div>
     </div>
     <div class="qr-foot">
@@ -841,6 +842,7 @@
   <button data-doc="planning" data-i18n="doc.planning">软件企划</button>
   <button data-doc="requirements" data-i18n="doc.requirements">需求分析</button>
   <button data-doc="terms" data-i18n="doc.terms">用户条款</button>
+  <button id="docTermsReopen" data-i18n="terms.reopen">重新阅读并签署条款</button>
   <button data-doc="privacy" data-i18n="doc.privacy">隐私与免责声明</button>
   <button data-doc="security" data-i18n="doc.security">安全审查报告</button>
   <button data-doc="module" data-i18n="doc.module">模块地图（多 Agent）</button>
@@ -1679,6 +1681,7 @@ $('btnEdge').onclick = async () => {
   log(T('log.starting'), 'info');
   const r = await window.api.launchEdge();
   log(r.message, r.ok ? 'ok' : 'err');
+  if (r.code === 'TERMS_REQUIRED') { if (window.MeowTerms) window.MeowTerms.open(true); return; }
   if (r.code === 'edge_not_found') { openEnv(); return; }
   // 打开登录页后把二维码抓到工具里直接扫；扫码确认后自动检测登录态并记住
   if (r.ok && window.QrPanel) window.QrPanel.start({ onDone: (msg, kind, info) => {
@@ -1706,6 +1709,7 @@ $('btnRemember').onclick = async () => {
 /* 说明文档：使用说明与说明文档合并为单一入口，分文件在 MD 阅读器打开（可拖出独立子窗口） */
 $('ibDocs').onclick = (e) => { e.stopPropagation(); $('docPopover').classList.toggle('open'); };
 $('docPopClose').onclick = () => $('docPopover').classList.remove('open');
+$('docTermsReopen').onclick = () => { $('docPopover').classList.remove('open'); if (window.MeowTerms) window.MeowTerms.open(true); };
 document.querySelectorAll('#docPopover button[data-doc]').forEach(b => b.onclick = async () => {
   const r = await (window.api.openDoc ? window.api.openDoc(b.dataset.doc) : Promise.resolve({ ok: false }));
   $('docPopover').classList.remove('open');
@@ -1909,18 +1913,18 @@ if (window.CatalogPanel && window.CatalogPanel.setOnDone) window.CatalogPanel.se
 <script>
 try { if (window.CatalogPanel) window.CatalogPanel.init(); } catch (e) { console.error('[CatalogPanel] init failed', e); }
 try { if (window.DebugPanel) window.DebugPanel.init(); } catch (e) { console.error('[DebugPanel] init failed', e); }
-/* 首次使用：先完整阅读条款（滚动到末尾）再解锁签字，签署记录备份到本地日志 */
-(function () {
-  var key = 'meow.termsAccepted.v1';
-  var done = false; try { done = localStorage.getItem(key) === '1'; } catch (_) {}
-  if (done) return;
+/* 首次使用：先完整阅读条款（滚动到末尾）再解锁签字，主进程校验 v1.1 签署记录 */
+window.MeowTerms = (function () {
+  var key = 'meow.termsAccepted.v1.1';
+  var legacyKey = 'meow.termsAccepted.v1';
   var ov = $('termsOverlay');
-  if (ov) ov.classList.add('open');
   var state = $('termsState'), confirm = $('termsConfirm');
   var agreeEl = $('termsAgree'), sigEl = $('termsSignature');
   var full = $('termsFull'), body = $('termsFullBody'), pct = $('termsReadPct'), hint = $('termsReadHint');
-  var readDone = false;
+  var readDone = false, isReopen = false;
   function say(msg, ok) { if (state) { state.textContent = msg || ''; state.className = 'qr-state' + (ok ? ' ok' : ' err'); } }
+  function isOpen() { return !!(ov && ov.classList.contains('open')); }
+  function close() { if (ov) ov.classList.remove('open'); }
   function unlock() {
     if (readDone) return;
     readDone = true;
@@ -1939,22 +1943,34 @@ try { if (window.DebugPanel) window.DebugPanel.init(); } catch (e) { console.err
     if (pct) pct.textContent = p + '%';
     if (p >= 96 || max <= 8) unlock();
   }
-  if (body) {
-    body.addEventListener('scroll', checkRead, { passive: true });
-    var req = (window.api && window.api.openDoc) ? window.api.openDoc('terms') : Promise.resolve({ ok: false, error: 'openDoc unavailable' });
-    Promise.resolve(req).then(function (r) {
-      if (r && r.ok) {
-        var md = r.viewContent || r.content || '';
-        body.innerHTML = '<div class="mv">' + (window.__mdview ? window.__mdview.render(md) : '<pre>' + String(md).replace(/</g, '&lt;') + '</pre>') + '</div>';
-      } else {
-        body.innerHTML = '<div class="mv-p">' + T('terms.loadFail') + ' ' + ((r && r.error) || '') + '</div><div class="mv-p">' + T('terms.body') + '</div>';
-      }
-      checkRead();
-    }).catch(function (e) {
-      body.innerHTML = '<div class="mv-p">' + T('terms.loadFail') + ' ' + (e.message || '') + '</div>';
-      unlock();
-    });
-  } else unlock();
+  function open(reopen) {
+    isReopen = !!reopen; readDone = false;
+    if (full) full.classList.remove('unlocked');
+    if (agreeEl) { agreeEl.disabled = true; agreeEl.checked = false; }
+    if (sigEl) { sigEl.disabled = true; sigEl.value = ''; }
+    if (confirm) confirm.disabled = true;
+    if (pct) pct.textContent = '0%';
+    if (hint) hint.textContent = T('terms.readHint');
+    say('', false);
+    if (ov) ov.classList.add('open');
+    if (body) {
+      var req = (window.api && window.api.openDoc) ? window.api.openDoc('terms') : Promise.resolve({ ok: false, error: 'openDoc unavailable' });
+      Promise.resolve(req).then(function (r) {
+        if (r && r.ok) {
+          var md = r.viewContent || r.content || '';
+          body.innerHTML = '<div class="mv">' + (window.__mdview ? window.__mdview.render(md) : '<pre>' + String(md).replace(/</g, '&lt;') + '</pre>') + '</div>';
+        } else {
+          body.innerHTML = '<div class="mv-p">' + T('terms.loadFail') + ' ' + ((r && r.error) || '') + '</div><div class="mv-p">' + T('terms.body') + '</div>';
+        }
+        body.scrollTop = 0;
+        checkRead();
+      }).catch(function (e) {
+        body.innerHTML = '<div class="mv-p">' + T('terms.loadFail') + ' ' + (e.message || '') + '</div>';
+        unlock();
+      });
+    } else unlock();
+  }
+  if (body) body.addEventListener('scroll', checkRead, { passive: true });
   if (confirm) confirm.onclick = async function () {
     var sig = sigEl ? String(sigEl.value || '').trim() : '';
     if (!readDone) { say(T('terms.needRead'), false); return; }
@@ -1966,14 +1982,25 @@ try { if (window.DebugPanel) window.DebugPanel.init(); } catch (e) { console.err
         signature: sig, locale: (window.__i18n && window.__i18n.lang) || '', readComplete: true
       }) : Promise.resolve({ ok: false, error: 'termsSign unavailable' }));
       if (r && r.ok) {
-        try { localStorage.setItem(key, '1'); } catch (_) {}
+        try { localStorage.setItem(key, '1'); localStorage.setItem(legacyKey, '1'); } catch (_) {}
         log(T('terms.saved') + ' ' + (r.path || ''), 'ok');
-        if (ov) ov.classList.remove('open');
+        close();
       } else { say((r && r.error) || T('terms.err'), false); confirm.disabled = false; }
     } catch (e) { say(e.message || String(e), false); confirm.disabled = false; }
   };
   var cancel = $('termsCancel');
-  if (cancel) cancel.onclick = function () { try { window.api.requestClose(); } catch (_) {} };
+  if (cancel) cancel.onclick = function () {
+    if (isReopen) close();
+    else { try { window.api.requestClose(); } catch (_) {} }
+  };
+  // 启动双校验：本地标记 + 主进程当前条款版本签署记录（换机/新装沿用旧 localStorage 时仍会弹出）
+  Promise.resolve((window.api && window.api.termsStatus) ? window.api.termsStatus() : { ok: false })
+    .then(function (st) {
+      var signed = !!(st && st.ok && st.data && st.data.accepted);
+      var local = false; try { local = localStorage.getItem(key) === '1'; } catch (_) {}
+      if (!signed || !local) open(false);
+    }).catch(function () { open(false); });
+  return { open: open, isOpen: isOpen, close: close };
 })();
 
 /* 首次使用：字体解密环境未配置时提示一键配置（本机安装依赖，不联网上传数据） */

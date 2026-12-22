@@ -3,10 +3,11 @@
 'use strict';
 const DICT = {
   'zh-CN': {
+    'msg.termsRequired': '请先完整阅读并签署用户条款（v1.1）后再使用本软件。',
     'msg.edgeReady': '调试端口已就绪，请直接在已打开的 Edge 里登录学习通。',
     'msg.edgeNotFound': '未找到 Edge 浏览器，请确认已安装 Microsoft Edge，或在「环境与部署」里指定浏览器路径。',
-    'msg.edgeFail': '启动 Edge 失败：{e}', 'msg.edgeStarted': 'Edge 已启动。',
-    'msg.edgeAuthRestored': '已自动恢复上次登录态（{n} 项 cookie）。', 'msg.edgeAuthHint': '请在窗口里扫码登录一次，之后会自动记住。',
+    'msg.edgeFail': '启动 Edge 失败：{e}', 'msg.edgeStarted': 'Edge 已静默启动（无窗口），二维码已抓到软件内。',
+    'msg.edgeAuthRestored': '已自动恢复上次登录态（{n} 项 cookie）。', 'msg.edgeAuthHint': '请直接在软件内扫码登录一次，之后会自动记住。',
     'msg.edgeNoPort': 'Edge 已启动但调试端口未就绪。若你之前开过这个专用 Edge，请关闭所有 Edge 窗口后重试。',
     'msg.noSeed': '请先在 Edge 里打开章节学习页或课程主页章节视图',
     'msg.noSeedHome': '请先在 Edge 打开课程主页（网址含 mycourse/stu 或 studentstudy）',
@@ -46,10 +47,11 @@ const DICT = {
     'heartbeat.extract': '正在擷取，已有結果會陸續展示…', 'heartbeat.discover': '正在掃描課程欄與資料夾…', 'heartbeat.plan': '正在規劃題目頁面…'
   },
   'en': {
+    'msg.termsRequired': 'Please read and sign the Terms of Use (v1.1) before continuing.',
     'msg.edgeReady': 'Debug port ready. Log in to Chaoxing in the open Edge.',
     'msg.edgeNotFound': 'Edge not found. Install Microsoft Edge, or set a browser path in "Environment & Setup".',
-    'msg.edgeFail': 'Failed to start Edge: {e}', 'msg.edgeStarted': 'Edge started. ',
-    'msg.edgeAuthRestored': 'Restored previous login state ({n} cookies). ', 'msg.edgeAuthHint': 'Scan the QR code once; it will be remembered afterwards.',
+    'msg.edgeFail': 'Failed to start Edge: {e}', 'msg.edgeStarted': 'Edge started silently (headless); QR code is shown in the app. ',
+    'msg.edgeAuthRestored': 'Restored previous login state ({n} cookies). ', 'msg.edgeAuthHint': 'Scan the QR code in the app once; it will be remembered afterwards.',
     'msg.edgeNoPort': 'Edge started but debug port is not ready. If the dedicated Edge was open before, close all Edge windows and retry.',
     'msg.noSeed': 'Open a chapter study page or course chapter view in Edge first',
     'msg.noSeedHome': 'Open a course home page in Edge (URL contains mycourse/stu or studentstudy)',
