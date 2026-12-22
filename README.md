@@ -8,13 +8,13 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.0 alpha 先锋版](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.2.1 稳定版](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
 
 </div>
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.1.0--alpha%20先锋版-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-alpha)
+[![version](https://img.shields.io/badge/version-1.2.1%20稳定版-brightgreen)](https://github.com/Hannam1VM/meow/releases/tag/v1.2.1)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
 [![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
@@ -31,7 +31,7 @@
 5. **八语界面:** 简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español，界面与运行日志同步切换。
 6. **后台静默:** 标签在后台打开提取，不打断你正在做的事，完成时有桌面通知。
 7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
-8. **结果归位:** 按课程例题 / 作业 / 考试分类写入 `bin/`，不覆盖项目源码。
+8. **结果归位:** 按课程例题 / 作业 / 考试分类写入独立「提取文件夹」（默认 `文档/MEOW-提取`，可在设置自定义），不覆盖程序与源码。
 9. **模型驱动延宕:** 统一预测模型按角色/系统参数采样 CDP 操作延宕，总体时间严格控制在基线的 7/6 内；[算法说明](docs/算法说明.md)附论文格式图表与严谨性论证。
 
 ## 首次使用须知（重要）
@@ -56,17 +56,20 @@
 
 MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
 
-## 当前发布：v1.1.0 alpha（先锋版）
+## 当前版本：v1.2.1（稳定版）
 
-`v1.1.0 alpha` 为**先锋版**（预览/尝鲜构建）：包含全量含题 payload 扫描（章节测验 / 测验 / 小结 / 练习 / 作业 / 考试 / 例题 / 活动 / 题库）、首次条款「先读完再签字」、解码环境三步向导、实机截图操作手册与八语界面。
-- Release 页：[v1.1.0 alpha（先锋版）](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-alpha)
-- 随附文档：[README.md](README.md) · [参考说明文档包](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-alpha/MEOW-v1.1.0-alpha-Docs.zip)（含 19 份功能说明、实机操作手册、用户条款、隐私与免责声明、安全审查报告、算法说明、模块地图）
+`v1.2.1` 为**稳定版**，代码位于 `main` 分支，本地发布标签为 `v1.2.1`（按轻量 Git Flow 规范在 `main` 上打 tag，暂未推送远端 / 未创建 GitHub Release）。
 
-> 先锋版用于先行体验最新代码；需要稳定安装包请继续使用下方 `v1.1.0-beta` 安装程序，或自行按源码运行 `npm start`。
+- 功能基线：v1.2.0 全局三原则（统一停止 / 最小等待 / 静默后台）、课程发现三步向导、玫瑰图 v16（黑瞳白高光）、三只像素猫进度条、六类对话框可拖出、独立「提取文件夹」。
+- v1.2.1 修复：课程发现 IPC（`M()` 修正）、按钮绑定、文件夹递归去重；详见文末更新日志。
+- 版本历史：v1.1.0 alpha（先锋版）/ v1.1.0 beta / v1.0.0 beta 的 Release 页仍在仓库 Releases 中。
+- 随附文档：[README.md](README.md) · [说明索引](docs/说明索引.md) · [版本说明](docs/版本说明.md) · [参数说明](docs/参数说明.md) · [审美说明](docs/审美UI设计.md)。
+
+> 当前 tag 为本地标签，未推送远端；需要远端 Release 或安装包时，由维护者按 [Git Flow 规范](docs/开发规范-GitFlow.md) 推送 tag 后创建。也可直接按源码运行 `npm start`。
 
 ## 快速安装
 
-支持 `Windows x64` 与 `Linux x64`，从 [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-beta) 下载对应安装包：
+支持 `Windows x64` 与 `Linux x64`。当前 v1.2.1 为源码稳定版（本地 tag），尚未产出对应安装包；如需安装包，可先使用 [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-beta) 中最近一次发布的 v1.1.0 beta：
 
 - Windows x64：[MEOW-v1.1.0-beta-Setup-x64.exe](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Setup-x64.exe)
 - Linux x64：[MEOW-v1.1.0-beta-Linux-x64.tar.gz](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Linux-x64.tar.gz)
@@ -96,7 +99,7 @@ macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](docs
 
 ## 功能一览
 
-- 课程例题 / 作业 / 考试三类扫描，结果按类别实时写入 `bin/`。
+- 课程例题 / 作业 / 考试三类扫描，结果按类别实时写入独立「提取文件夹」（默认 `文档/MEOW-提取`）。
 - 完形填空逐空列出选项单词；填空题、问答题、判断题均支持。
 - Markdown 阅读编辑器：预览、编辑、保存；桌面拖拽 `.md` 直接打开。
 - 环境与部署页：自检 Edge、调试端口、Python、解密依赖与字体缓存，可手动指定浏览器路径。
@@ -123,7 +126,7 @@ macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](docs
 
 ## 分支说明（轻量 Git Flow）
 
-- `main` —— 稳定版（等同 master），始终可运行、可打包；发布用 tag（`v1.1.0-alpha`）记录，不建 release 分支。
+- `main` —— 稳定版（等同 master），始终可运行、可打包；发布用 tag（当前 `v1.2.1`）记录，不建 release 分支。
 - `develop` —— 集成分支，新功能从 `main`/`develop` 汇入，日常迭代基于它。
 - `feature/*` —— 从 `develop` 拉出、合回 `develop`；`hotfix/*` —— 从 `main` 拉出、同时合回 `main` 与 `develop`。
 - 历史分支 `config/settings`、`feature/i18n`、`feature/md-reader` 仅供追溯。完整规范见 [docs/开发规范-GitFlow.md](docs/开发规范-GitFlow.md)。

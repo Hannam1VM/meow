@@ -168,5 +168,5 @@ index.html 里有 4 处与侦测模块相关的锚点，改动时保持成对：
 
 - 打包白名单见 `package.json` 的 `build.files`，已包含 `modules/**/*`。
 - 便携版同步：把 `modules/` 复制到 `学习通题目提取器/resources/app/modules/`，index.html 同步。
-- 当前模块版本：detection v1.0 / rose v5.0（经纬控制笼 + 联动形变 + 网格线） / assets v2.0（自适应+留白）。
+- 当前模块版本：detection v1.0 / rose v16（双层软体 + 黑瞳白高光 + 双蚊香圈晕眩 + 匀速回正 + 点击跳跃，已去经纬线） / assets v2.0（自适应+留白） / shared v1.2（统一停止信号 + 最小等待 + 静默后台）。产品版本 v1.2.1（稳定版）。
 - 尺寸下限：窗口 `minWidth=1024 / minHeight=680`（main.js），左侧栏 splitter 下限 240px，侦测面板下限 150px。
