@@ -8,13 +8,13 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.1 beta](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.2 beta](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
 
 </div>
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.1.1--beta-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.1-beta)
+[![version](https://img.shields.io/badge/version-1.1.2--beta-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.2-beta)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
 [![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
@@ -56,9 +56,11 @@
 
 MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
 
-## 当前版本：v1.1.1 beta（热修复发布）
+## 当前版本：v1.1.2 beta（热修复发布）
 
-`v1.1.1 beta` 为**热修复发布**：延续 v1.1 安装包线，并已集成 v1.2.0 / v1.2.1 的全部功能与修复。按轻量 Git Flow 规范从 `main` 拉 `hotfix/v1.1.1-beta`，双向合回 `main` 与 `develop`，在 `main` 上打 tag 并推送远端 Release。
+`v1.1.2 beta` 修复了打包版三处关键回归：登录态不再写入只读 `app.asar`（改存 `%APPDATA%\meow\.cx-auth.json` 并自动迁移旧文件）、首次扫码二维码所属后台标签保持存活、首次启动 Edge 默认无头静默并等待登录页就绪；条款升级 v1.1，需重新阅读并签署后启用核心功能。
+
+`v1.1.1 beta` 为上一轮**热修复发布**：延续 v1.1 安装包线，并已集成 v1.2.0 / v1.2.1 的全部功能与修复。
 
 - 功能基线：v1.2.0 全局三原则（统一停止 / 最小等待 / 静默后台）、课程发现三步向导、玫瑰图 v16（黑瞳白高光）、三只像素猫进度条、六类对话框可拖出、独立「提取文件夹」。
 - v1.2.1 修复：课程发现 IPC（`M()` 修正）、按钮绑定、文件夹递归去重；详见文末更新日志。

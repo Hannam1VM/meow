@@ -110,4 +110,18 @@
     }
   };
   Object.keys(P).forEach(function (lang) { window.__i18n.addPack(lang, P[lang]); });
+  // 静默/可见 Edge 模式开关文案（默认静默无头，二维码直接抓进软件）
+  var VISIBLE = {
+    'zh-CN': ['显示 Edge 窗口（关闭静默模式）', '重新阅读并签署条款'],
+    'zh-TW': ['顯示 Edge 視窗（關閉靜默模式）', '重新閱讀並簽署條款'],
+    'en': ['Show Edge window (disable silent mode)', 'Re-read and sign terms'],
+    'ja': ['Edge ウィンドウを表示（サイレント解除）', '規約を再読して署名'],
+    'ko': ['Edge 창 표시(자동 모드 해제)', '약관 다시 읽기 및 서명'],
+    'fr': ['Afficher la fenêtre Edge (mode silencieux off)', 'Relire et signer les conditions'],
+    'de': ['Edge-Fenster anzeigen (stiller Modus aus)', 'Bedingungen erneut lesen und unterschreiben'],
+    'es': ['Mostrar ventana de Edge (desactivar modo silencioso)', 'Releer y firmar los términos'],
+  };
+  Object.keys(VISIBLE).forEach(function (lang) {
+    window.__i18n.addPack(lang, { 'qr.edgeVisible': VISIBLE[lang][0], 'terms.reopen': VISIBLE[lang][1] });
+  });
 })();

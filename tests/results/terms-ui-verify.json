@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "auth-file-writable": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"data\":{\"file\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Roaming\\\\Electron\\\\.cx-auth.json\",\"exists\":true,\"migrated\":true}}"
+    },
+    "terms-initially-unsigned": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"data\":{\"accepted\":false,\"version\":\"1.1\",\"count\":0,\"signedVersions\":[],\"log\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Roaming\\\\Electron\\\\meow-terms-signatures.jsonl\"}}"
+    },
+    "terms-gate-blocks-launch": {
+      "ok": true,
+      "detail": "{\"ok\":false,\"code\":\"TERMS_REQUIRED\",\"message\":\"请先完整阅读并签署用户条款（v1.1）后再使用本软件。\"}"
+    },
+    "terms-popup-open-and-locked": {
+      "ok": true,
+      "detail": "{\"open\":true,\"agree\":true,\"sig\":true,\"confirm\":true,\"len\":1237,\"reopen\":true,\"edgeVisible\":true}"
+    },
+    "terms-reopen-and-edge-visible-ui": {
+      "ok": true,
+      "detail": null
+    },
+    "terms-unlocked-after-read": {
+      "ok": true,
+      "detail": null
+    },
+    "terms-sign-v1.1": {
+      "ok": true,
+      "detail": "{\"r\":{\"ok\":true,\"path\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Roaming\\\\Electron\\\\meow-terms-signatures.jsonl\",\"version\":\"1.1\"},\"st\":{\"ok\":true,\"data\":{\"accepted\":true,\"version\":\"1.1\",\"count\":1,\"signedVersions\":[\"1.1\"],\"log\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Roaming\\\\Electron\\\\meow-terms-signatures.jsonl\"}}}"
+    },
+    "terms-reopen-entry": {
+      "ok": true,
+      "detail": "{\"open\":true,\"agree\":true}"
+    }
+  }
+}

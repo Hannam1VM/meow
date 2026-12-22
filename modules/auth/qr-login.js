@@ -2,8 +2,10 @@
 /**
  * qr-login.js — 从学习通登录页抓二维码，供工具内直接扫码（主进程）
  *
- * 静默策略：优先复用 Edge 里已有的学习通页面；没有时通过 CDP 在后台新建标签页，
- * 全程不调用 bringToFront，不挤占用户当前页面。抓完即关临时标签页。
+ * 静默策略：优先复用 Edge 里已有的学习通登录页；没有时通过 CDP 在后台新建标签页，
+ * 全程不调用 bringToFront，不挤占用户当前页面。
+ * 重要：二维码属于它所在的页面（页面会轮询 uuid 登录状态），抓到图后必须让该页面
+ * 继续存活直到扫码完成或面板关闭，否则第一次扫码会失败。releaseQrTab() 负责收尾。
  *
  * 登录页实测结构：
  *   <img id="quickCode" src="/createqr?uuid=<uuid>&fid=-1">   270×270 原图
@@ -51,13 +53,23 @@ const FETCH_IMG = `(async () => {
   } catch (_) { return null; }
 })()`;
 
+let authTab = null; // 持久后台标签：二维码所在页面必须保持存活，手机确认才会被页面轮询到
+
+async function tabAlive(cdp, targetId) {
+  if (!targetId) return false;
+  try {
+    const tabs = await bg.getJson('/json/list');
+    return tabs.some((p) => p.id === targetId && p.type === 'page');
+  } catch (_) { return false; }
+}
+
 async function fetchQr(opts) {
   opts = opts || {};
-  let cdp = null, tab = null, ownTab = false;
+  let cdp = null, tab = null;
   try {
     cdp = await bg.connect();
 
-    // 优先复用已打开的学习通页（同样不切到前台）；没有才静默建后台页
+    // 优先复用已打开的学习通登录页；没有则复用上次静默建的后台页，再没有才新建
     const tabs = await bg.getJson('/json/list');
     const existing = tabs.find((p) => p.type === 'page' && /chaoxing/i.test(p.url || '') && /passport|fanyalogin|\/login/i.test(p.url || ''));
     if (existing) {
@@ -65,9 +77,15 @@ async function fetchQr(opts) {
       // 已打开页面用 attach 取得 session
       const a = await cdp.send('Target.attachToTarget', { targetId: existing.id, flatten: true });
       tab.sessionId = a.sessionId;
+      await bg.waitFor(cdp, tab, "!!document.getElementById('quickCode')", 8000);
+    } else if (authTab && await tabAlive(cdp, authTab.targetId)) {
+      tab = authTab;
+      const a = await cdp.send('Target.attachToTarget', { targetId: tab.targetId, flatten: true });
+      tab.sessionId = a.sessionId;
+      await bg.waitFor(cdp, tab, "!!document.getElementById('quickCode')", 8000);
     } else {
       tab = await bg.openBackgroundTab(cdp, LOGIN_URL);
-      ownTab = true;
+      authTab = tab;
       await bg.waitFor(cdp, tab, "!!document.getElementById('quickCode')", 15000);
     }
 
@@ -101,9 +119,22 @@ async function fetchQr(opts) {
   } catch (e) {
     return { ok: false, error: (e && e.message) || String(e) };
   } finally {
-    if (ownTab) await bg.closeTab(cdp, tab);
+    // 只断开 CDP WebSocket，绝不关闭二维码所在标签（否则首次扫码会失败）
     if (cdp) cdp.close();
   }
 }
 
-module.exports = { fetchQr };
+/** 面板关闭 / 登录完成后释放后台二维码标签，避免残留标签 */
+async function releaseQrTab() {
+  const t = authTab;
+  authTab = null;
+  if (!t) return { ok: true, released: false };
+  try {
+    const cdp = await bg.connect();
+    await bg.closeTab(cdp, t);
+    cdp.close();
+    return { ok: true, released: true };
+  } catch (e) { return { ok: false, error: (e && e.message) || String(e) }; }
+}
+
+module.exports = { fetchQr, releaseQrTab };

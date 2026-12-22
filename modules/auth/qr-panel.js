@@ -37,6 +37,8 @@
     if (img) img.classList.remove('spin');
     if (hold) hold.textContent = '';
     if (overlay) overlay.classList.remove('open');
+    // 释放承载二维码的后台标签（登录成功后页面已跳转，不影响登录态）
+    if (A().releaseQrTab) { try { A().releaseQrTab(); } catch (_) {} }
   }
 
   function showSuccess(info) {
@@ -182,6 +184,13 @@
     if (!overlay) return;
     img = el('qrImg'); state = el('qrState'); cover = el('qrCover'); clickHint = el('qrClickHint');
     hold = el('qrHold'); remember = el('qrRemember'); cookieState = el('qrCookieState');
+    var edgeVisible = el('qrEdgeVisible');
+    if (edgeVisible) {
+      if (A().envInfo) A().envInfo().then(function (env) { edgeVisible.checked = !!(env && env.edgeVisible); }).catch(function () {});
+      edgeVisible.onchange = function () {
+        if (A().setEdgeVisible) A().setEdgeVisible(edgeVisible.checked).catch(function () {});
+      };
+    }
     successOverlay = el('qrSuccessOverlay'); successDetail = el('qrSuccessDetail');
     var close = el('qrClose'), cancel = el('qrCancel'), refresh = el('qrRefresh'), openEdge = el('qrOpenEdge');
     if (close) close.onclick = stop;

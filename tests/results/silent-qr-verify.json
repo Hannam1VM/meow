@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "terms-signed": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"path\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Roaming\\\\Electron\\\\meow-terms-signatures.jsonl\",\"version\":\"1.1\"}"
+    },
+    "silent-edge-launch": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"silent\":true,\"message\":\"Edge 已静默启动（无窗口），二维码已抓到软件内。已自动恢复上次登录态（80 项 cookie）。\"}"
+    },
+    "first-qr-fetched": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"uuid\":\"2dff1295e4944bb2a7e411a1b4a73236\",\"len\":1407}"
+    },
+    "qr-page-still-alive": {
+      "ok": true,
+      "detail": "[\"https://passport2.chaoxing.com/login\",\"https://passport2.chaoxing.com/login?fid=&newversion=true&refer=https%3A%2F%2Fi.chaoxing.com\"]"
+    },
+    "qr-tab-released": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"released\":true}"
+    }
+  }
+}

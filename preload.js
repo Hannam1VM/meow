@@ -2,14 +2,18 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
-  launchEdge: () => ipcRenderer.invoke('launch-edge'),
+  launchEdge: (opts) => ipcRenderer.invoke('launch-edge', opts),
+  setEdgeVisible: (visible) => ipcRenderer.invoke('set-edge-visible', visible),
   qrFetch: (opts) => ipcRenderer.invoke('qr-login-fetch', opts),
+  releaseQrTab: () => ipcRenderer.invoke('qr-login-release'),
+  authFileInfo: () => ipcRenderer.invoke('auth-file-info'),
   discoverCourses: () => ipcRenderer.invoke('discover-courses'),
   planExtraction: (opts) => ipcRenderer.invoke('plan-extraction', opts),
   fontInspect: () => ipcRenderer.invoke('font-inspect'),
   fontDecode: (text, fonts) => ipcRenderer.invoke('font-decode', text, fonts),
   feedbackList: () => ipcRenderer.invoke('feedback-list'),
   feedbackSave: (item) => ipcRenderer.invoke('feedback-save', item),
+  termsStatus: () => ipcRenderer.invoke('terms-status'),
   termsSign: (payload) => ipcRenderer.invoke('terms-sign', payload),
   saveAuth: () => ipcRenderer.invoke('save-auth'),
   restoreAuth: () => ipcRenderer.invoke('restore-auth'),

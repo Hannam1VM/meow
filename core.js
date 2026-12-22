@@ -6,6 +6,7 @@
 const { chromium } = require('playwright-core');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const { execFileSync, spawn } = require('child_process');
 
 /* ============ CDP 随机参数延宕注入（统一预测模型，见 算法说明.md） ============
@@ -62,7 +63,50 @@ const CDP = process.env.CX_CDP || 'http://127.0.0.1:9222';
 // 打包成 asar 后，Python 子进程无法读取 asar 虚拟文件系统里的脚本/字体，
 // 这些资源在 build.asarUnpack 中解包到 app.asar.unpacked，需把路径重定向过去。
 const RES_BASE = __dirname.replace(/app\.asar([\\/]|$)/, 'app.asar.unpacked$1');
-const AUTH_FILE = path.join(__dirname, '.cx-auth.json'); // 登录态：Electron 内 fs 可透明读写 asar 内文件
+/* 登录态文件：绝不能写进 app.asar（asar 是只读虚拟文件系统，Electron fs 写入会报
+ * "ENOENT, .cx-auth.json not found in ...\app.asar"）。main.js 启动时把 userData 下
+ * 的可写路径注入进来；独立脚本运行时回退到环境变量 / __dirname，并在保存时自动兜底。 */
+let AUTH_FILE = process.env.MEOW_AUTH_FILE || path.join(__dirname, '.cx-auth.json');
+const isAsarPath = (p) => /app\.asar([\\/]|$)/i.test(String(p || ''));
+function setAuthFile(p) { if (p && typeof p === 'string') AUTH_FILE = p; }
+function authFile() { return AUTH_FILE; }
+function userDataAuthFile() {
+  try {
+    const { app } = require('electron');
+    if (app && app.isReady && app.isReady()) return path.join(app.getPath('userData'), '.cx-auth.json');
+  } catch (_) {}
+  const base = process.env.APPDATA || process.env.LOCALAPPDATA || os.homedir();
+  return path.join(base, 'meow', '.cx-auth.json');
+}
+function legacyAuthCandidates() {
+  const unpacked = __dirname.replace(/app\.asar([\\/]|$)/, 'app.asar.unpacked$1');
+  return [path.join(__dirname, '.cx-auth.json'), path.join(unpacked, '.cx-auth.json')];
+}
+/** 把旧版写在程序目录 / asar 内的 .cx-auth.json 一次性迁移到可写目录，避免用户重扫二维码 */
+function migrateLegacyAuth(extraPaths) {
+  const target = isAsarPath(AUTH_FILE) ? userDataAuthFile() : AUTH_FILE;
+  try {
+    if (fs.existsSync(target) && fs.statSync(target).size > 2) {
+      if (target !== AUTH_FILE) AUTH_FILE = target;
+      return { ok: true, migrated: false, file: target };
+    }
+  } catch (_) {}
+  const candidates = [].concat(Array.isArray(extraPaths) ? extraPaths : [], legacyAuthCandidates());
+  for (const src of candidates) {
+    try {
+      if (!src || src === target || !fs.existsSync(src)) continue;
+      const raw = fs.readFileSync(src, 'utf8');
+      if (!raw || raw.length < 2) continue;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.cookies)) continue;
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, raw, 'utf8');
+      AUTH_FILE = target;
+      return { ok: true, migrated: true, from: src, file: target, cookies: parsed.cookies.length };
+    } catch (_) {}
+  }
+  return { ok: false, file: target };
+}
 const DECIPHER_PY = path.join(RES_BASE, 'resources', 'decipher', 'decipher.py'); // 字体反混淆解密器（Python 子进程要读真实文件）
 const FONT_DIR = path.join(RES_BASE, 'fonts'); // 历史字体缓存（Python 子进程要读真实文件）
 const normUrl = (u) => (u || '').split('#')[0].replace(/\/+$/, '');
@@ -366,22 +410,41 @@ async function saveAuth() {
   try {
     const { browser, ctx } = await connect();
     const state = await ctx.storageState();
-    fs.writeFileSync(AUTH_FILE, JSON.stringify(state), 'utf8');
+    const payload = JSON.stringify(state);
+    let target = isAsarPath(AUTH_FILE) ? userDataAuthFile() : AUTH_FILE;
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    try {
+      fs.writeFileSync(target, payload, 'utf8');
+    } catch (e) {
+      // asar 只读 / 安装目录无写权限时自动回退到 userData，绝不让「记住登录」失败
+      const fallback = userDataAuthFile();
+      if (fallback !== target && /ENOENT|EACCES|EPERM|EROFS/.test(e.message || '')) {
+        fs.mkdirSync(path.dirname(fallback), { recursive: true });
+        fs.writeFileSync(fallback, payload, 'utf8');
+        target = fallback;
+      } else throw e;
+    }
+    AUTH_FILE = target;
     await browser.close().catch(() => {});
-    return { ok: true, cookies: (state.cookies || []).length, file: AUTH_FILE };
+    return { ok: true, cookies: (state.cookies || []).length, file: target };
   } catch (e) { return { ok: false, error: e.message }; }
 }
 
 /** 把已保存的登录态注入当前浏览器 context */
 async function restoreAuth() {
   try {
-    if (!fs.existsSync(AUTH_FILE)) return { ok: false, error: '尚无已保存的登录态' };
-    const state = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
+    let file = AUTH_FILE;
+    if (!fs.existsSync(file)) {
+      const m = migrateLegacyAuth();
+      if (m.ok) file = m.file;
+    }
+    if (!fs.existsSync(file)) return { ok: false, error: '尚无已保存的登录态' };
+    const state = JSON.parse(fs.readFileSync(file, 'utf8'));
     const { browser, ctx } = await connect();
     const cookies = (state.cookies || []).filter((c) => /chaoxing\.com$/.test(c.domain));
     if (cookies.length) await ctx.addCookies(cookies);
     await browser.close().catch(() => {});
-    return { ok: true, cookies: cookies.length };
+    return { ok: true, cookies: cookies.length, file };
   } catch (e) { return { ok: false, error: e.message }; }
 }
 
@@ -751,7 +814,11 @@ async function checkStatus() {
   const { browser, ctx } = await connect();
   let offDialog = () => {};
   try {
-    const page = ctx.pages().find((p) => /chaoxing|dowork|doHomeWorkNew|\/work\/|studentstudy/.test(p.url())) || ctx.pages()[ctx.pages().length - 1];
+    // 优先挑已登录的chaoxing页，避免后台登录页 / 过期标签挡住扫码成功判定
+    const pages = ctx.pages();
+    const page = pages.find((p) => /chaoxing|dowork|doHomeWorkNew|\/work\/|studentstudy/.test(p.url()) && !/passport|fanyalogin|\/login/i.test(p.url()))
+      || pages.find((p) => /chaoxing|dowork|doHomeWorkNew|\/work\/|studentstudy/.test(p.url()))
+      || pages[pages.length - 1];
     if (!page) return { loggedIn: false, message: 'Edge 中没有可用页面' };
     offDialog = silenceDialogs(page);
     const info = await page.evaluate((s) => {
@@ -772,7 +839,11 @@ async function checkStatus() {
         info.byCookie = true;
       } catch (_) {}
     }
-    if (info.loggedIn) { await saveAuth(); info.authSaved = true; }
+    if (info.loggedIn) {
+      const saved = await saveAuth();
+      info.authSaved = !!saved.ok;
+      if (!saved.ok) info.authError = saved.error || '登录态保存失败';
+    }
     return info;
   } finally { offDialog(); await browser.close().catch(() => {}); }
 }
@@ -1558,4 +1629,4 @@ function toMarkdown(result, opts) {
   return L.join('\n');
 }
 
-module.exports = { pageLib, connect, newBackgroundPage, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, scanQuestionPayloads, scanEmbeddedPayloads, detectPayloadLabels, classifyPayload, PAYLOAD_CLASSES, readMycourseChapterTree, readStudentstudyCatalog, toMarkdown, collectAllFrames, framesQuestionCount, saveAuth, restoreAuth, huntTabsForQuestions, hasQuestionPayload, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, delayCfg, attachDelay, pythonBin: pyBin, CDP };
+module.exports = { pageLib, connect, newBackgroundPage, checkStatus, extractOne, extractBatch, listOpenPages, extractOpenPages, scanCatalogQuizzes, scanCatalogKnowledge, scanHomeworkExams, scanQuestionPayloads, scanEmbeddedPayloads, detectPayloadLabels, classifyPayload, PAYLOAD_CLASSES, readMycourseChapterTree, readStudentstudyCatalog, toMarkdown, collectAllFrames, framesQuestionCount, setAuthFile, authFile, migrateLegacyAuth, saveAuth, restoreAuth, huntTabsForQuestions, hasQuestionPayload, silenceDialogs, decipherMap, applyMapDeep, findCipherFont, findCipherFonts, chooseDecipherMap, garbledChars, readability, looksGarbled, delayCfg, attachDelay, pythonBin: pyBin, CDP };

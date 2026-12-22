@@ -27,7 +27,7 @@ app.whenReady().then(async () => {
 
     // 跳过首次条款，先验证主功能
     let p = finishLoad();
-    await js("localStorage.setItem('meow.termsAccepted.v1','1'); location.reload(); true");
+    await js("localStorage.setItem('meow.termsAccepted.v1','1'); localStorage.setItem('meow.termsAccepted.v1.1','1'); location.reload(); true");
     await p; await sleep(1800);
 
     const docs = await js(`(async () => {
@@ -95,7 +95,7 @@ app.whenReady().then(async () => {
 
     // 条款先读后签：清空签署状态重载，检查初始锁定与滚动解锁
     p = finishLoad();
-    await js("localStorage.removeItem('meow.termsAccepted.v1'); location.reload(); true");
+    await js("localStorage.removeItem('meow.termsAccepted.v1'); localStorage.removeItem('meow.termsAccepted.v1.1'); location.reload(); true");
     await p; await sleep(1600);
     const locked = await js(`({
       open: document.getElementById('termsOverlay').classList.contains('open'),
