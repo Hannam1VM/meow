@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "katex-offline-loaded": {
+      "ok": true,
+      "detail": null
+    },
+    "algorithm": {
+      "katexCount": 180,
+      "blockCount": 36,
+      "inlineCount": 144,
+      "errorCount": 0,
+      "hasRawDollar": false,
+      "hasRawFrac": false,
+      "imgCount": 4,
+      "brokenImg": []
+    },
+    "algorithm-renders-katex": {
+      "ok": true,
+      "detail": "{\"katexCount\":180,\"blockCount\":36,\"inlineCount\":144,\"errorCount\":0,\"hasRawDollar\":false,\"hasRawFrac\":false,\"imgCount\":4,\"brokenImg\":[]}"
+    },
+    "algorithm-no-raw-tex": {
+      "ok": true,
+      "detail": "{\"katexCount\":180,\"blockCount\":36,\"inlineCount\":144,\"errorCount\":0,\"hasRawDollar\":false,\"hasRawFrac\":false,\"imgCount\":4,\"brokenImg\":[]}"
+    },
+    "algorithm-images-inlined": {
+      "ok": true,
+      "detail": "{\"katexCount\":180,\"blockCount\":36,\"inlineCount\":144,\"errorCount\":0,\"hasRawDollar\":false,\"hasRawFrac\":false,\"imgCount\":4,\"brokenImg\":[]}"
+    },
+    "readme": {
+      "badges": 5,
+      "linkedBadges": 5,
+      "strayBracket": false,
+      "strayOpenBracket": false,
+      "logo": true
+    },
+    "readme-badges-clean": {
+      "ok": true,
+      "detail": "{\"badges\":5,\"linkedBadges\":5,\"strayBracket\":false,\"strayOpenBracket\":false,\"logo\":true}"
+    },
+    "readme-logo-rendered": {
+      "ok": true,
+      "detail": "{\"badges\":5,\"linkedBadges\":5,\"strayBracket\":false,\"strayOpenBracket\":false,\"logo\":true}"
+    },
+    "screenshotFormula": {
+      "katex": 1,
+      "err": 0,
+      "raw": false
+    },
+    "screenshot-formula-rendered": {
+      "ok": true,
+      "detail": "{\"katex\":1,\"err\":0,\"raw\":false}"
+    },
+    "codeMath": {
+      "code": 1,
+      "katex": 1,
+      "codeText": "$10"
+    },
+    "code-span-protected": {
+      "ok": true,
+      "detail": "{\"code\":1,\"katex\":1,\"codeText\":\"$10\"}"
+    },
+    "docSweep": {
+      "checked": 15,
+      "totalImg": 23,
+      "totalMath": 180,
+      "bad": []
+    },
+    "all-docs-clean": {
+      "ok": true,
+      "detail": "{\"checked\":15,\"totalImg\":23,\"totalMath\":180,\"bad\":[]}"
+    }
+  }
+}
