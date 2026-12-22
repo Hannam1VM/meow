@@ -1,6 +1,6 @@
 {
   "name": "meow",
-  "version": "1.2.1",
+  "version": "1.1.1-beta",
   "description": "MEOW · 学习通提取器（Mining & Extracting Online Work）—— 只读页面，批量提取题目与答案",
   "main": "main.js",
   "scripts": {
@@ -53,9 +53,18 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "MEOW-v${version}-Setup-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "MEOW-v${version}-点击即用-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,

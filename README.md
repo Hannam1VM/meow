@@ -8,13 +8,13 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.2.1 稳定版](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.1 beta](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
 
 </div>
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.2.1%20稳定版-brightgreen)](https://github.com/Hannam1VM/meow/releases/tag/v1.2.1)
+[![version](https://img.shields.io/badge/version-1.1.1--beta-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.1-beta)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
 [![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
@@ -56,9 +56,9 @@
 
 MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
 
-## 当前版本：v1.2.1（稳定版）
+## 当前版本：v1.1.1 beta（热修复发布）
 
-`v1.2.1` 为**稳定版**，代码位于 `main` 分支，本地发布标签为 `v1.2.1`（按轻量 Git Flow 规范在 `main` 上打 tag，暂未推送远端 / 未创建 GitHub Release）。
+`v1.1.1 beta` 为**热修复发布**：延续 v1.1 安装包线，并已集成 v1.2.0 / v1.2.1 的全部功能与修复。按轻量 Git Flow 规范从 `main` 拉 `hotfix/v1.1.1-beta`，双向合回 `main` 与 `develop`，在 `main` 上打 tag 并推送远端 Release。
 
 - 功能基线：v1.2.0 全局三原则（统一停止 / 最小等待 / 静默后台）、课程发现三步向导、玫瑰图 v16（黑瞳白高光）、三只像素猫进度条、六类对话框可拖出、独立「提取文件夹」。
 - v1.2.1 修复：课程发现 IPC（`M()` 修正）、按钮绑定、文件夹递归去重；详见文末更新日志。
@@ -69,7 +69,7 @@ MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自
 
 ## 快速安装
 
-支持 `Windows x64` 与 `Linux x64`。当前 v1.2.1 为源码稳定版（本地 tag），尚未产出对应安装包；如需安装包，可先使用 [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-beta) 中最近一次发布的 v1.1.0 beta：
+支持 `Windows x64` 与 `Linux x64`。v1.1.1 beta 提供**两种下载**：`Setup` 安装包与 `点击即用` 单文件 EXE。若系统安全策略拦截快捷方式创建，请下载 `点击即用` EXE，复制到桌面后双击即可，无需创建任何快捷方式。历史安装包： [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-beta) 中最近一次发布的 v1.1.0 beta：
 
 - Windows x64：[MEOW-v1.1.0-beta-Setup-x64.exe](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Setup-x64.exe)
 - Linux x64：[MEOW-v1.1.0-beta-Linux-x64.tar.gz](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Linux-x64.tar.gz)
@@ -126,7 +126,7 @@ macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](docs
 
 ## 分支说明（轻量 Git Flow）
 
-- `main` —— 稳定版（等同 master），始终可运行、可打包；发布用 tag（当前 `v1.2.1`）记录，不建 release 分支。
+- `main` —— 稳定版（等同 master），始终可运行、可打包；发布用 tag（当前 `v1.1.1-beta`）记录，不建 release 分支。
 - `develop` —— 集成分支，新功能从 `main`/`develop` 汇入，日常迭代基于它。
 - `feature/*` —— 从 `develop` 拉出、合回 `develop`；`hotfix/*` —— 从 `main` 拉出、同时合回 `main` 与 `develop`。
 - 历史分支 `config/settings`、`feature/i18n`、`feature/md-reader` 仅供追溯。完整规范见 [docs/开发规范-GitFlow.md](docs/开发规范-GitFlow.md)。
