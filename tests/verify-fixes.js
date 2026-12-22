@@ -3,9 +3,9 @@
 const path = require('path');
 const fs = require('fs');
 const { app, BrowserWindow } = require('electron');
-require('./main.js'); // 注册 IPC 与主窗口
+require('../main.js'); // 注册 IPC 与主窗口
 
-const OUT = path.join(__dirname, 'documentation', 'fixes-verify.json');
+const OUT = path.join(__dirname, 'results', 'fixes-verify.json');
 const result = { ok: false, errors: [], checks: {} };
 function check(name, cond, detail) {
   result.checks[name] = { ok: !!cond, detail: detail == null ? null : String(detail).slice(0, 300) };
@@ -33,7 +33,7 @@ app.whenReady().then(async () => {
     const docs = await js(`(async () => {
       const o = {};
       const md = await window.api.openDoc('manual');
-      o.manualOk = !!(md.ok && /data:image\\/png;base64/.test(md.viewContent || '') && !(md.viewContent || '').includes('](docs/screenshots/'));
+      o.manualOk = !!(md.ok && /data:image\\/png;base64/.test(md.viewContent || '') && !(md.viewContent || '').includes('](../screenshots/'));
       o.manualImgCount = ((md.viewContent || '').match(/data:image\\/png;base64/g) || []).length;
       const rd = await window.api.openDoc('readme');
       const html = window.__mdview.render(rd.viewContent || '');
@@ -133,7 +133,7 @@ app.whenReady().then(async () => {
     check('setup-wizard', setup.steps === 3 && setup.pyBtn >= 2 && setup.recheck && setup.t.length > 0 && setup.t !== 'setup.step.py', JSON.stringify(setup));
 
     // 全量含题 payload 扫描体系
-    const core = require(path.join(__dirname, 'core.js'));
+    const core = require(path.resolve(__dirname, '..', 'core.js'));
     const types = (core.PAYLOAD_CLASSES || []).map((c) => c.type);
     const needed = ['quiz', 'summary', 'practice', 'homework', 'exam', 'example', 'activity', 'bank'];
     const cls = [
@@ -142,13 +142,13 @@ app.whenReady().then(async () => {
       core.classifyPayload('随堂练习', '').type,
       core.classifyPayload('', 'https://mooc1.chaoxing.com/exam-ans/mooc2/exam/exam-list').type,
     ];
-    const planSrc = fs.readFileSync(path.join(__dirname, 'modules', 'catalog', 'catalog-discovery.js'), 'utf8');
+    const planSrc = fs.readFileSync(path.resolve(__dirname, '..', 'modules', 'catalog', 'catalog-discovery.js'), 'utf8');
     const payloadCheck = {
       types,
       cls,
       aggregator: typeof core.scanQuestionPayloads === 'function' && typeof core.scanEmbeddedPayloads === 'function',
       planWired: planSrc.includes('scanQuestionPayloads'),
-      modeSplit: fs.readFileSync(path.join(__dirname, 'main.js'), 'utf8').includes("opts.source === 'catalog'"),
+      modeSplit: fs.readFileSync(path.resolve(__dirname, '..', 'main.js'), 'utf8').includes("opts.source === 'catalog'"),
     };
     result.checks.payloadScan = payloadCheck;
     check('payload-taxonomy', needed.every((t) => types.includes(t)), JSON.stringify(types));

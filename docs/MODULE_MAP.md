@@ -9,12 +9,16 @@
 
 ```
 chaoxing-desktop/
-├─ main.js / preload.js / main-i18n.js   # 主进程（Agent: main-agent）
-├─ core.js / decipher.py                  # 提取核心（Agent: core-agent）
+├─ main.js / preload.js / main-i18n.js   # 主进程入口（Agent: main-agent，保持在根目录）
+├─ core.js / delay-model.js               # 提取核心与延宕模型（Agent: core-agent）
 ├─ i18n.js                                # 多语言数据（Agent: i18n-agent）
 ├─ index.html                             # 仅做"挂载点 + script/src/link 引入"（见 §4 集成约定）
 ├─ config/                                # 默认配置
-├─ modules/                               # ===== 新增：模块化功能区 =====
+├─ resources/decipher/                    # decipher.py / ref_chars.json（运行时解密资源，Python 子进程可读）
+├─ scripts/                               # 构建/截图/图表脚本（不参与运行时）
+├─ tests/                                 # 端到端验证脚本；tests/results/ 存验证产物
+├─ docs/                                  # 功能说明、合规文档、开发规范
+├─ modules/                               # ===== 模块化功能区 =====
 │  ├─ i18n/                               # 模块多语言包（Agent: i18n-agent，每模块一份，8 语言全覆盖）
 │  │  ├─ detection.i18n.js                #   侦测面板：轴名/判定/预设/链说明
 │  │  ├─ auth.i18n.js                     #   扫码登录：二维码/换码/成功弹窗
@@ -58,9 +62,10 @@ chaoxing-desktop/
 │     ├─ animations/pixel-cats.js         #   绿/白/黑三只黄瞳像素猫，不同速率蹦跳直到提取完成
 │     ├─ animations/rose.css              #   双层软体呼吸光晕(4.2s)+心跳双峰光晕(1.08s)/拖拽反馈
 │     ├─ icons/{sprite.svg,icons.js}      #   SVG 图标资产
-│     └─ docs/modules/rose-活体运动公式.md  #   心跳/呼吸参数公式与双层结构说明
+│     └─ theme/lucian-tokens.css          #   Lucian 设计令牌（未被界面直接引用，供设计稿复用）
 ├─ docs/modules/                          # 各模块的详细设计文档
-└─ MODULE_MAP.md                          # 本文档（根目录副本）
+├─ docs/功能说明/                         # 19 份分类功能说明（软件内说明菜单读取）
+└─ docs/MODULE_MAP.md                     # 本文档（docs 目录）
 ```
 
 ---
@@ -73,7 +78,7 @@ chaoxing-desktop/
 | **rose-agent** | `modules/rose/rose-chart.js` | `window.RoseChart.create(el,{axes,onChange,colors})` 及实例方法 `setValues/getValues/pulse/rotate/getVertexScreens/getVitals/destroy`；`canvas` 属性 | 轴的 key 语义、panel.js |
 | **detection-agent** | `modules/detection/*.js`（除 delay-model.js 算法源） | `window.MarkovTemporal`、`window.AntiScriptDetector` 的导出函数签名；`panel.js` 的 `AXES` | 美术资产、玫瑰图内部 |
 | **auth-agent** | `modules/auth/**`（qr-login.js / qr-panel.js / qr-panel.css） | `window.QrPanel.init/start/stop/isOpen/showSuccess/closeSuccess/simulateSuccess/getLastAuth`；IPC `qr-login-fetch`；`window.api.qrFetch/saveAuth/status` | core.js、其它模块、index.html 挂载区 |
-| **core-agent** | `core.js`、`decipher.py`、`config/` | `core` 的 module.exports 接口 | modules/、index.html 挂载区 |
+| **core-agent** | `core.js`、`delay-model.js`、`resources/decipher/`、`config/` | `core` 的 module.exports 接口 | modules/、index.html 挂载区 |
 | **main-agent** | `main.js`、`preload.js`、`main-i18n.js` | IPC channel 名、contextBridge API | 渲染层模块 |
 | **i18n-agent** | `i18n.js`、`main-i18n.js`、`modules/i18n/*.i18n.js` | `window.__i18n` 接口（`t/setLang/apply/on/addPack`）、`data-i18n`/`data-i18n-tip`/`data-i18n-alt` key | 其他 |
 | **integrator**（协调者） | `index.html` 的挂载点/script 区、`package.json` | 只在 §4 标注的区域增删 | 模块内部实现 |

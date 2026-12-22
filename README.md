@@ -8,7 +8,7 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.0 alpha 先锋版](版本说明.md) | 算法说明：[7/6 定理与论文图表](算法说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.0 alpha 先锋版](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
 
 </div>
 
@@ -32,7 +32,7 @@
 6. **后台静默:** 标签在后台打开提取，不打断你正在做的事，完成时有桌面通知。
 7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
 8. **结果归位:** 按课程例题 / 作业 / 考试分类写入 `bin/`，不覆盖项目源码。
-9. **模型驱动延宕:** 统一预测模型按角色/系统参数采样 CDP 操作延宕，总体时间严格控制在基线的 7/6 内；[算法说明](算法说明.md)附论文格式图表与严谨性论证。
+9. **模型驱动延宕:** 统一预测模型按角色/系统参数采样 CDP 操作延宕，总体时间严格控制在基线的 7/6 内；[算法说明](docs/算法说明.md)附论文格式图表与严谨性论证。
 
 ## 首次使用须知（重要）
 
@@ -52,6 +52,7 @@
 - [模块联动关系](docs/功能说明/17-模块联动关系.md) — 与事件模块的连接与端到端检查
 
 > 全部 19 份功能文档见 `docs/功能说明/`，软件内「左下角说明文档 → 功能说明」菜单同步可打开。
+> 参与迭代与热修复见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [开发规范 · 轻量 Git Flow](docs/开发规范-GitFlow.md)（双长期分支、feature/hotfix、tag 代替 release 分支）。
 
 MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
 
@@ -80,7 +81,7 @@ tar -xzf MEOW-v1.1.0-beta-Linux-x64.tar.gz
 cd meow-linux-x64 && chmod +x meow && ./meow
 ```
 
-macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](版本说明.md)。更详细的引导见[安装说明](docs/01-安装说明.md)。
+macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](docs/版本说明.md)。更详细的引导见[安装说明](docs/01-安装说明.md)。
 
 ## 界面与交互
 
@@ -106,24 +107,26 @@ macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](版�
 
 | 路径 | 类别 | 说明 |
 | --- | --- | --- |
-| `main.js` / `preload.js` | 主进程 | Electron 窗口、IPC、更新与 MD 读写 |
-| `core.js` | 核心 | CDP 接管 Edge、扫描提取、字体解密 |
-| `index.html` | 界面 | IDE 风格 UI、滑块、MD 阅读器、浮动面板 |
-| `i18n.js` / `main-i18n.js` | 国际化 | 八语言界面与日志 |
+| `main.js` / `preload.js` | 入口 | Electron 窗口、IPC、安全桥接（根目录为运行时入口，不移动） |
+| `core.js` / `delay-model.js` | 核心 | CDP 接管 Edge、扫描提取、延宕模型；字体解密器在 `resources/decipher/` |
+| `index.html` / `i18n.js` / `main-i18n.js` | 界面 | IDE 风格 UI、八语言界面与日志 |
 | `md-render.js` / `md-view.js` | 渲染 | 结果生成与 Markdown 阅读 |
+| `modules/` | 业务模块 | auth / catalog / detection / font / rose / shared / i18n / logs / assets，按业务高聚合 |
 | `config/` | 配置 | 默认配置、语言清单、更新参数 |
-| `docs/` | 文档 | 多语言安装与使用说明 |
-| `fonts/` | 资源 | 字体解密数据与缓存映射 |
-| `releases/` | 安装包 | Windows 与 Linux 安装包 |
-| `scripts/` | 脚本 | 图标生成等构建脚本 |
+| `resources/decipher/` | 运行时资源 | decipher.py、ref_chars.json、字体样本映射（不入库样本） |
+| `fonts/` | 运行时资源 | 字体缓存与映射（运行时生成，部分入库） |
+| `scripts/` | 开发脚本 | 构建 / 截图 / 图表生成脚本，不含运行时代码 |
+| `tests/` | 验证 | verify-*.js 端到端脚本；`tests/results/` 存放验证产物 |
+| `docs/` | 文档 | 功能说明、实机手册、用户条款、安全审查、开发规范 |
+| `releases/` | 安装包 | Windows 与 Linux 安装包（只在 Release 分发） |
 | `splash.html` / `app.png` / `app.ico` | 资源 | 启动页与图标 |
 
-## 分支说明
+## 分支说明（轻量 Git Flow）
 
-- `main` —— 主分支，完整可运行代码。
-- `config/settings` —— 配置与设置相关（主题 / 语言 / 等待挡位 / 更新）。
-- `feature/i18n` —— 多语言模块。
-- `feature/md-reader` —— MD 阅读编辑器与拖拽打开。
+- `main` —— 稳定版（等同 master），始终可运行、可打包；发布用 tag（`v1.1.0-alpha`）记录，不建 release 分支。
+- `develop` —— 集成分支，新功能从 `main`/`develop` 汇入，日常迭代基于它。
+- `feature/*` —— 从 `develop` 拉出、合回 `develop`；`hotfix/*` —— 从 `main` 拉出、同时合回 `main` 与 `develop`。
+- 历史分支 `config/settings`、`feature/i18n`、`feature/md-reader` 仅供追溯。完整规范见 [docs/开发规范-GitFlow.md](docs/开发规范-GitFlow.md)。
 
 ## 技术栈
 

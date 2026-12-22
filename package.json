@@ -9,7 +9,8 @@
     "dist:win": "electron-builder --win",
     "dist:linux": "electron-builder --linux",
     "dist:mac": "electron-builder --mac",
-    "test": "node _test_core.js"
+    "test": "node _test_core.js",
+    "verify:fixes": "electron tests/verify-fixes.js"
   },
   "build": {
     "appId": "com.workbuddy.meow",
@@ -24,19 +25,8 @@
       "core.js",
       "delay-model.js",
       "modules/**/*",
-      "MODULE_MAP.md",
       "config/defaults.json",
-      "算法说明.md",
-      "算法说明-含图表.html",
-      "审美UI设计.md",
-      "审美UI设计-含效果图.html",
-      "docs/figures/*.png",
-      "docs/figures/*.pdf",
-      "docs/figures/*.svg",
-      "docs/screenshots/*.png",
-      "docs/screenshots/manifest.json",
-      "docs/*.md",
-      "docs/modules/*.md",
+      "docs/**/*",
       "README.md",
       "index.html",
       "md-render.js",
@@ -46,16 +36,12 @@
       "splash.html",
       "app.png",
       "app.ico",
-      "decipher.py",
-      "ref_bits.npy",
-      "ref_chars.json",
+      "resources/decipher/**/*",
       "fonts/**/*",
       "node_modules/**/*"
     ],
     "asarUnpack": [
-      "decipher.py",
-      "ref_bits.npy",
-      "ref_chars.json",
+      "resources/decipher/**/*",
       "fonts/**/*"
     ],
     "win": {

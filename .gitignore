@@ -26,6 +26,10 @@ meow-toolbar.png
 # 工具（gh CLI 等，不入库）
 .tools/
 
+# Python 缓存
+__pycache__/
+*.pyc
+
 # 系统
 .DS_Store
 Thumbs.db

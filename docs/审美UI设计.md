@@ -88,14 +88,14 @@ button:active { transform: translateY(0) scale(.96); }
 
 | 语言 | 实机截图 |
 | --- | --- |
-| 简体中文 | ![简体中文界面](docs/screenshots/ui-zh-CN.png) |
-| 繁體中文 | ![繁體中文介面](docs/screenshots/ui-zh-TW.png) |
-| English | ![English UI](docs/screenshots/ui-en.png) |
-| 日本語 | ![日本語 UI](docs/screenshots/ui-ja.png) |
-| 한국어 | ![한국어 UI](docs/screenshots/ui-ko.png) |
-| Français | ![Interface Français](docs/screenshots/ui-fr.png) |
-| Deutsch | ![Deutsche Oberfläche](docs/screenshots/ui-de.png) |
-| Español | ![Interfaz Español](docs/screenshots/ui-es.png) |
+| 简体中文 | ![简体中文界面](screenshots/ui-zh-CN.png) |
+| 繁體中文 | ![繁體中文介面](screenshots/ui-zh-TW.png) |
+| English | ![English UI](screenshots/ui-en.png) |
+| 日本語 | ![日本語 UI](screenshots/ui-ja.png) |
+| 한국어 | ![한국어 UI](screenshots/ui-ko.png) |
+| Français | ![Interface Français](screenshots/ui-fr.png) |
+| Deutsch | ![Deutsche Oberfläche](screenshots/ui-de.png) |
+| Español | ![Interfaz Español](screenshots/ui-es.png) |
 
 **从效果图可验证的设计约束**：
 - 三色体系在八语下完全一致：主绿仅出现在激活项、图标与 CTA，黑底白字承担全部信息层级；

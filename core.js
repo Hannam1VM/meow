@@ -63,7 +63,7 @@ const CDP = process.env.CX_CDP || 'http://127.0.0.1:9222';
 // 这些资源在 build.asarUnpack 中解包到 app.asar.unpacked，需把路径重定向过去。
 const RES_BASE = __dirname.replace(/app\.asar([\\/]|$)/, 'app.asar.unpacked$1');
 const AUTH_FILE = path.join(__dirname, '.cx-auth.json'); // 登录态：Electron 内 fs 可透明读写 asar 内文件
-const DECIPHER_PY = path.join(RES_BASE, 'decipher.py'); // 字体反混淆解密器（Python 子进程要读真实文件）
+const DECIPHER_PY = path.join(RES_BASE, 'resources', 'decipher', 'decipher.py'); // 字体反混淆解密器（Python 子进程要读真实文件）
 const FONT_DIR = path.join(RES_BASE, 'fonts'); // 历史字体缓存（Python 子进程要读真实文件）
 const normUrl = (u) => (u || '').split('#')[0].replace(/\/+$/, '');
 function urlMatch(a, b) { const x = normUrl(a), y = normUrl(b); return x === y || x.includes(y) || y.includes(x); }

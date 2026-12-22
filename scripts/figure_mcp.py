@@ -12,7 +12,7 @@ import sys
 
 from fastmcp import FastMCP
 
-WORKSPACE = Path(__file__).resolve().parent.parent
+WORKSPACE = Path(__file__).resolve().parent.parent.parent
 NATURE_ASSETS = Path("C:/Users/17778/.workbuddy/skills/nature-figure-production/assets")
 sys.path.insert(0, str(NATURE_ASSETS))
 
@@ -23,7 +23,7 @@ mcp = FastMCP("nature-figure-craft")
 def redraw_figures() -> str:
     """由 verify-results.json 按 Nature 终稿规格重绘 Figure 1–4，输出 PNG/PDF/SVG。"""
     import subprocess
-    script = WORKSPACE / "figures_nature.py"
+    script = WORKSPACE / "scripts" / "figures_nature.py"
     if not script.exists():
         return f"错误：找不到 {script}"
     r = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)

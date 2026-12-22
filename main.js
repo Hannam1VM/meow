@@ -704,10 +704,10 @@ ipcMain.handle('open-doc', async (event, key) => {
   const MAP = {
     readme: 'README.md',
     params: path.join('docs', '参数说明.md'),
-    aesthetic: '审美UI设计.md',
+    aesthetic: path.join('docs', '审美UI设计.md'),
     index: path.join('docs', '说明索引.md'),
-    module: 'MODULE_MAP.md',
-    algorithm: '算法说明.md',
+    module: path.join('docs', 'MODULE_MAP.md'),
+    algorithm: path.join('docs', '算法说明.md'),
     flow: path.join('docs', 'modules', '业务流程与字体解密.md'),
     rose: path.join('docs', 'modules', 'rose-活体运动公式.md'),
     planning: path.join('docs', '软件企划.md'),

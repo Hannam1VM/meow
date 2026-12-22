@@ -1,0 +1,36 @@
+name: check
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+jobs:
+  static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: JS 语法检查
+        shell: bash
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            node -c "$f" || fail=1
+          done < <(find . -name '*.js' -not -path './node_modules/*' -not -path './.git/*')
+          exit $fail
+      - name: README 本地链接检查
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const s = fs.readFileSync("README.md", "utf8");
+            const links = [...s.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1])
+              .filter(x => !/^(https?:|#|mailto:)/.test(x));
+            const bad = [...new Set(links)].filter(x => !fs.existsSync(decodeURIComponent(x.split("#")[0])));
+            if (bad.length) { console.error("断链:", bad); process.exit(1); }
+            console.log("本地链接:", new Set(links).size, "全部有效");
+          '

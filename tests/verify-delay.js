@@ -5,8 +5,8 @@
  */
 const fs = require('fs');
 const path = require('path');
-const M = require('./delay-model');
-const { generateFigures } = require('./make-paper-figures');
+const M = require('../delay-model');
+const { generateFigures } = require('../scripts/make-paper-figures');
 const { CFG, mulberry32, ROLES, roleTimeMult, eventTime, sampleSysParams,
         Heartbeat, DelayInjector, wrapPageBudget } = M;
 
@@ -112,10 +112,10 @@ async function main() {
   }
 
   // ---- 导出数据 + 论文格式图表 ----
-  const jsonPath = path.join(__dirname, 'verify-results.json');
+  const jsonPath = path.join(__dirname, 'results', 'verify-results.json');
   fs.writeFileSync(jsonPath, JSON.stringify(results, null, 2), 'utf8');
   console.log(`\n[6] 实跑数据已导出: ${jsonPath}`);
-  const figs = generateFigures(results, path.join(__dirname, 'docs', 'figures'));
+  const figs = generateFigures(results, path.resolve(__dirname, '..', 'docs', 'figures'));
   figs.forEach((f) => console.log('  论文图表:', path.basename(f)));
 
   console.log('\n' + '='.repeat(78));

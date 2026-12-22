@@ -15,8 +15,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-DATA = json.loads((HERE / "verify-results.json").read_text(encoding="utf-8"))
-OUT = HERE / "docs" / "figures"
+WORKSPACE = HERE.parent
+DATA = json.loads((WORKSPACE / "tests" / "results" / "verify-results.json").read_text(encoding="utf-8"))
+OUT = WORKSPACE / "docs" / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
 # ---- Nature 规格 ----

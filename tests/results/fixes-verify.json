@@ -45,19 +45,19 @@
       "detail": "{\"float\":false,\"home\":true,\"stubOff\":true}"
     },
     "language": {
-      "log": "23:04:52  界面语言已切换为 zh-CN，上方历史日志保留原语言。",
+      "log": "12:47:57  界面语言已切换为 zh-CN，上方历史日志保留原语言。",
       "tip": "操作间隔的波动幅度：越规律越像脚本，CV 越低越易被判定",
       "times": [
-        "23:04:52"
+        "12:47:57"
       ]
     },
     "detlog-language-reset": {
       "ok": true,
-      "detail": "23:04:52  界面语言已切换为 zh-CN，上方历史日志保留原语言。"
+      "detail": "12:47:57  界面语言已切换为 zh-CN，上方历史日志保留原语言。"
     },
     "detlog-time-format": {
       "ok": true,
-      "detail": "[\"23:04:52\"]"
+      "detail": "[\"12:47:57\"]"
     },
     "legend-tip-localized": {
       "ok": true,

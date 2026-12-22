@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { app, BrowserWindow } = require('electron');
 
-const OUT = path.join(__dirname, 'documentation', 'v15-verify.json');
+const OUT = path.join(__dirname, 'results', 'v15-verify.json');
 const result = { ok: false, errors: [], checks: {} };
 
 function check(name, cond, detail) {
@@ -15,7 +15,7 @@ function check(name, cond, detail) {
 app.whenReady().then(async () => {
   const win = new BrowserWindow({
     width: 1320, height: 860, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, webSecurity: false },
+    webPreferences: { preload: path.resolve(__dirname, '..', 'preload.js'), contextIsolation: true, nodeIntegration: false, webSecurity: false },
   });
   const consoleErrors = [];
   win.webContents.on('console-message', (e, level, msg) => { if (level >= 2) consoleErrors.push(String(msg)); });
@@ -83,6 +83,6 @@ app.whenReady().then(async () => {
     console.log(JSON.stringify(result, null, 2));
     app.exit(result.ok ? 0 : 1);
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
+  win.loadFile(path.resolve(__dirname, '..', 'index.html'));
 });
 setTimeout(() => { result.errors.push('timeout'); try { fs.writeFileSync(OUT, JSON.stringify(result, null, 2)); } catch (_) {} console.error('TIMEOUT', JSON.stringify(result)); app.exit(2); }, 20000);

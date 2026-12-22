@@ -2,9 +2,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const ROOT = __dirname;
-const md = fs.readFileSync(path.join(ROOT, '审美UI设计.md'), 'utf8');
-const out = md.replace(/!\[([^\]]*)\]\(docs\/screenshots\/([^)]+)\)/g, (m, alt, file) => {
+const ROOT = path.resolve(__dirname, '..');
+const md = fs.readFileSync(path.join(ROOT, 'docs', '审美UI设计.md'), 'utf8');
+const out = md.replace(/!\[([^\]]*)\]\((?:docs\/)?screenshots\/([^)]+)\)/g, (m, alt, file) => {
   const b64 = fs.readFileSync(path.join(ROOT, 'docs/screenshots', file)).toString('base64');
   return `<img alt="${alt}" src="data:image/png;base64,${b64}" style="max-width:100%;border:1px solid #ddd;border-radius:4px"/>`;
 });
@@ -43,6 +43,6 @@ while (i < lines.length) {
   html += `<p>${esc(l)}</p>`; i++;
 }
 html += '</body></html>';
-const dest = path.join(ROOT, '审美UI设计-含效果图.html');
+const dest = path.join(ROOT, 'docs', '审美UI设计-含效果图.html');
 fs.writeFileSync(dest, html, 'utf8');
 console.log('生成:', dest, '字节=', Buffer.byteLength(html), '截图数=', (html.match(/data:image\/png/g) || []).length);

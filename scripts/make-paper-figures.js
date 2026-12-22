@@ -155,8 +155,8 @@ function generateFigures(data, outDir) {
 module.exports = { generateFigures };
 
 if (require.main === module) {
-  const dataPath = process.argv[2] || path.join(__dirname, 'verify-results.json');
-  const outDir = process.argv[3] || path.join(__dirname, 'docs', 'figures');
+  const dataPath = process.argv[2] || path.resolve(__dirname, '..', 'tests', 'results', 'verify-results.json');
+  const outDir = process.argv[3] || path.resolve(__dirname, '..', 'docs', 'figures');
   generateFigures(JSON.parse(fs.readFileSync(dataPath, 'utf8')), outDir)
     .forEach((f) => console.log('生成图表:', f));
 }

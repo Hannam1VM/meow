@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 
-const OUT = path.resolve(__dirname, 'docs/screenshots');
+const OUT = path.resolve(__dirname, '..', 'docs', 'screenshots');
 const CDP = process.env.MEOW_CDP || 'http://127.0.0.1:9222';
 const LANGS = [
   { code: 'zh-CN', name: '简体中文' },
