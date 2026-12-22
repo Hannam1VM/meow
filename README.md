@@ -8,13 +8,13 @@
 
 <div align="center">
 
-项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.2 beta](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.3 beta](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
 
 </div>
 
 <div align="center">
 
-[![version](https://img.shields.io/badge/version-1.1.2--beta-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.2-beta)
+[![version](https://img.shields.io/badge/version-1.1.3--beta-orange)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.3-beta)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
 [![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
 [![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
@@ -56,7 +56,9 @@
 
 MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
 
-## 当前版本：v1.1.2 beta（热修复发布）
+## 当前版本：v1.1.3 beta（热修复发布）
+
+`v1.1.3 beta` 修复了桌面与安装包图标仍为 Electron 默认图标的问题：通过 `afterPack` 钩子调用 `rcedit` 把 README 中的美少女头像 `app.ico` 真正嵌入 `MEOW.exe`、安装包与便携版；同时把「已实时保存」日志改为显示真实提取文件夹路径，清理全部遗留 `bin/` 文案。
 
 `v1.1.2 beta` 修复了打包版三处关键回归：登录态不再写入只读 `app.asar`（改存 `%APPDATA%\meow\.cx-auth.json` 并自动迁移旧文件）、首次扫码二维码所属后台标签保持存活、首次启动 Edge 默认无头静默并等待登录页就绪；条款升级 v1.1，需重新阅读并签署后启用核心功能。
 
