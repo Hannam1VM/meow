@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "errors": [],
+  "checks": {
+    "storage-info-ok": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"dir\":\"C:\\\\Users\\\\17778\\\\Documents\\\\MEOW-提取\",\"defaultDir\":\"C:\\\\Users\\\\17778\\\\Documents\\\\MEOW-提取\",\"isDefault\":false,\"binDir\":\"C:\\\\Users\\\\17778\\\\Desktop\\\\meow\\\\源码工程\\\\chaoxing-desktop\\\\node_modules\\\\electron\\\\dist\\\\bin\",\"appDir\":\"C:\\\\Users\\\\17778\\\\Desktop\\\\meow\\\\源码工程\\\\chaoxing-desktop\\\\node_"
+    },
+    "set-extract-dir": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"dir\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Local\\\\Temp\\\\meow-extract-F1XbIq\"}"
+    },
+    "log-shows-real-dir": {
+      "ok": true,
+      "detail": "20:09:34  已实时保存 1 → C:\\Users\\17778\\AppData\\Local\\Temp\\meow-extract-F1XbIq（手动导出）"
+    },
+    "log-no-hardcoded-bin": {
+      "ok": true,
+      "detail": "[\"20:09:34  已实时保存 1 → C:\\\\Users\\\\17778\\\\AppData\\\\Local\\\\Temp\\\\meow-extract-F1XbIq（手动导出）\"]"
+    },
+    "files-written-to-configured-dir": {
+      "ok": true,
+      "detail": "[\"C:\\\\Users\\\\17778\\\\AppData\\\\Local\\\\Temp\\\\meow-extract-F1XbIq\\\\章节测试\\\\01_路径验证题.md\"]"
+    },
+    "open-bin-uses-extract-dir": {
+      "ok": true,
+      "detail": "{\"ok\":true,\"filePath\":\"C:\\\\Users\\\\17778\\\\AppData\\\\Local\\\\Temp\\\\meow-extract-F1XbIq\"}"
+    }
+  }
+}

@@ -882,7 +882,7 @@
         <input type="number" id="setWait" min="1000" max="60000" step="500" style="width:84px">
       </div>
       <div class="set-row" style="display:block">
-        <div class="label" style="margin-bottom:6px"><div class="t" data-i18n="set.extractDir">提取文件夹</div><div class="d" data-i18n="set.extractDir.d">提取结果保存位置（首次安装为默认目录，可自定义）。产品不再写入 bin/。</div></div>
+        <div class="label" style="margin-bottom:6px"><div class="t" data-i18n="set.extractDir">提取文件夹</div><div class="d" data-i18n="set.extractDir.d">提取结果保存位置（首次安装为默认目录，可自定义）。不会写入软件目录。</div></div>
         <div style="display:flex;gap:6px;align-items:center">
           <input id="setExtractDir" class="set-sel" style="flex:1;min-width:0" data-i18n-ph="set.extractDir.ph" placeholder="文档/MEOW-提取">
           <button id="btnPickExtractDir" data-i18n="set.extractDir.browse">选择文件夹</button>
@@ -971,8 +971,8 @@
   <div class="settings">
     <div class="sh"><svg class="ic lg" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i18n="uninstall.title">卸载 MEOW</span><span class="spacer"></span><button class="ico-btn" id="btnCloseUninstall" data-i18n-tip="settings.close">×</button></div>
     <div class="sb">
-      <div class="set-row"><div class="label"><div class="t" data-i18n="uninstall.title">卸载 MEOW</div><div class="d" data-i18n="uninstall.desc">MEOW 为绿色软件，卸载不会删除 bin/ 里的提取结果。</div></div></div>
-      <div class="set-row"><div class="label"><div class="d" data-i18n="uninstall.step1">1. 关闭 MEOW 后删除软件目录即可完成卸载。</div><div class="d" data-i18n="uninstall.step2">2. bin/ 里的提取结果保存在软件目录下，建议先备份。</div><div class="d" data-i18n="uninstall.step3">3. 登录态与设置保存在用户数据目录，可单独清除。</div></div></div>
+      <div class="set-row"><div class="label"><div class="t" data-i18n="uninstall.title">卸载 MEOW</div><div class="d" data-i18n="uninstall.desc">MEOW 为绿色软件，卸载不会删除提取文件夹里的结果。</div></div></div>
+      <div class="set-row"><div class="label"><div class="d" data-i18n="uninstall.step1">1. 关闭 MEOW 后删除软件目录即可完成卸载。</div><div class="d" data-i18n="uninstall.step2">2. 提取结果保存在你配置的提取文件夹中，建议先备份。</div><div class="d" data-i18n="uninstall.step3">3. 登录态与设置保存在用户数据目录，可单独清除。</div></div></div>
       <div class="set-row"><div class="label"><div class="t" data-i18n="env.appdir">软件目录</div><div class="d" id="uninstallDir">—</div><div class="d" id="uninstallBin">—</div></div></div>
     </div>
     <div class="sf">
@@ -990,7 +990,7 @@
   <div class="exit-card" role="dialog" aria-modal="true">
     <div class="exit-mark"><img src="app.png" alt="MEOW"></div>
     <h2 data-i18n="exit.title">确定要退出 MEOW 吗？</h2>
-    <p data-i18n-html="exit.body">正在进行的提取会中断；已保存到 bin/ 的结果不会丢失。</p>
+    <p data-i18n-html="exit.body">正在进行的提取会中断；已保存到提取文件夹的结果不会丢失。</p>
     <div class="exit-actions"><button class="exit-stay" id="exitStay" data-i18n="exit.stay">再等等</button><button class="exit-yes" id="exitYes" data-i18n="exit.yes">确认退出</button></div>
   </div>
 </div>
@@ -1559,8 +1559,11 @@ async function saveNow(label) {
   const list = shownResults(); if (!list.length) return;
   const files = list.map(r => ({ kind: r.kind, ext: 'md', name: fileName(r), content: fileMd(r) }));
   const res = await window.api.saveToBin(files);
-  if (res && res.ok) log(T('log.binSummary.template', { count: res.count, label: label || '' }), 'ok');
-  else if (res && res.error) log(T('log.saveFail') + res.error, 'err');
+  if (res && res.ok) {
+    let dir = res.filePath || '';
+    if (!dir && window.api.storageInfo) { try { dir = (await window.api.storageInfo()).dir || ''; } catch (_) {} }
+    log(T('log.binSummary.template', { count: res.count, label: label || '', dir }), 'ok');
+  } else if (res && res.error) log(T('log.saveFail') + res.error, 'err');
 }
 async function runScan() {
   if (running) return;
@@ -1806,8 +1809,12 @@ async function refreshEnv() {
   $('envAppDir').textContent = info.appDir || '';
 }
 function refreshUninstall() {
-  Promise.all([window.api.envInfo().catch(() => null), window.api.openBin ? Promise.resolve(null) : Promise.resolve(null)]).then(([info]) => {
-    if (info && info.ok) { $('uninstallDir').textContent = info.appDir || ''; $('uninstallBin').textContent = (info.binDir || '') + ' （bin/ 不会被删除）'; }
+  Promise.all([window.api.envInfo().catch(() => null), window.api.storageInfo().catch(() => null)]).then(([info, st]) => {
+    if (info && info.ok) {
+      $('uninstallDir').textContent = info.appDir || '';
+      const extractDir = (st && st.dir) || info.extractDir || '';
+      $('uninstallBin').textContent = extractDir ? (extractDir + ' （提取文件夹不会被删除）') : '';
+    }
   });
 }
 $('btnEnvRecheck').onclick = refreshEnv;
