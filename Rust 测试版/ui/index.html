@@ -1013,6 +1013,7 @@
 <script src="modules/i18n/catalog.i18n.js"></script>
 <script src="modules/i18n/debug.i18n.js"></script>
 <script src="node_modules/katex/dist/katex.min.js"></script>
+<script src="doc-loader.js"></script>
 <script src="md-view.js"></script>
 <script src="md-render.js"></script>
 <!-- ===== 侦测模块（模块边界见 modules/README.md；多 Agent 可分别维护） ===== -->
@@ -1382,6 +1383,13 @@ function renderEditor() {
     ed.innerHTML = renderCode(src.md);
     $('btnMdSave').style.display = 'none';
   }
+}
+/* 自适应文档内链（PC / 移动端共用 doc-loader.js）：点击 .md 内链打开对应离线文档 */
+if (window.__meowDocLoader) {
+  window.__meowDocLoader.bindLinks($('editor'), async (key) => {
+    const r = await (window.api.openDoc ? window.api.openDoc(key) : Promise.resolve({ ok: false }));
+    if (r.ok) openLocalDoc(r);
+  });
 }
 $('btnMdPreview').onclick = () => setMdMode('preview');
 $('btnMdEdit').onclick = () => setMdMode('edit');
