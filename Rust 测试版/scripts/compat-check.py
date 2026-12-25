@@ -3,7 +3,7 @@
 
 在 Windows / macOS / Linux 任一测试机上运行，检查：
   1. 平台与运行时依赖（WebView2 / WKWebView / WebKitGTK）
-  2. 审美资产与前端文件完整性（ui/ 127 文件）
+  2. 审美资产与前端文件完整性（ui/ 128 文件）
   3. IPC 兼容层与方法覆盖（shim.js / protocol.rs）
   4. 该平台已产出的安装包与 SHA-256
   5. 守护进程在线健康与版本（可选 --daemon）
@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = Path(r"C:\Users\17778\Desktop\meow\源码工程\chaoxing-desktop")
-EXPECTED_UI_FILES = 127
+EXPECTED_UI_FILES = 128
 
 CHECKLIST = [
     ("terms", "用户条款 v1.1 闸门：未签署时 launch-edge / extract 返回 TERMS_REQUIRED"),
