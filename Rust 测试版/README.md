@@ -210,3 +210,4 @@ python scripts/functional-verify.py --wait 3.0
 - [平台支持与架构](docs/平台支持与架构.md)
 - [体积对比与优化](docs/体积对比与优化.md)
 - [Beta 构建与使用说明](docs/Beta-构建与使用说明.md)
+- **Android 桥接修复（v1.2 同版本修订）**：`MeowIpcBridge.call()` 补 `@JavascriptInterface` 注解，修复 Android WebView 不暴露 `window.AndroidMeow.call`、条款签字报「Android 桥接尚未就绪」的问题；重编并重签 `meow-v1.2-android-arm64.apk`。

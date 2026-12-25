@@ -3,6 +3,7 @@ package com.workbuddy.meow
 import android.content.Context
 import android.content.Intent
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.net.Uri
 import android.os.Environment
 import android.os.Handler
@@ -33,6 +34,8 @@ class MeowIpcBridge(
         ctx.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)?.let { File(it, "MEOW") }
             ?: File(assetsDir, "extract")
 
+    /** 仅供 WebView JS 调用的入口：必须带 @JavascriptInterface，否则 Android 4.2+ 不暴露给 JS。 */
+    @JavascriptInterface
     fun call(msg: String) {
         val req = try { JSONObject(msg) } catch (_: Exception) { return }
         val id = req.optInt("id", 0)

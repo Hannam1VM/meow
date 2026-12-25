@@ -226,3 +226,4 @@ v1.2 起主线改用 **Rust 守护进程（`meow-cdp` / `meow-daemon` / `meow-co
 - **扫码登录与窗口**：`check_status` 只认真实文档，修复 8 秒跳转过渡期误报已登录；取码链路带超时与重试；启动即最大化、release 无控制台窗。
 - **分端发布**：PC 端 `v1.2-pc` 与移动端 `v1.2-mobile` 独立 Release，各仅一个平台包 + `README.md`，清理旧杂乱资产；发布脚本 `make-release.py` / `publish-release.py clean` 默认版本升为 `1.2`。
 - **实机结果**：《操作系统原理与分析》规划 71 项（58 章节测试 / 12 作业 / 1 考试）；提取知识点 3/3、章节测验 4/4、作业 25/25、考试 60/60；`scan-catalog` 58、`scan-knowledge` 48、`scan-homework-exams` 12 作业 + 1 考试。
+- **Android 桥接修复（v1.2 同版本修订）**：`MeowIpcBridge.call()` 补 `@JavascriptInterface` 注解，修复 Android WebView 不暴露 `window.AndroidMeow.call`、条款签字报「Android 桥接尚未就绪」的问题；重编并重签 `meow-v1.2-android-arm64.apk`。
