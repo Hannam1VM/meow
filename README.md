@@ -264,3 +264,13 @@ v1.2 起主线改用 **Rust 守护进程（`meow-cdp` / `meow-daemon` / `meow-co
 - **启动全链路兜底**：`MeowAssets.copyTree` 单文件异常不再中断整体释放，版本标记 `meow-assets-v1.2-4` 仅在关键文档齐全后写入；`MeowBridge.init`、`MeowPython.setup`、`MeowIpcBridge.dispatch` 全部改为捕获 `Throwable`（含 native `Error`），避免后台线程未捕获异常直接终止进程。
 - **崩溃日志自动落盘与诊断页**：新增 `MeowCrashGuard`，所有线程未捕获异常把完整堆栈写入 `files/meow/meow-crash.log` 与文档目录副本；若 10 分钟内发生过崩溃，下次启动显示诊断页并可一键复制日志、清除后继续启动，不再「一闪就没、无从排查」。
 - **回归**：`scripts/mobile-compat-check.py` 全项通过（新增 `crash_guard`、`isolated_login_webview` 两项）。
+### 2026-12-25 v1.2 账密登录防抽搐修复（单次注入 · 单例轮询 · 验证让位）
+
+> 仅增量补充，保留上文全部历史内容；基于真机「打开账密登录一直抽搐、不能用」反馈修复。
+
+- **根因**：`MeowPageRuntime.loginWeb` 每次 `onPageFinished` 都重新调度 `onLoginPageReady()`，无条件预填账密并延迟自动提交 `loginByPhoneAndPwd()`；一旦密码有误、触发滑块/图形验证或登录页自身重定向，就形成「重载 → 自动提交 → 报错/验证 → 再重载」的无限循环；同时每次页面就绪都新起一条 1.2s 的 `pollLogin()` 轮询链，多条链叠加进一步拖垮界面。
+- **修复**：
+  - `MeowPageRuntime`：登录页注入改为**按 URL 幂等**（同一 URL 只填表一次），`onPageFinished` 取消上一次未执行的注入回调；`loginReadyTask` / `loginPollTask` / `loginTimeoutTask` / `loginSubmitTask` 统一由 `cancelLoginTasks()` 管理，`pollLogin()` 改为**单例轮询**，登录态结束或切换时全部清理。
+  - 自动提交严格**只尝试一次**（`autoSubmitAttempted`），提交前先检查验证码 / 滑块 / 报错元素，命中即停手并提示「已填入账密 · 请完成页面验证后点登录」；登录页重载达到 4 次自动停止填入并提示手动登录，顶部栏通过 `LoginHost.onLoginHint` 实时反馈状态。
+  - `login()` 增加防重入（登录已在进行则复用当前等待，不重复 `loadUrl` / `addView`）；`MeowIpcBridge` 的 `login-open` 增加 `page.isLoginActive()` 守卫；`mobile.js` 的 `submitLogin()` 增加 `loginSubmitting` 防连点。
+- **回归**：`scripts/mobile-compat-check.py` 全项通过（新增 `login_no_twitch` 检查）；Gradle `assembleRelease` 编译通过；`apksigner verify` 通过，证书 SHA-256 `98f773f5…` 与上一版一致，可直接覆盖安装。新包 `dist/v1.2/meow-v1.2-android-arm64.apk`（47,609,256 bytes）sha256 `93609061d58e936f59fa0b999f937d786a175da19dc91dd8bab1c71943a57d12`。
