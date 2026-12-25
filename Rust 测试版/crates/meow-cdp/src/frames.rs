@@ -468,7 +468,7 @@ const FONT_SCAN_JS: &str = r#"(async () => {
   for (const block of (all.match(/@font-face\s*\{[^}]*\}/gi) || [])) {
     const u = block.match(/url\(['"]?([^'")]+)['"]?\)/i);
     if (!u) continue;
-    if (!/cxsecret|data:/i.test(block)) continue;
+    // 新版学习通字体 URL 不一定含 cxsecret：所有 @font-face 都尝试抓取，按大小与可解析性筛选
     if (!urls.includes(u[1])) urls.push(u[1]);
   }
   for (const u of urls) {
@@ -564,41 +564,48 @@ pub async fn decipher_result(hub: &mut FrameHub, result: &mut Value) {
     let garbled = garbled_cjk_set(&sample);
     if garbled.is_empty() { return; }
 
-    // 2) 候选映射：已缓存 map.json（离线可用）+ Python 实时解密在线字体（最多 3 个）
-    let mut cands: Vec<Value> = font.cached_maps().into_iter().map(|(_, m)| m).collect();
+    // 2) 候选映射：Python 实时动态解密当前页面字体优先（最多 3 个），缓存 map 仅离线兜底。
+    //    每个人的加密字体映射都随机，固定缓存表即使覆盖率高也可能是「看似通顺的错误汉字」。
+    let mut cands: Vec<(bool, Value)> = Vec::new();
     for b64 in live.iter().take(3) {
         let f = font.clone();
         let b64c = b64.clone();
         let decoded = tokio::task::spawn_blocking(move || {
-            f.decipher_with_python(&json!({"font_base64": b64c}), 20_000)
+            f.decipher_with_python(&json!({"font_base64": b64c}), 45_000)
         }).await.ok().flatten();
         if let Some(r) = decoded {
             if let Some(m) = r.get("map").filter(|m| m.is_object()) {
-                cands.push(m.clone());
+                let dynamic = r.get("source").and_then(|s| s.as_str()) == Some("outline");
+                cands.push((dynamic, m.clone()));
             }
         }
     }
+    for (_, m) in font.cached_maps() { cands.push((false, m)); }
 
-    // 3) 打分：覆盖的乱码字数 * 100 + 还原后可读度
-    let mut best: Option<(f64, Value)> = None;
-    for map in &cands {
+    // 3) 打分：动态轮廓解密结果压倒性优先，其次覆盖的乱码字数 * 100 + 还原后可读度
+    let mut best: Option<(f64, bool, Value)> = None;
+    for (dynamic, map) in &cands {
         let covered = garbled.iter().filter(|ch| map_get(map, **ch).is_some()).count();
         if covered < 2 { continue; }
         let decoded = apply_map_str(&sample, map);
-        let score = covered as f64 * 100.0 + readability(&decoded) as f64;
+        let score = (if *dynamic { 100_000.0 } else { 0.0 })
+            + covered as f64 * 100.0 + readability(&decoded) as f64;
         if best.as_ref().map(|b| score > b.0).unwrap_or(true) {
-            best = Some((score, map.clone()));
+            best = Some((score, *dynamic, map.clone()));
         }
     }
-    if let Some((_, map)) = best {
+    if let Some((_, dynamic, map)) = best {
         font.apply_map_deep(result, &map);
         let count = map.as_object().map(|o| o.len()).unwrap_or(0);
         result["deciphered"] = json!(true);
         result["decipherCount"] = json!(count);
-        result["decipherFrom"] = json!(if live.is_empty() { "cache" } else { "live" });
-        if let Some(b64) = live.first() {
-            let cid = chapter_id_of(result.get("url").and_then(|x| x.as_str()).unwrap_or(""));
-            remember_font(&font, b64, &map, &cid);
+        result["decipherFrom"] = json!(if dynamic { "live-outline" } else { "cache" });
+        // 仅回写动态解密得到的映射，避免把别人的缓存表反复固化
+        if dynamic {
+            if let Some(b64) = live.first() {
+                let cid = chapter_id_of(result.get("url").and_then(|x| x.as_str()).unwrap_or(""));
+                remember_font(&font, b64, &map, &cid);
+            }
         }
     } else {
         result["decipherFailed"] = json!(true);
