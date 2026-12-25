@@ -1,4 +1,4 @@
-/* MEOW v1.1.4-alpha · pageLib 原样抽取（只读提取页面库，零改动） */
+/* MEOW v1.2 · pageLib（在原版只读采集基础上增强题型识别与选项兜底） */
 window.__meowPageLib = (function pageLib() {
   const norm = (s) => (s || '').replace(/\u00a0/g, ' ').replace(/\r/g, '').replace(/\s+/g, ' ').trim();
 
@@ -74,8 +74,30 @@ window.__meowPageLib = (function pageLib() {
         return { el: inp, letter: letterOf(box), text: norm(box && box.innerText), _input: inp };
       });
     }
-    return [...node.querySelectorAll('li,p,div')].filter((e) => /^[A-Za-z]\s*[\.\、\:：）\)]/.test(norm(e.innerText)))
+    const found = [...node.querySelectorAll('li,p,div')].filter((e) => /^[A-Za-z]\s*[\.\、\:：）\)]/.test(norm(e.innerText)))
       .slice(0, 8).map((e) => ({ el: e, letter: letterOf(e), text: norm(e.innerText) }));
+    if (found.length) return found;
+    // 兜底：部分章节/作业页把选项直接写在题干文本块里（如 "A. xxx\nB. yyy"），
+    // 没有 .answerBg / radio / 单独 li，按行解析并排除答案与解析行。
+    const lines = norm(node.innerText).split(/\n+/).map((s) => s.trim()).filter(Boolean);
+    const out = [];
+    for (const line of lines) {
+      if (/^(我的答案|正确答案|参考答案|标准答案|答案|答案解析|解析|详解|得分|分数)/.test(line)) break;
+      const m = line.match(/^([A-Da-d])\s*[\.\、\:：）\)]\s*(.+)$/);
+      if (m) out.push({ el: null, letter: m[1].toUpperCase(), text: norm(m[2]) });
+    }
+    return out;
+  };
+
+  /** 从题干文本里的【单选题】/【多选题】等标记补齐 typename 与 type（DOM 属性常缺失）。 */
+  const typeFromText = (s) => {
+    const m = String(s || '').match(/【\s*(不定项选择题|多项选择题|多选题|单选题|判断题|填空题|简答题|不定项选择|多项选择|单选|多选|判断|填空|简答)\s*】/);
+    const label = m ? m[1].trim() : '';
+    if (!label) return { label: '', type: '' };
+    if (/不定项|多选/.test(label)) return { label, type: 'multi' };
+    if (/判断/.test(label)) return { label, type: 'judge' };
+    if (/单选/.test(label)) return { label, type: 'single' };
+    return { label, type: 'text' };
   };
 
   const hiddenAnswer = (node) => {
@@ -182,18 +204,24 @@ window.__meowPageLib = (function pageLib() {
       const optTexts = opts.map((o) => o.text);
       const judge = optTexts.length === 2 && optTexts.every((t) => /^(正确|错误|对|错|√|×|true|false|是|否)$/i.test(t.replace(/^[A-Da-d]\s*[\.\、\:：）\)]\s*/, '')));
       const isCloze = clozeGroups.length > 0;
-      const type = isCloze ? 'text' : (opts.length
-        ? (judge ? 'judge' : ((node.getAttribute('typename') || '').includes('多选') || opts.some((o) => o._input && o._input.type === 'checkbox') ? 'multi' : 'single'))
-        : 'text');
+      const rawTitle = norm((titleEl || node).innerText);
+      const marked = typeFromText(rawTitle);
+      const attrType = (node.getAttribute('typename') || '').trim();
+      const type = isCloze ? 'text'
+        : (marked.type || (opts.length
+          ? (judge ? 'judge' : (attrType.includes('多选') || opts.some((o) => o._input && o._input.type === 'checkbox') ? 'multi' : 'single'))
+          : 'text'));
+      // 题干若与选项同处一个文本块，截到第一个 A./B. 选项行之前，避免题目与选项重复拼接
+      const question = (titleEl ? rawTitle : rawTitle.split(/\n+\s*[A-Da-d]\s*[\.\、\:：）\)]/)[0]).slice(0, 1600);
       const ans = answerOf(node);
       const fields = textFields(node);
       const ue = [...node.querySelectorAll('iframe')].find((f) => /ueditor/i.test(f.id || f.className));
       return {
         index: i + 1,
         qid: (node.id || '').replace('question', ''),
-        typename: (node.getAttribute('typename') || '').trim(),
+        typename: attrType || marked.label,
         type,
-        question: norm((titleEl || node).innerText).slice(0, 1600),
+        question,
         options: opts.map((o) => ({ letter: o.letter, text: o.text })),
         clozeGroups,
         texts: fields.map((e) => (e.isContentEditable ? norm(e.innerText) : e.value || '')),
@@ -214,5 +242,5 @@ window.__meowPageLib = (function pageLib() {
     };
   };
 
-  return { norm, letterOf, questionNodes, optionsOf, clozeGroupsOf, hiddenAnswer, textFields, answerOf, detectPageType, template, collect };
+  return { norm, letterOf, questionNodes, optionsOf, clozeGroupsOf, hiddenAnswer, textFields, answerOf, detectPageType, template, typeFromText, collect };
 })();
