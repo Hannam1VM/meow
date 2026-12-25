@@ -13,6 +13,7 @@ import android.webkit.WebViewClient
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.util.concurrent.Executors
 
 /**
  * MEOW 移动端页面运行时：以系统 WebView 替代桌面 CDP。
@@ -31,6 +32,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
     /** 登录页使用独立 WebView，避免在运行中的 page.web 上来回 attach/detach 导致 WebView 崩溃。 */
     private val loginWeb: WebView = WebView(ctx.applicationContext)
     private val handler = Handler(Looper.getMainLooper())
+    private val cryptoExecutor = Executors.newSingleThreadExecutor { r -> Thread(r, "meow-font-decipher") }
     private var phase = "idle"
     private var waitMs = 9000L
     private var pending: ((JSONObject) -> Unit)? = null
@@ -204,14 +206,19 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
                     finish(jsonOf("ok" to false, "error" to "页面采集失败或未找到题目"))
                 } else {
                     val url = data.optString("url", web.url.orEmpty())
-                    finish(jsonOf(
-                        "ok" to true,
-                        "input" to url,
-                        "label" to data.optString("title", "提取结果"),
-                        "kind" to "knowledge",
-                        "data" to data,
-                        "markdown" to markdownOf(data)
-                    ))
+                    decipherResult(data) {
+                        onUi {
+                            if (phase != "collect" || pending == null) return@onUi
+                            finish(jsonOf(
+                                "ok" to true,
+                                "input" to url,
+                                "label" to data.optString("title", "提取结果"),
+                                "kind" to "knowledge",
+                                "data" to data,
+                                "markdown" to markdownOf(data)
+                            ))
+                        }
+                    }
                 }
             }
             "scan" -> evalPromise("window.__meowMobile.scanPayloads()") { raw ->
@@ -227,6 +234,56 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             val r = MeowBridge.localCall("result-to-markdown", jsonOf("result" to data, "onlyAnswers" to false))
             if (r.optBoolean("ok")) r.optString("markdown", "") else ""
         } catch (_: Exception) { "" }
+    }
+
+    /** 与 PC 端 decipher_result 对齐：以当前页面在线字体做通用轮廓动态解密，绝不套用别人的固定缓存表。 */
+    private fun decipherResult(data: JSONObject, done: () -> Unit) = onUi {
+        evalPromise("window.__meowMobile && window.__meowMobile.fontB64s ? window.__meowMobile.fontB64s() : []") { raw ->
+            val arr = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }
+            if (arr.length() == 0) { done(); return@evalPromise }
+            cryptoExecutor.execute {
+                var found: JSONObject? = null
+                for (i in 0 until arr.length()) {
+                    val b64 = arr.optString(i)
+                    if (b64.length < 3000) continue
+                    val m = runCatching { MeowPython.decipherFont(b64) }.getOrNull()
+                    if (m != null && m.length() > 0) { found = m; break }
+                }
+                val map = found
+                onUi {
+                    if (map != null && phase == "collect") {
+                        applyMapDeep(data, map)
+                        data.put("deciphered", true)
+                        data.put("decipherCount", map.length())
+                        data.put("decipherFrom", "live-outline")
+                    }
+                    done()
+                }
+            }
+        }
+    }
+
+    private fun decodeChar(ch: Char, map: JSONObject): Char {
+        val direct = map.optString(ch.toString(), "")
+        if (direct.isNotEmpty()) return direct.first()
+        val hex = String.format("%04x", ch.code)
+        val byHex = map.optString(hex, "")
+        return if (byHex.isNotEmpty()) byHex.first() else ch
+    }
+
+    private fun applyMapDeep(v: Any?, map: JSONObject): Any? {
+        when (v) {
+            is JSONObject -> {
+                val keys = v.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    v.put(k, applyMapDeep(v.get(k), map))
+                }
+            }
+            is JSONArray -> for (i in 0 until v.length()) v.put(i, applyMapDeep(v.get(i), map))
+            is String -> return buildString(v.length) { for (ch in v) append(decodeChar(ch, map)) }
+        }
+        return v
     }
 
     private fun readQr(force: Boolean) = onUi {
@@ -261,12 +318,30 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
         }
     }
 
+    /** 以 Android CookieManager 为准判断学习通登录态，避免 about:blank / 跨域导致 document.cookie 为空。 */
+    private fun loginCookies(): String {
+        val cm = CookieManager.getInstance()
+        return listOf("https://i.chaoxing.com", "https://mooc1.chaoxing.com",
+            "https://passport2.chaoxing.com", "https://i.mooc.chaoxing.com")
+            .joinToString(";") { runCatching { cm.getCookie(it).orEmpty() }.getOrDefault("") }
+    }
+
+    private fun hasLoginCookie(ck: String): Boolean =
+        ck.contains("UID=") || ck.contains("p_auth_token=") || ck.contains("cx_p_token=")
+
     fun status(cb: (JSONObject) -> Unit) = onUi {
         pending = cb
         phase = "status"
         injectLibs()
         evalPromise("window.__meowMobile.status()") { raw ->
-            val st = err(raw) ?: jsonOf("loggedIn" to false, "message" to "未登录", "runtime" to "webview")
+            val st = err(raw) ?: JSONObject()
+            val ck = loginCookies()
+            val onLoginPage = (web.url.orEmpty() + " " + st.optString("url", "")).contains("passport2.chaoxing.com")
+            val logged = hasLoginCookie(ck) && !onLoginPage
+            st.put("loggedIn", logged)
+            st.put("message", if (logged) "已登录" else "未登录")
+            st.put("runtime", "webview")
+            st.put("authSource", "CookieManager")
             finish(jsonOf("ok" to true, "data" to st))
         }
     }
@@ -379,12 +454,12 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
         loginPollTask?.let { handler.removeCallbacks(it) }
         val url = loginWeb.url.orEmpty()
         val cm = CookieManager.getInstance()
-        val ck = cm.getCookie(".chaoxing.com").orEmpty() + ";" + cm.getCookie("i.chaoxing.com").orEmpty()
+        val ck = loginCookies()
         val logged = !url.contains("passport2.chaoxing.com") &&
             url.contains("chaoxing.com") &&
-            (ck.contains("UID=") || ck.contains("p_auth_token=") || ck.contains("cx_p_token="))
+            hasLoginCookie(ck)
         if (logged) {
-            cm.flush()
+            runCatching { cm.flush() }
             loginHost?.hideLoginPage(loginWeb)
             finish(jsonOf("ok" to true, "loggedIn" to true, "url" to url, "mode" to loginMode))
         } else {
@@ -442,6 +517,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
 
     fun destroy() {
         finish(jsonOf("ok" to true, "stopped" to true))
+        cryptoExecutor.shutdownNow()
         try { web.destroy() } catch (_: Exception) {}
         try { loginWeb.destroy() } catch (_: Exception) {}
     }
