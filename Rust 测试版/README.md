@@ -231,3 +231,11 @@ python scripts/functional-verify.py --wait 3.0
 - **反检测史莱姆回归**：移动端新增第 5 个 Tab「侦测」，同源复用原版 `rose-chart.js`（WebGL 活体史莱姆 + 2D 降级）、`delay-model.js`、`markov-temporal.js`、`anti-script-detector.js`、`panel.js` 与对应 CSS / i18n；8 参数玫瑰图、5 组预设、判定读数与参数语义手册完整可用，首页新增「反检测史莱姆」快捷入口。
 - **说明文档 / MD 阅读器回归**：首页「说明文档」与「我的」文档入口打开全屏 MD 阅读器（`#readerMask`），接入原版 `md-view.js` 渲染标题 / 表格 / 代码块 / 引用 / 图片，内置 32 篇离线文档目录与关键词搜索；`MeowAssets.ensure` 补 `README.md` 根级副本，修复 `readme` 文档键；条款正文也改为 Markdown 渲染。
 - **回归**：`scripts/mobile-compat-check.py` 全项通过（新增主线程、史莱姆面板、MD 阅读器、5 Tab、readme 资源 5 项），浏览器竖版 390×844 与横屏 844×390 实渲染验收通过。
+
+### 2026-12-25 v1.2 移动端补强（32 篇文档全量恢复 · 账密 / 验证码登录）
+
+> 仅增量补充，保留上文全部历史内容；基于真机反馈修复。
+
+- **说明文档全部缺失修复**：根因是 Android `MeowAssets.ensure` 把 `assets/docs`（其下已是 `README.md` + `docs/*.md` 的桌面根目录布局）又多套了一层 `docs/` 释放，导致 `MOBILE_DOC_MAP` 的 32 个相对路径除 README 外全部落空；而且资源版本标记 `meow-assets-v1.2-1` 未随上次改动升级，已安装用户不会重新释放。现改为 `copyTree(ctx, "docs", root)` 并把标记升为 `meow-assets-v1.2-3`，升级覆盖安装即自动重新释放；兼容检查新增 `doc_assets_resolved` 逐项校验 32 个映射路径在内置资源中真实存在。
+- **账密 / 短信验证码登录（不再依赖扫码）**：首页「登录学习通」弹出三模式登录面板（账号密码 / 短信验证码 / 扫码）。账密模式可勾选「记住本机账密」（仅写入应用私有目录 `files/meow/meow-login.json`，不上传），下次自动回填并一键登录；点击后把学习通真实登录 WebView 置顶显示（`MainActivity` 登录层 + `MeowPageRuntime.login`），自动同意协议、预填账密、提交表单，遇到图形/滑块验证可直接在该页完成。验证码模式打开 `/mlogin?loginType=2`，可直接输入手机号、获取短信验证码并完成滑块。检测到 `UID` / `p_auth_token` 等登录 Cookie 且离开登录页后自动收起登录层并刷新登录态、发现课程。
+- **回归**：`scripts/mobile-compat-check.py` 全项通过（新增 `doc_assets_resolved` / `credential_login`），浏览器竖版 390×844 登录面板交互验收通过。

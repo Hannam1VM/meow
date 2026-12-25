@@ -6,18 +6,17 @@ import java.io.FileOutputStream
 
 /** 把 assets/docs 与 assets/embedded 一次性释放到私有目录，供 Rust 核心（meow-ffi）离线读取。 */
 object MeowAssets {
-    private const val MARKER = "meow-assets-v1.2-1"
+    private const val MARKER = "meow-assets-v1.2-3"
 
     fun ensure(ctx: Context): File {
         val root = File(ctx.filesDir, "meow")
         val marker = File(root, ".assets-version")
         if (marker.isFile && marker.readText() == MARKER) return root
         root.mkdirs()
-        copyTree(ctx, "docs", File(root, "docs"))
+        // assets/docs 的布局与桌面版根目录一致：README.md + docs/*.md，
+        // 直接释放到 root 才与 Rust MOBILE_DOC_MAP 的相对路径逐项对应。
+        copyTree(ctx, "docs", root)
         copyTree(ctx, "embedded", File(root, "embedded"))
-        // Rust MOBILE_DOC_MAP 的 readme 键指向 docsDir/README.md，补齐根级副本
-        val readme = File(root, "docs/README.md")
-        if (readme.isFile) readme.copyTo(File(root, "README.md"), overwrite = true)
         marker.writeText(MARKER)
         return root
     }

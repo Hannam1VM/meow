@@ -43,7 +43,7 @@
               <div><b id="statResults">0</b><span>已提取</span></div>
             </div>
           </div>
-          <button class="btn primary block" id="btnPrimary">扫码登录并发现课程</button>
+          <button class="btn primary block" id="btnPrimary">登录学习通并发现课程</button>
           <div class="quick">
             <button class="quick-card" data-go="courses"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><b>发现课程</b><br><small>扫描含题章节</small></span></button>
             <button class="quick-card" id="btnExtractQuick"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span><span><b>批量提取</b><br><small>离线保存 MD</small></span></button>
@@ -206,6 +206,34 @@
     <div class="sheet-head"><b id="docTitle">说明文档</b><button class="icon-btn" id="docClose"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="sheet-body doc-view" id="docBody"></div>
     <div class="sheet-foot"><button class="btn primary" id="docOk">知道了</button></div>
+  </div>
+</div>
+
+<!-- 学习通登录：账密 / 验证码 / 扫码 -->
+<div class="sheet-mask" id="loginMask">
+  <div class="sheet">
+    <div class="sheet-head"><b>登录学习通</b><button class="icon-btn" id="loginClose"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="seg" id="loginTabs">
+        <button data-mode="password" class="on">账号密码</button>
+        <button data-mode="code">短信验证码</button>
+        <button data-mode="qr">扫码</button>
+      </div>
+      <div id="loginPwdPane">
+        <div class="field"><input type="text" id="loginAccount" placeholder="手机号 / 超星号 / 邮箱" autocomplete="username"></div>
+        <div class="field"><input type="password" id="loginPassword" placeholder="学习通密码" autocomplete="current-password"></div>
+        <div class="field"><label><input type="checkbox" id="loginRemember"><span>记住本机账密（仅存应用私有目录，下次一键登录）</span></label></div>
+        <p class="muted" style="font-size:12px;margin:6px 0 0">点击登录后会打开学习通真实登录页并自动填入已保存账密；若出现图形/滑块验证，在页面内完成后即自动回到 MEOW。</p>
+      </div>
+      <div id="loginCodePane" style="display:none">
+        <p class="muted" style="font-size:12px;margin:6px 0">将打开学习通验证码登录页，可直接输入手机号、点「获取验证码」并完成滑块验证，不需另一台设备扫码。</p>
+      </div>
+      <div id="loginQrPane" style="display:none">
+        <p class="muted" style="font-size:12px;margin:6px 0">扫码需要另一台设备辨认二维码，若不方便请切换到「账号密码」或「短信验证码」。</p>
+      </div>
+      <div class="state-line" id="loginState"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn ghost" id="loginCancel">取消</button><button class="btn primary" id="loginGo">打开登录页</button></div>
   </div>
 </div>
 

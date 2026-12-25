@@ -81,6 +81,14 @@ class MeowIpcBridge(
 
     private fun arg(args: JSONArray, i: Int): Any? = if (i < args.length()) args.get(i) else null
 
+    /** 本机已保存的学习通账密（仅存于应用私有目录，不上传） */
+    private fun savedCredentials(): JSONObject {
+        val f = File(assetsDir, "meow-login.json")
+        return try {
+            if (f.isFile) JSONObject(f.readText(Charsets.UTF_8)) else JSONObject()
+        } catch (_: Exception) { JSONObject() }
+    }
+
     private fun dispatch(id: Int, m: String, args: JSONArray) {
         when (m) {
             // ---------- 桌面窗口能力在移动端的等价空操作 ----------
@@ -97,6 +105,34 @@ class MeowIpcBridge(
                 val force = (arg(args, 0) as? JSONObject)?.optBoolean("forceRefresh", false)
                     ?: (arg(args, 0) as? Boolean) ?: false
                 page.qrFetch(force) { respond(id, it) }
+            }
+            "login-open", "loginOpen" -> {
+                val opt = arg(args, 0) as? JSONObject ?: JSONObject()
+                val saved = savedCredentials()
+                val mode = opt.optString("mode", "password")
+                val account = opt.optString("account", saved.optString("account", ""))
+                val password = opt.optString("password", saved.optString("password", ""))
+                val auto = opt.optBoolean("autoSubmit", mode == "password")
+                page.login(mode, account, password, auto) { respond(id, it) }
+            }
+            "login-close", "loginClose" -> {
+                page.hideLogin()
+                respond(id, jsonOf("ok" to true))
+            }
+            "credentials-get", "savedCredentials" -> respond(id, jsonOf("ok" to true, "data" to savedCredentials()))
+            "credentials-save", "saveCredentials" -> {
+                val o = arg(args, 0) as? JSONObject ?: JSONObject()
+                val f = File(assetsDir, "meow-login.json")
+                if (o.optBoolean("remember", false)) {
+                    f.writeText(jsonOf(
+                        "account" to o.optString("account", ""),
+                        "password" to o.optString("password", ""),
+                        "remember" to true
+                    ).toString(), Charsets.UTF_8)
+                } else {
+                    f.delete()
+                }
+                respond(id, jsonOf("ok" to true, "remembered" to o.optBoolean("remember", false)))
             }
             "save-auth", "saveAuth" -> {
                 page.flushCookies()

@@ -31,6 +31,21 @@
       return { ok: false, error: e && e.message ? e.message : String(e) };
     });
   }
+  /* 移动端专属原生方法（账密/验证码登录、凭据复用）不走桌面 shim 方法表 */
+  var nativeSeq = 900000, nativePending = Object.create(null);
+  var shimResolve = window.__meowResolve;
+  window.__meowResolve = function (id, resp) {
+    if (nativePending[id]) { var f = nativePending[id]; delete nativePending[id]; f(resp); return; }
+    if (shimResolve) shimResolve(id, resp);
+  };
+  function native(method, args) {
+    var id = nativeSeq++;
+    return new Promise(function (resolve) {
+      nativePending[id] = resolve;
+      try { window.ipc.postMessage(JSON.stringify({ id: id, method: method, args: args || [] })); }
+      catch (e) { delete nativePending[id]; resolve({ ok: false, error: String(e) }); }
+    });
+  }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -182,27 +197,81 @@
     return api('status').then(function (r) {
       var st = (r && (r.data || r)) || {};
       state.loggedIn = !!(st.loggedIn || st.ok);
-      $('#heroKicker').textContent = state.loggedIn ? '已连接学习通' : '等待扫码登录';
-      $('#heroSub').textContent = state.loggedIn ? '手机独立版 · 可直接发现与提取' : '手机独立版 · 无需电脑与 CDP';
-      $('#btnPrimary').textContent = state.loggedIn ? '发现课程并规划提取' : '扫码登录并发现课程';
+      $('#heroKicker').textContent = state.loggedIn ? '已连接学习通' : '等待登录学习通';
+      $('#heroSub').textContent = state.loggedIn ? '手机独立版 · 可直接发现与提取' : '支持账密 / 验证码 / 扫码登录';
+      $('#btnPrimary').textContent = state.loggedIn ? '发现课程并规划提取' : '登录学习通并发现课程';
       renderStatus();
     });
   }
 
   /* ---------- 登录 / 课程发现 / 提取 ---------- */
+  var loginMode = 'password';
+  function setLoginMode(mode) {
+    loginMode = mode;
+    $$('#loginTabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
+    $('#loginPwdPane').style.display = mode === 'password' ? '' : 'none';
+    $('#loginCodePane').style.display = mode === 'code' ? '' : 'none';
+    $('#loginQrPane').style.display = mode === 'qr' ? '' : 'none';
+    $('#loginGo').textContent = mode === 'qr' ? '获取登录二维码' : '打开学习通登录页';
+    $('#loginState').textContent = '';
+  }
   function doLogin() {
-    $('#jobLabel').textContent = '正在获取学习通登录二维码…'; progress(15);
-    return api('qrFetch', true).then(function (r) {
-      if (r && r.ok && r.dataUrl) {
-        progress(40);
-        showDoc('扫码登录', '<p class="muted" style="margin-top:0">使用学习通 App 扫描下方二维码，登录完成后点击「已登录，继续」。</p>' +
-          '<div style="text-align:center"><img src="' + esc(r.dataUrl) + '" style="max-width:240px;border-radius:12px" alt="登录二维码"></div>' +
-          '<p class="muted" style="font-size:12px">二维码过期可关闭后重试；也可在手机浏览器打开 <a href="https://i.chaoxing.com">i.chaoxing.com</a> 登录同账号。</p>');
-        $('#docOk').onclick = function () { closeDoc(); refreshStatus().then(discover); };
-      } else if (r && r.url) {
-        showDoc('扫码登录', '<p>请在浏览器打开学习通完成登录，再返回点击继续。</p><p><a href="' + esc(r.url) + '">' + esc(r.url) + '</a></p>');
+    $('#loginState').textContent = '';
+    native('savedCredentials').then(function (r) {
+      var c = (r && (r.data || r)) || {};
+      if (c.account) $('#loginAccount').value = c.account;
+      if (c.password) $('#loginPassword').value = c.password;
+      $('#loginRemember').checked = !!c.remember;
+      setLoginMode('password');
+      $('#loginMask').classList.add('open');
+    });
+  }
+  function closeLogin() {
+    $('#loginMask').classList.remove('open');
+    native('loginClose');
+  }
+  function submitLogin() {
+    var stateEl = $('#loginState');
+    if (loginMode === 'qr') {
+      $('#loginMask').classList.remove('open');
+      $('#jobLabel').textContent = '正在获取学习通登录二维码…'; progress(15);
+      return api('qrFetch', true).then(function (r) {
+        if (r && r.ok && r.dataUrl) {
+          progress(40);
+          showDoc('扫码登录', '<p class="muted" style="margin-top:0">使用学习通 App 扫描下方二维码，登录完成后点击「已登录，继续」。</p>' +
+            '<div style="text-align:center"><img src="' + esc(r.dataUrl) + '" style="max-width:240px;border-radius:12px" alt="登录二维码"></div>' +
+            '<p class="muted" style="font-size:12px">若扫码不便，可回到首页点「登录学习通」改用账密或短信验证码。</p>');
+          $('#docOk').onclick = function () { closeDoc(); refreshStatus().then(discover); };
+        } else {
+          showDoc('登录提示', '<p>' + esc((r && r.error) || '未能获取二维码，请检查网络后重试') + '</p>');
+        }
+      });
+    }
+    var account = ($('#loginAccount').value || '').trim();
+    var password = $('#loginPassword').value || '';
+    var remember = $('#loginRemember').checked;
+    if (loginMode === 'password' && (!account || !password)) {
+      stateEl.textContent = '请输入学习通账号与密码，或直接切换到「短信验证码」登录。';
+      return;
+    }
+    $('#loginMask').classList.remove('open');
+    $('#jobLabel').textContent = loginMode === 'code' ? '正在打开验证码登录页…' : '正在打开学习通登录页…';
+    progress(25);
+    stateEl.textContent = '';
+    native('saveCredentials', [{ account: account, password: password, remember: remember }]);
+    return native('loginOpen', [{
+      mode: loginMode, account: account, password: password, autoSubmit: loginMode === 'password'
+    }]).then(function (r) {
+      if (r && r.loggedIn) {
+        progress(100);
+        $('#jobLabel').textContent = '登录成功，正在发现课程…';
+        return refreshStatus().then(discover);
+      }
+      if (r && r.cancelled) {
+        $('#jobLabel').textContent = '已退出登录页，可随时重新登录';
       } else {
-        showDoc('登录提示', '<p>' + esc((r && r.error) || '未能获取二维码，请检查网络后重试') + '</p>');
+        $('#jobLabel').textContent = '登录未完成';
+        showDoc('登录提示', '<p>' + esc((r && r.error) || '登录未完成，请重试或改用短信验证码。') + '</p>');
       }
     });
   }
@@ -355,6 +424,13 @@
     $('#readerMask').onclick = function (e) { if (e.target === this) closeReader(); };
     $('#docClose').onclick = closeDoc; $('#docOk').onclick = closeDoc;
     $('#docMask').onclick = function (e) { if (e.target === this) closeDoc(); };
+    $('#loginTabs').onclick = function (e) {
+      var b = e.target.closest('button[data-mode]'); if (b) setLoginMode(b.dataset.mode);
+    };
+    $('#loginGo').onclick = submitLogin;
+    $('#loginCancel').onclick = closeLogin;
+    $('#loginClose').onclick = closeLogin;
+    $('#loginMask').onclick = function (e) { if (e.target === this) closeLogin(); };
   }
   function boot() {
     try {

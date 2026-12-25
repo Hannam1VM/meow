@@ -133,6 +133,20 @@ def check_webview_runtime() -> dict:
     return {"checks": checks, "ok": all(checks.values())}
 
 
+def check_doc_assets() -> bool:
+    """逐项核验 MOBILE_DOC_MAP 的 32 个相对路径在 Android 释放后的根目录真实存在。"""
+    ffi = (ROOT / "crates/meow-ffi/src/lib.rs").read_text(encoding="utf-8")
+    block = re.search(r"MOBILE_DOC_MAP.*?&\[(.*?)\];", ffi, re.S)
+    if not block:
+        return False
+    rels = re.findall(r'\("[^"]+",\s*"([^"]+)"\)', block.group(1))
+    assets = ANDROID_RES / "docs"
+    if len(rels) != 32:
+        return False
+    return all((assets / rel).is_file() for rel in rels) and 'copyTree(ctx, "docs", root)' in (
+        ANDROID / "java/com/workbuddy/meow/MeowAssets.kt").read_text(encoding="utf-8")
+
+
 def check_mobile_ui_and_env() -> dict:
     ui_dir = ANDROID_RES / "mobile-ui"
     css = (ui_dir / "mobile.css").read_text(encoding="utf-8")
@@ -145,6 +159,7 @@ def check_mobile_ui_and_env() -> dict:
     python_kt = (ANDROID / "java/com/workbuddy/meow/MeowPython.kt").read_text(encoding="utf-8")
     gradle = (proj / "build.gradle.kts").read_text(encoding="utf-8")
     ffi = (ROOT / "crates/meow-ffi/src/lib.rs").read_text(encoding="utf-8")
+    runtime_kt = (ANDROID / "java/com/workbuddy/meow/MeowPageRuntime.kt").read_text(encoding="utf-8")
     checks = {
         "portrait_layout": "--tab-h" in css and ".tabbar" in css and "@media (orientation: portrait)" in css and 'id="tabbar"' in html,
         "landscape_layout": "@media (orientation: landscape)" in css and ".rail" in css,
@@ -175,7 +190,9 @@ def check_mobile_ui_and_env() -> dict:
         "md_reader_ui": all(k in html for k in ("readerMask", "readerNav", "readerContent", "md-view.js", "btnOpenReader"))
             and "window.__mdview.render" in js and "openReader" in js,
         "five_tabs": html.count('data-tab="detect"') == 2 and "repeat(5, 1fr)" in (ui_dir / "mobile.css").read_text(encoding="utf-8"),
-        "readme_doc_asset": (ANDROID / "java/com/workbuddy/meow/MeowAssets.kt").read_text(encoding="utf-8").find("docs/README.md") >= 0,
+        "doc_assets_resolved": check_doc_assets(),
+        "credential_login": all(k in html for k in ("loginMask", "loginTabs", "loginAccount", "loginPassword", "loginRemember"))
+            and "loginOpen" in js and "savedCredentials" in js and "loginByPhoneAndPwd" in runtime_kt,
     }
     return {"checks": checks, "ok": all(checks.values())}
 

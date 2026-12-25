@@ -201,9 +201,12 @@ svg.ic.lg { width: 24px; height: 24px; }
 .terms-box .body h1, .terms-box .body h2 { font-size: 14px; margin: 8px 0; }
 .field { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg); border-radius: var(--radius-sm); margin-top: 10px; border: 1px solid transparent; }
 .field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-.field input[type=text] { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; }
+.field input[type=text], .field input[type=password], .field input[type=tel] { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--text-main); }
+.field input[type=checkbox] { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--primary); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; background: var(--bg); border-radius: var(--radius-sm); }
+.seg button { border: 0; background: transparent; color: var(--text-sub); font-size: 13px; font-weight: 600; padding: 10px 6px; border-radius: calc(var(--radius-sm) - 2px); }
+.seg button.on { background: var(--card); color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .field label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.field input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--primary); }
 .state-line { font-size: 12px; color: var(--danger); min-height: 18px; margin-top: 8px; }
 
 /* 结果阅读器 */

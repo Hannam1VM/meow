@@ -20,7 +20,12 @@ import org.json.JSONTokener
  * 通过 evaluateJavascript 完成「搜罗题目 / 扫码登录 / 状态检查」。
  */
 @SuppressLint("SetJavaScriptEnabled")
-class MeowPageRuntime(private val ctx: Context) {
+class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost? = null) {
+    interface LoginHost {
+        fun showLoginPage()
+        fun hideLoginPage()
+    }
+
     val web: WebView = WebView(ctx.applicationContext)
     private val handler = Handler(Looper.getMainLooper())
     private var phase = "idle"
@@ -31,6 +36,10 @@ class MeowPageRuntime(private val ctx: Context) {
     private var libsCache: String? = null
     private var stopped = false
     private var cookieReady = false
+    private var loginAccount = ""
+    private var loginPassword = ""
+    private var loginAutoSubmit = false
+    private var loginMode = "password"
 
     inner class MeowEval {
         @JavascriptInterface
@@ -68,7 +77,9 @@ class MeowPageRuntime(private val ctx: Context) {
                 if (url.isNullOrEmpty()) return
                 injectLibs()
                 val p = phase
-                if ((p == "collect" || p == "qr" || p == "scan") && pending != null) {
+                if (p == "login" && pending != null) {
+                    handler.postDelayed({ onLoginPageReady() }, 900L)
+                } else if ((p == "collect" || p == "qr" || p == "scan") && pending != null) {
                     handler.postDelayed({ onTargetReady(p) }, if (p == "collect") waitMs else 1200L)
                 }
             }
@@ -220,6 +231,83 @@ class MeowPageRuntime(private val ctx: Context) {
                 finish(jsonOf("ok" to false, "error" to "登录页加载超时，请检查网络"))
             }
         }, 20000L)
+    }
+
+    /** 打开可见的学习通登录页：支持账密预填、短信验证码与滑块验证，登录后自动回收。 */
+    fun login(mode: String, account: String, password: String, autoSubmit: Boolean,
+              cb: (JSONObject) -> Unit) = onUi {
+        pending = cb
+        phase = "login"
+        loginMode = if (mode == "code") "code" else "password"
+        loginAccount = account
+        loginPassword = password
+        loginAutoSubmit = autoSubmit && loginMode == "password"
+        loginHost?.showLoginPage()
+        val url = if (loginMode == "code") {
+            "https://passport2.chaoxing.com/mlogin?quick=0&loginType=2&forbidotherlogin=0" +
+                "&newversion=true&fid=-1&refer=http%3A%2F%2Fi.mooc.chaoxing.com"
+        } else {
+            "https://passport2.chaoxing.com/login"
+        }
+        web.loadUrl(url)
+        handler.postDelayed({
+            if (phase == "login" && pending != null) {
+                loginHost?.hideLoginPage()
+                finish(jsonOf("ok" to false, "error" to "登录等待超时，请检查网络或账号后重试"))
+            }
+        }, 180000L)
+    }
+
+    private fun onLoginPageReady() = onUi {
+        if (phase != "login") return@onUi
+        val a = JSONObject.quote(loginAccount)
+        val p = JSONObject.quote(loginPassword)
+        val js = "(function(){try{" +
+            "if(window.jQuery){jQuery('.prompt-info .checkBox').addClass('checkedBox');" +
+            "jQuery('#policyMask').hide();}" +
+            "var a=$a,p=$p;" +
+            "var ph=document.querySelector('#phone');" +
+            "if(ph&&a){ph.value=a;ph.dispatchEvent(new Event('input',{bubbles:true}));}" +
+            "var pw=document.querySelector('#pwd');" +
+            "if(pw&&p){pw.value=p;pw.dispatchEvent(new Event('input',{bubbles:true}));}" +
+            "}catch(e){}})();"
+        web.evaluateJavascript(js, null)
+        if (loginAutoSubmit) {
+            handler.postDelayed({
+                if (phase == "login") {
+                    web.evaluateJavascript("(function(){try{" +
+                        "if(window.hasAgreePolicy&&!window.hasAgreePolicy(null))return;" +
+                        "if(typeof window.loginByPhoneAndPwd==='function')window.loginByPhoneAndPwd();" +
+                        "else{var b=document.querySelector('.btn-big-blue');if(b)b.click();}" +
+                        "}catch(e){}})();", null)
+                }
+            }, 800L)
+        }
+        pollLogin()
+    }
+
+    private fun pollLogin(): Unit = onUi {
+        if (phase != "login" || pending == null) return@onUi
+        val url = web.url.orEmpty()
+        val cm = CookieManager.getInstance()
+        val ck = cm.getCookie(".chaoxing.com").orEmpty() + ";" + cm.getCookie("i.chaoxing.com").orEmpty()
+        val logged = !url.contains("passport2.chaoxing.com") &&
+            url.contains("chaoxing.com") &&
+            (ck.contains("UID=") || ck.contains("p_auth_token=") || ck.contains("cx_p_token="))
+        if (logged) {
+            cm.flush()
+            loginHost?.hideLoginPage()
+            finish(jsonOf("ok" to true, "loggedIn" to true, "url" to url, "mode" to loginMode))
+        } else {
+            handler.postDelayed({ pollLogin() }, 1200L)
+        }
+    }
+
+    fun hideLogin() = onUi {
+        loginHost?.hideLoginPage()
+        if (phase == "login") {
+            finish(jsonOf("ok" to true, "cancelled" to true, "loggedIn" to false))
+        }
     }
 
     fun scanPayloads(cb: (JSONObject) -> Unit) = onUi {
