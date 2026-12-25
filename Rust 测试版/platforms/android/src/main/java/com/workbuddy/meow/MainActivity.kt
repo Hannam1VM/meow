@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var page: MeowPageRuntime
     private lateinit var bridge: MeowIpcBridge
     private lateinit var loginScreen: LinearLayout
+    private lateinit var loginTitle: TextView
     private lateinit var root: FrameLayout
     private val bootExecutor = Executors.newSingleThreadExecutor()
 
@@ -161,7 +162,7 @@ class MainActivity : AppCompatActivity() {
                 setBackgroundColor(Color.parseColor("#2E7D5B"))
                 setPadding(24, 18, 24, 18)
             }
-            val title = TextView(this).apply {
+            loginTitle = TextView(this).apply {
                 text = "学习通登录 · 账密 / 验证码"
                 setTextColor(Color.WHITE)
                 textSize = 15f
@@ -174,7 +175,7 @@ class MainActivity : AppCompatActivity() {
                 setPadding(20, 6, 4, 6)
                 setOnClickListener { page.hideLogin() }
             }
-            topBar.addView(title)
+            topBar.addView(loginTitle)
             topBar.addView(backBtn)
             loginScreen = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -201,6 +202,9 @@ class MainActivity : AppCompatActivity() {
                 override fun hideLoginPage(web: WebView) {
                     (web.parent as? ViewGroup)?.removeView(web)
                     loginScreen.visibility = View.GONE
+                }
+                override fun onLoginHint(text: String) {
+                    runOnUiThread { loginTitle.text = text }
                 }
             })
             bridge = MeowIpcBridge(this, assetsDir, uiWeb, page)
