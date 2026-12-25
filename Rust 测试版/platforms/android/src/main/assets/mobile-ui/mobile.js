@@ -85,6 +85,7 @@
   }
   function openReader(key) {
     state.docKey = key || 'index';
+    if (window.__meowDocLoader) window.__meowDocLoader.setCurrentDoc(state.docKey);
     $('#readerMask').classList.add('open');
     $('#readerContent').innerHTML = '<p class="muted">正在加载文档…</p>';
     $('#readerTitle').textContent = (DOCS.filter(function (d) { return d[0] === state.docKey; })[0] || ['', '说明文档'])[1];
@@ -422,6 +423,10 @@
       var b = e.target.closest('button[data-doc]'); if (!b) return;
       openReader(b.dataset.doc);
     };
+    if (window.__meowDocLoader) {
+      window.__meowDocLoader.bindLinks($('#readerContent'), function (k) { if (k) openReader(k); });
+      window.__meowDocLoader.bindLinks($('#docBody'), function (k) { if (k) openReader(k); });
+    }
     $('#readerSearch').oninput = function (e) { state.docQuery = e.target.value; renderReaderNav(); };
     $('#readerBack').onclick = function () { openReader('index'); };
     $('#readerClose').onclick = closeReader;
