@@ -64,28 +64,74 @@ def cmd_serve(args) -> int:
     return 0
 
 
-def cmd_github(args) -> int:
-    out = ensure_release(args.version, args.rebuild)
-    if not shutil.which("gh"):
-        raise SystemExit("未找到 gh CLI，请先安装并登录：https://cli.github.com/  →  gh auth login")
-    tag = args.tag or f"v{args.version}"
-    files = [str(p) for p in sorted(out.iterdir()) if p.is_file()]
-    cmd = ["gh", "release", "create", tag, "--title", f"MEOW {args.version} · 多系统测试包",
-           "--notes", "在 Windows 汇总构建，供 macOS / iOS / Linux 下载测试。校验见 SHA256SUMS.txt。"]
-    if args.repo:
-        cmd += ["--repo", args.repo]
-    if args.prerelease:
+def find_gh() -> str:
+    found = shutil.which("gh")
+    if found:
+        return found
+    for p in (Path.home() / "WorkBuddy/2026-12-18-19-23-11/chaoxing-desktop/.tools/bin/gh.exe",):
+        if p.is_file():
+            return str(p)
+    raise SystemExit("未找到 gh CLI，请先安装并登录：https://cli.github.com/  →  gh auth login")
+
+
+def gh_release(gh: str, tag: str, title: str, notes: str, files: list[str],
+               repo: str, prerelease: bool) -> int:
+    cmd = [gh, "release", "create", tag, "--title", title, "--notes", notes]
+    if repo:
+        cmd += ["--repo", repo]
+    if prerelease:
         cmd += ["--prerelease"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0 and "already_exists" not in (r.stderr + r.stdout).lower():
         print(r.stderr, file=sys.stderr)
         return 1
-    up = ["gh", "release", "upload", tag] + files + (["--repo", args.repo] if args.repo else []) + ["--clobber"]
+    up = [gh, "release", "upload", tag] + files + (["--repo", repo] if repo else []) + ["--clobber"]
     r2 = subprocess.run(up, capture_output=True, text=True)
     if r2.returncode != 0:
         print(r2.stderr, file=sys.stderr)
         return 1
     print(f"OK: 已上传 {len(files)} 个文件到 GitHub Release {tag}")
+    return 0
+
+
+def cmd_github(args) -> int:
+    out = ensure_release(args.version, args.rebuild)
+    gh = find_gh()
+    tag = args.tag or f"v{args.version}"
+    files = [str(p) for p in sorted(out.iterdir()) if p.is_file()]
+    return gh_release(gh, tag, f"MEOW {args.version} · 多系统测试包",
+                      "在 Windows 汇总构建，供 macOS / iOS / Linux 下载测试。校验见 SHA256SUMS.txt。",
+                      files, args.repo, args.prerelease)
+
+
+def cmd_split(args) -> int:
+    """PC 端与移动端分开生成清单/下载页/zip，并分别上传到两个 GitHub Release。"""
+    out = ensure_release(args.version, args.rebuild)
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "make-release.py"),
+                    "--version", args.version, "--out", str(out), "--split"], check=True)
+    if args.no_upload:
+        return 0
+    gh = find_gh()
+    notes = (
+        "## MEOW {v} · {label}\n\n"
+        "同步 Rust 核心题目提取修复（全 frame 收集 / iframe 题目 / 自动切含题 tab / 课程与作业考试扫描）。\n"
+        "源码同步分支：`rust-beta`（<https://github.com/Hannam1VM/meow/tree/rust-beta>）。\n"
+        "校验：见 `SHA256SUMS.txt`，下载页见 `index.html`。\n"
+    )
+    for group, label in (("pc", "PC 端"), ("mobile", "移动端")):
+        gdir = out / group
+        manifest = json.loads((gdir / "manifest.json").read_text(encoding="utf-8"))
+        names = {a["name"] for items in manifest["artifacts"].values() for a in items}
+        names |= {"index.html", "manifest.json", "SHA256SUMS.txt"}
+        files = [str(gdir / n) for n in sorted(names)]
+        bundle = ROOT / "dist" / f"MEOW-v{args.version}-{group.upper()}.zip"
+        if bundle.is_file():
+            files.append(str(bundle))
+        tag = f"v{args.version}-{group}"
+        rc = gh_release(gh, tag, f"MEOW {args.version} · {label}（题目提取修复版）",
+                        notes.format(v=args.version, label=label), files, args.repo, True)
+        if rc != 0:
+            return rc
     return 0
 
 
@@ -119,6 +165,10 @@ def main() -> int:
     p.set_defaults(func=cmd_github)
     p = sub.add_parser("package", help="打成单一 zip 便于转移上传")
     p.set_defaults(func=cmd_package)
+    p = sub.add_parser("split", help="PC 端与移动端分开打包并分别上传到 GitHub Release")
+    p.add_argument("--repo", default="")
+    p.add_argument("--no-upload", action="store_true", help="只生成分组目录与 zip，不上传")
+    p.set_defaults(func=cmd_split)
     args = ap.parse_args()
     return args.func(args)
 

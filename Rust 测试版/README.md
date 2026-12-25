@@ -172,6 +172,16 @@ python scripts/functional-verify.py --wait 3.0
   - 实机 `scan-catalog` 58 项、`scan-knowledge` 48 项、`scan-homework-exams` 12 作业 + 1 考试（另跳过 1 份待批阅）；`list-pages` 正常列出页面。
   - 回归：`cargo test --workspace` **34/34 PASS**；`functional-verify.py` **14/14 PASS**（无已登录学习通标签的干净环境）；`sync-mobile-assets.py mismatches=0`；`releases/v1.1.4-beta` 与 `dist/MEOW-v1.1.4-beta-release-bundle.zip` 已刷新，`dist/windows-x64/` 已同步新版三件套。
 
+### 2026-12-25 多平台同步与 PC / 移动端分端发布
+
+- **源码同步**：Rust 核心（`meow-cdp` / `meow-daemon` / `meow-ffi` / `meow-shell`）为全平台共享，已排除构建缓存后同步到 <https://github.com/Hannam1VM/meow> 的 `rust-beta` 分支（548 文件，含 `.github/workflows/build.yml` 原始模板于本地工程）。
+- **移动端资产同步**：`sync-mobile-assets.py` 通过后，`ui/` 127 文件、50 个 MD 文档与图片、`shim.js`、`page_lib.js` 在 Android / iOS 资源目录与桌面版逐字节一致（`mismatches=0`）。
+- **分端发布**：`scripts/make-release.py --split` 与 `scripts/publish-release.py split` 按 PC 端（Windows / macOS / Linux）与移动端（Android / iOS）生成独立清单、下载页、校验和与整包 zip；已上传两个独立 Release：
+  - PC 端：<https://github.com/Hannam1VM/meow/releases/tag/v1.1.4-beta-pc>
+  - 移动端：<https://github.com/Hannam1VM/meow/releases/tag/v1.1.4-beta-mobile>
+- **本次实编产物**：Windows x64 三件套 + WebView2Loader（修复版）；Android `MeowBeta-release.apk` 与 `MeowBeta-debug.apk`（重建并 v2 签名，含最新移动端资产与 Rust 核心）。Android 测试签名证书已更新，若手机已安装旧版请先卸载再安装。
+- **其余平台**：macOS / iOS 需 Apple 硬件与 Xcode（见 `.github/workflows/build.yml` 的 `macos-14` job），Linux 需 Docker 或 Ubuntu Runner；当前 GitHub OAuth 令牌缺少 `workflow` scope，云端 CI 触发需先执行 `gh auth refresh -s workflow` 后推送工作流文件并运行 `gh workflow run build.yml --ref rust-beta`。
+
 ## 卸载、下载与更新逻辑
 
 - **卸载**：设置 → 卸载，与原版一致；`openAppDir` / `openBin` 打开程序与结果目录，`clearAppData` 清除登录态与设置（**不删除提取结果**），`openUninstaller` 在 NSIS 安装版启动「Uninstall MEOW.exe」，绿色版返回 `PORTABLE` 并提示删除软件目录即可。
