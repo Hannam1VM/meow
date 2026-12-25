@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.1.4-beta"
+VERSION = "1.2"
 
 PLATFORMS = {
     "windows": {"label": "Windows", "icon": "⊞", "hint": "Windows 10/11 x64 · 需系统 WebView2 Runtime"},

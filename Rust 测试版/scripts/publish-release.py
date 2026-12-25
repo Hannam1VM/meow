@@ -25,7 +25,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_VERSION = "1.1.4-beta"
+DEFAULT_VERSION = "1.2"
 
 
 def ensure_release(ver: str, rebuild: bool) -> Path:
@@ -135,6 +135,69 @@ def cmd_split(args) -> int:
     return 0
 
 
+def build_clean_assets(version: str) -> dict[str, list[str]]:
+    """生成干净的 v1.2 分端资产：每端仅一个命名清晰的平台包 + README.md。"""
+    import hashlib
+    out = ROOT / "dist" / f"v{version}"
+    out.mkdir(parents=True, exist_ok=True)
+    readme = out / "README.md"
+    if not readme.is_file():
+        readme = ROOT / "README.md"
+    pc_zip = out / f"meow-v{version}-windows-x86_64.zip"
+    win = ROOT / "dist" / "windows-x64"
+    with zipfile.ZipFile(pc_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name in ("MEOW-Beta.exe", "meow-daemon.exe", "meow_ffi.dll", "WebView2Loader.dll"):
+            p = win / name
+            if p.is_file():
+                zf.write(p, name)
+        if readme.is_file():
+            zf.write(readme, "README.md")
+    mobile_apk = out / f"meow-v{version}-android-arm64.apk"
+    src_apk = ROOT / "dist" / "android" / "MeowBeta-release.apk"
+    if src_apk.is_file():
+        shutil.copy2(src_apk, mobile_apk)
+    out_readme = out / "README.md"
+    if readme.is_file() and readme.resolve() != out_readme.resolve():
+        shutil.copy2(readme, out_readme)
+    sums = []
+    for p in sorted(out.iterdir()):
+        if p.is_file() and p.name != "SHA256SUMS.txt":
+            sums.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}")
+    (out / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")
+    groups: dict[str, list[str]] = {"pc": [str(pc_zip)], "mobile": []}
+    if mobile_apk.is_file():
+        groups["mobile"] = [str(mobile_apk)]
+    if readme.is_file():
+        groups["pc"].append(str(out_readme))
+        groups["mobile"].append(str(out_readme))
+    return groups
+
+
+def cmd_clean(args) -> int:
+    """按 v1.2 干净资产规则打包并上传到 PC / 移动端两个 Release。"""
+    groups = build_clean_assets(args.version)
+    if args.no_upload:
+        for g, files in groups.items():
+            print(f"  {g}: " + ", ".join(Path(f).name for f in files))
+        return 0
+    gh = find_gh()
+    notes = (
+        "## MEOW {v} · {label}\n\n"
+        "- 主线：`main` 分支（tag `v1.2`）；后续修复均基于 v1.2。\n"
+        "- 包含：全 frame 题目提取与正确 `enc` 的目录/作业/考试扫描修复。\n"
+        "- 校验：GitHub 自动显示每个资产的 `sha256` 摘要；本地清单见 `SHA256SUMS.txt`。\n"
+        "- 文档与更新记录见 `README.md`。\n"
+    )
+    for group, label in (("pc", "PC 端"), ("mobile", "移动端")):
+        tag = f"v{args.version}-{group}"
+        rc = gh_release(gh, tag, f"MEOW {args.version} · {label}",
+                        notes.format(v=args.version, label=label),
+                        groups[group], args.repo, False)
+        if rc != 0:
+            return rc
+    return 0
+
+
 def cmd_package(args) -> int:
     out = ensure_release(args.version, args.rebuild)
     dest = ROOT / "dist" / f"MEOW-v{args.version}-release-bundle.zip"
@@ -169,6 +232,10 @@ def main() -> int:
     p.add_argument("--repo", default="")
     p.add_argument("--no-upload", action="store_true", help="只生成分组目录与 zip，不上传")
     p.set_defaults(func=cmd_split)
+    p = sub.add_parser("clean", help="v1.2 干净资产：每端仅一个命名清晰的平台包 + README.md")
+    p.add_argument("--repo", default="")
+    p.add_argument("--no-upload", action="store_true", help="只生成干净资产，不上传")
+    p.set_defaults(func=cmd_clean)
     args = ap.parse_args()
     return args.func(args)
 
