@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """同步原版 UI / MD 文档 / 页面注入库到 Android 与 iOS 工程资源目录。
 
-保证移动端与桌面版使用完全相同的 127 个 ui/ 文件（逐字节一致）、
+保证移动端与桌面版使用完全相同的 128 个 ui/ 文件（逐字节一致）、
 同一份 shim.js 与同一份 page_lib.js；MD 阅读器的 32 个文档键全部本地可用。
 """
 import hashlib
@@ -106,7 +106,7 @@ def collect_docs() -> tuple[list[Path], int]:
 def main():
     docs, doc_keys = collect_docs()
     ui_files = [p for p in sorted(UI.rglob("*")) if p.is_file()]
-    assert len(ui_files) == 127, f"ui/ 文件数异常: {len(ui_files)}"
+    assert len(ui_files) == 128, f"ui/ 文件数异常: {len(ui_files)}"
     assert SHIM.is_file(), "shim.js 缺失"
 
     for name, res in [("android", ANDROID_RES), ("ios", IOS_RES)]:
