@@ -62,7 +62,7 @@ object MeowPython {
             // 上报给 Rust 核心，env-info 直接返回真实环境状态
             runCatching { MeowBridge.envReport(st) }
             st
-        } catch (e: Exception) {
+        } catch (t: Throwable) {
             val st = JSONObject()
                 .put("ok", false)
                 .put("python", false)
@@ -70,7 +70,7 @@ object MeowPython {
                 .put("fontMaps", 0)
                 .put("runtime", "内置 Python 不可用")
                 .put("stage", "error")
-                .put("error", e.message ?: "未知错误")
+                .put("error", t.message ?: "未知错误")
             status = st
             ready = false
             runCatching { MeowBridge.envReport(st) }
@@ -95,10 +95,12 @@ object MeowPython {
         for (name in ctx.assets.list(prefix).orEmpty()) {
             val rel = "$prefix/$name"
             val out = File(dst, name)
-            val children = ctx.assets.list(rel)
+            val children = runCatching { ctx.assets.list(rel) }.getOrNull()
             if (children.isNullOrEmpty()) {
-                ctx.assets.open(rel).use { input ->
-                    FileOutputStream(out).use { dstStream -> input.copyTo(dstStream) }
+                runCatching {
+                    ctx.assets.open(rel).use { input ->
+                        FileOutputStream(out).use { dstStream -> input.copyTo(dstStream) }
+                    }
                 }
             } else {
                 copyAssetTree(ctx, rel, out)

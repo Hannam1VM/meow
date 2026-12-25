@@ -22,11 +22,13 @@ import org.json.JSONTokener
 @SuppressLint("SetJavaScriptEnabled")
 class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost? = null) {
     interface LoginHost {
-        fun showLoginPage()
-        fun hideLoginPage()
+        fun showLoginPage(web: WebView)
+        fun hideLoginPage(web: WebView)
     }
 
     val web: WebView = WebView(ctx.applicationContext)
+    /** 登录页使用独立 WebView，避免在运行中的 page.web 上来回 attach/detach 导致 WebView 崩溃。 */
+    private val loginWeb: WebView = WebView(ctx.applicationContext)
     private val handler = Handler(Looper.getMainLooper())
     private var phase = "idle"
     private var waitMs = 9000L
@@ -51,11 +53,11 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
         }
     }
 
-    init {
+    private fun configure(v: WebView) {
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
-        cm.setAcceptThirdPartyCookies(web, true)
-        web.settings.apply {
+        runCatching { cm.setAcceptThirdPartyCookies(v, true) }
+        v.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
@@ -70,16 +72,18 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
                 "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         }
-        web.addJavascriptInterface(MeowEval(), "MeowEval")
+        v.addJavascriptInterface(MeowEval(), "MeowEval")
+    }
+
+    init {
+        configure(web)
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 if (url.isNullOrEmpty()) return
                 injectLibs()
                 val p = phase
-                if (p == "login" && pending != null) {
-                    handler.postDelayed({ onLoginPageReady() }, 900L)
-                } else if ((p == "collect" || p == "qr" || p == "scan") && pending != null) {
+                if ((p == "collect" || p == "qr" || p == "scan") && pending != null) {
                     handler.postDelayed({ onTargetReady(p) }, if (p == "collect") waitMs else 1200L)
                 }
             }
@@ -88,6 +92,21 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
         }
         // 预加载空白文档，使 page_lib.js 的注入上下文尽早就绪
         web.loadUrl("about:blank")
+
+        configure(loginWeb)
+        loginWeb.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (url.isNullOrEmpty()) return
+                val p = phase
+                if (p == "login" && pending != null) {
+                    handler.postDelayed({ onLoginPageReady() }, 900L)
+                }
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean = false
+        }
+        loginWeb.loadUrl("about:blank")
     }
 
     /** 所有 WebView 调用必须在主线程；即便上游从任意线程调用也安全兜底。 */
@@ -242,17 +261,17 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
         loginAccount = account
         loginPassword = password
         loginAutoSubmit = autoSubmit && loginMode == "password"
-        loginHost?.showLoginPage()
+        loginHost?.showLoginPage(loginWeb)
         val url = if (loginMode == "code") {
             "https://passport2.chaoxing.com/mlogin?quick=0&loginType=2&forbidotherlogin=0" +
                 "&newversion=true&fid=-1&refer=http%3A%2F%2Fi.mooc.chaoxing.com"
         } else {
             "https://passport2.chaoxing.com/login"
         }
-        web.loadUrl(url)
+        loginWeb.loadUrl(url)
         handler.postDelayed({
             if (phase == "login" && pending != null) {
-                loginHost?.hideLoginPage()
+                loginHost?.hideLoginPage(loginWeb)
                 finish(jsonOf("ok" to false, "error" to "登录等待超时，请检查网络或账号后重试"))
             }
         }, 180000L)
@@ -271,11 +290,11 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             "var pw=document.querySelector('#pwd');" +
             "if(pw&&p){pw.value=p;pw.dispatchEvent(new Event('input',{bubbles:true}));}" +
             "}catch(e){}})();"
-        web.evaluateJavascript(js, null)
+        loginWeb.evaluateJavascript(js, null)
         if (loginAutoSubmit) {
             handler.postDelayed({
                 if (phase == "login") {
-                    web.evaluateJavascript("(function(){try{" +
+                    loginWeb.evaluateJavascript("(function(){try{" +
                         "if(window.hasAgreePolicy&&!window.hasAgreePolicy(null))return;" +
                         "if(typeof window.loginByPhoneAndPwd==='function')window.loginByPhoneAndPwd();" +
                         "else{var b=document.querySelector('.btn-big-blue');if(b)b.click();}" +
@@ -288,7 +307,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
 
     private fun pollLogin(): Unit = onUi {
         if (phase != "login" || pending == null) return@onUi
-        val url = web.url.orEmpty()
+        val url = loginWeb.url.orEmpty()
         val cm = CookieManager.getInstance()
         val ck = cm.getCookie(".chaoxing.com").orEmpty() + ";" + cm.getCookie("i.chaoxing.com").orEmpty()
         val logged = !url.contains("passport2.chaoxing.com") &&
@@ -296,7 +315,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             (ck.contains("UID=") || ck.contains("p_auth_token=") || ck.contains("cx_p_token="))
         if (logged) {
             cm.flush()
-            loginHost?.hideLoginPage()
+            loginHost?.hideLoginPage(loginWeb)
             finish(jsonOf("ok" to true, "loggedIn" to true, "url" to url, "mode" to loginMode))
         } else {
             handler.postDelayed({ pollLogin() }, 1200L)
@@ -304,7 +323,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
     }
 
     fun hideLogin() = onUi {
-        loginHost?.hideLoginPage()
+        loginHost?.hideLoginPage(loginWeb)
         if (phase == "login") {
             finish(jsonOf("ok" to true, "cancelled" to true, "loggedIn" to false))
         }
@@ -350,6 +369,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
     fun destroy() {
         finish(jsonOf("ok" to true, "stopped" to true))
         try { web.destroy() } catch (_: Exception) {}
+        try { loginWeb.destroy() } catch (_: Exception) {}
     }
 }
 

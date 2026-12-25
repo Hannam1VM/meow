@@ -193,6 +193,14 @@ def check_mobile_ui_and_env() -> dict:
         "doc_assets_resolved": check_doc_assets(),
         "credential_login": all(k in html for k in ("loginMask", "loginTabs", "loginAccount", "loginPassword", "loginRemember"))
             and "loginOpen" in js and "savedCredentials" in js and "loginByPhoneAndPwd" in runtime_kt,
+        "crash_guard": (ANDROID / "java/com/workbuddy/meow/MeowCrashGuard.kt").is_file()
+            and "MeowCrashGuard.install" in main_kt
+            and "showDiagnostic" in main_kt
+            and "catch (t: Throwable)" in python_kt
+            and "catch (t: Throwable)" in bridge,
+        "isolated_login_webview": "private val loginWeb: WebView" in runtime_kt
+            and "showLoginPage(web: WebView)" in main_kt
+            and "loginWeb.loadUrl(url)" in runtime_kt,
     }
     return {"checks": checks, "ok": all(checks.values())}
 

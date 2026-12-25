@@ -52,8 +52,9 @@ class MeowIpcBridge(
         handler.post {
             try {
                 dispatch(id, method, args)
-            } catch (e: Exception) {
-                respond(id, jsonOf("ok" to false, "error" to (e.message ?: "未知错误")))
+            } catch (t: Throwable) {
+                android.util.Log.e("MeowIpc", "dispatch failed: $method", t)
+                respond(id, jsonOf("ok" to false, "error" to (t.message ?: "未知错误")))
             }
         }
     }
@@ -66,12 +67,12 @@ class MeowIpcBridge(
             for (k in data.keys()) if (!out.has(k)) out.put(k, data.get(k))
         }
         val js = "window.__meowResolve && window.__meowResolve($id, $out);"
-        handler.post { uiWeb.evaluateJavascript(js, null) }
+        handler.post { runCatching { uiWeb.evaluateJavascript(js, null) } }
     }
 
     private fun emit(event: String, payload: JSONObject) {
         val js = "window.__meowEmit && window.__meowEmit('$event', $payload);"
-        handler.post { uiWeb.evaluateJavascript(js, null) }
+        handler.post { runCatching { uiWeb.evaluateJavascript(js, null) } }
     }
 
     private fun core(method: String, params: JSONObject = JSONObject()): JSONObject {

@@ -255,3 +255,12 @@ v1.2 起主线改用 **Rust 守护进程（`meow-cdp` / `meow-daemon` / `meow-co
 - **说明文档全部缺失修复**：根因是 Android `MeowAssets.ensure` 把 `assets/docs`（其下已是 `README.md` + `docs/*.md` 的桌面根目录布局）又多套了一层 `docs/` 释放，导致 `MOBILE_DOC_MAP` 的 32 个相对路径除 README 外全部落空；而且资源版本标记 `meow-assets-v1.2-1` 未随上次改动升级，已安装用户不会重新释放。现改为 `copyTree(ctx, "docs", root)` 并把标记升为 `meow-assets-v1.2-3`，升级覆盖安装即自动重新释放；兼容检查新增 `doc_assets_resolved` 逐项校验 32 个映射路径在内置资源中真实存在。
 - **账密 / 短信验证码登录（不再依赖扫码）**：首页「登录学习通」弹出三模式登录面板（账号密码 / 短信验证码 / 扫码）。账密模式可勾选「记住本机账密」（仅写入应用私有目录 `files/meow/meow-login.json`，不上传），下次自动回填并一键登录；点击后把学习通真实登录 WebView 置顶显示（`MainActivity` 登录层 + `MeowPageRuntime.login`），自动同意协议、预填账密、提交表单，遇到图形/滑块验证可直接在该页完成。验证码模式打开 `/mlogin?loginType=2`，可直接输入手机号、获取短信验证码并完成滑块。检测到 `UID` / `p_auth_token` 等登录 Cookie 且离开登录页后自动收起登录层并刷新登录态、发现课程。
 - **回归**：`scripts/mobile-compat-check.py` 全项通过（新增 `doc_assets_resolved` / `credential_login`），浏览器竖版 390×844 登录面板交互验收通过。
+
+### 2026-12-25 v1.2 移动端稳定性加固（启动崩溃兜底 · 独立登录 WebView · 崩溃日志落盘）
+
+> 仅增量补充，保留上文全部历史内容；基于真机「打不开闪退」反馈修复。
+
+- **消除 View 迁移风险**：登录页改用独立 `loginWeb`（`MeowPageRuntime`），不再把运行中的 `page.web` 在父容器之间搬进搬出；`MainActivity` 一次性组装 `root`（uiWeb + 进度层 + 登录层）再 `setContentView`，不再先 `setContentView(box)` 后迁移。
+- **启动全链路兜底**：`MeowAssets.copyTree` 单文件异常不再中断整体释放，版本标记 `meow-assets-v1.2-4` 仅在关键文档齐全后写入；`MeowBridge.init`、`MeowPython.setup`、`MeowIpcBridge.dispatch` 全部改为捕获 `Throwable`（含 native `Error`），避免后台线程未捕获异常直接终止进程。
+- **崩溃日志自动落盘与诊断页**：新增 `MeowCrashGuard`，所有线程未捕获异常把完整堆栈写入 `files/meow/meow-crash.log` 与文档目录副本；若 10 分钟内发生过崩溃，下次启动显示诊断页并可一键复制日志、清除后继续启动，不再「一闪就没、无从排查」。
+- **回归**：`scripts/mobile-compat-check.py` 全项通过（新增 `crash_guard`、`isolated_login_webview` 两项）。
