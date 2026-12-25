@@ -133,8 +133,47 @@ def check_webview_runtime() -> dict:
     return {"checks": checks, "ok": all(checks.values())}
 
 
+def check_mobile_ui_and_env() -> dict:
+    ui_dir = ANDROID_RES / "mobile-ui"
+    css = (ui_dir / "mobile.css").read_text(encoding="utf-8")
+    html = (ui_dir / "index.html").read_text(encoding="utf-8")
+    js = (ui_dir / "mobile.js").read_text(encoding="utf-8")
+    proj = ANDROID.parent.parent
+    manifest = (ANDROID / "AndroidManifest.xml").read_text(encoding="utf-8")
+    bridge = (ANDROID / "java/com/workbuddy/meow/MeowIpcBridge.kt").read_text(encoding="utf-8")
+    main_kt = (ANDROID / "java/com/workbuddy/meow/MainActivity.kt").read_text(encoding="utf-8")
+    python_kt = (ANDROID / "java/com/workbuddy/meow/MeowPython.kt").read_text(encoding="utf-8")
+    gradle = (proj / "build.gradle.kts").read_text(encoding="utf-8")
+    ffi = (ROOT / "crates/meow-ffi/src/lib.rs").read_text(encoding="utf-8")
+    checks = {
+        "portrait_layout": "--tab-h" in css and ".tabbar" in css and "@media (orientation: portrait)" in css and 'id="tabbar"' in html,
+        "landscape_layout": "@media (orientation: landscape)" in css and ".rail" in css,
+        "design_tokens": all(t in css for t in ("--primary:", "--radius:", "--shadow:", "--text-main:")),
+        "mobile_ui_wired": "mobile-ui/index.html" in main_kt and "AndroidMeow" in main_kt,
+        "launcher_icon": 'android:icon="@mipmap/ic_launcher"' in manifest and (ANDROID / "res/mipmap-xxxhdpi/ic_launcher.png").is_file(),
+        "adaptive_icon": (ANDROID / "res/mipmap-anydpi-v26/ic_launcher.xml").is_file(),
+        "terms_stable_log": "termsLogPath()" in bridge and "meow-terms-signatures.jsonl" in bridge,
+        "rust_data_dir_override": 'MeowBridge.init("zh-CN", assetsDir.absolutePath)' in main_kt
+            and "meow_init_ext" in ffi
+            and "set_user_data_dir" in (ROOT / "crates/meow-core/src/platform.rs").read_text(encoding="utf-8"),
+        "terms_faithful_response": "if (r.has(\"ok\")) r" in bridge and "terms::status_response" in ffi,
+        "bundled_python": "com.chaquo.python" in gradle and "version = \"3.13\"" in gradle,
+        "python_deps": 'install("numpy' in gradle and 'install("fonttools"' in gradle,
+        "python_decipher_assets": (ANDROID_RES / "python/decipher/ref_bits.npy").is_file()
+            and (ANDROID_RES / "python/decipher/ref_chars.json").is_file()
+            and (ANDROID_RES / "python/decipher/mobile_decipher.py").is_file()
+            and (ANDROID / "python/meow_decipher.py").is_file(),
+        "python_auto_setup": "MeowPython.setup" in main_kt and "MeowBridge.envReport" in python_kt,
+        "rust_env_info": '"env-info"' in ffi and '"font-decode"' in ffi,
+        "ui_files_present": all((ui_dir / f).is_file() for f in ("index.html", "mobile.css", "mobile.js", "app.png")),
+        "terms_sheet": "termsStatus" in js and "termsSign" in js and "termsMask" in html,
+    }
+    return {"checks": checks, "ok": all(checks.values())}
+
+
 def check_js_syntax() -> dict:
     files = [
+        ANDROID_RES / "mobile-ui/mobile.js",
         ROOT / "assets/embedded/mobile_runtime.js",
         ROOT / "assets/embedded/mobile_ipc.js",
         ROOT / "assets/embedded/mobile_ipc_ios.js",
@@ -167,6 +206,7 @@ def main():
         "api": check_api_coverage(),
         "md_reader": check_md_reader(),
         "webview": check_webview_runtime(),
+        "mobile_ui_env": check_mobile_ui_and_env(),
         "js": check_js_syntax(),
     }
     report["ok"] = all(v["ok"] for k, v in report.items() if isinstance(v, dict) and "ok" in v)

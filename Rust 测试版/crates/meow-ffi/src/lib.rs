@@ -14,9 +14,33 @@ use meow_core::terms;
 use serde_json::{json, Value};
 use std::ffi::{c_char, CStr, CString};
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 static LAST_ERROR: Mutex<String> = Mutex::new(String::new());
+/// 宿主上报的移动端 Python 运行环境状态（随安装包预置，首次启动自动布置）
+static PYTHON_ENV: OnceLock<Value> = OnceLock::new();
+/// 最近一次字体反混淆映射表（由宿主 Python 解密器回传）
+static FONT_MAP: Mutex<Value> = Mutex::new(Value::Null);
+
+fn terms_log_for(params: &Value) -> PathBuf {
+    params.get("termsLog").and_then(|v| v.as_str())
+        .filter(|s| !s.trim().is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_else(terms::log_path)
+}
+
+/// 用字体映射表还原乱码文本；映射表由移动端内置 Python 解密器生成。
+fn apply_font_map(text: &str, map: &Value) -> String {
+    let Some(obj) = map.as_object() else { return text.to_string() };
+    if obj.is_empty() { return text.to_string(); }
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        let key = ch.to_string();
+        let mapped = obj.get(&key).and_then(|v| v.as_str());
+        out.push_str(mapped.unwrap_or(&key));
+    }
+    out
+}
 
 /// 与原版 main.js open-doc MAP 逐项一致（32 键，MD 阅读器离线文档）
 pub const MOBILE_DOC_MAP: &[(&str, &str)] = &[
@@ -119,11 +143,32 @@ fn core_call(method: &str, params: Value) -> Value {
             "termsAccepted": terms::terms_accepted(&terms::log_path()),
             "defaultExtractDir": meow_core::storage::get(None).dir,
         }),
-        "terms-status" => serde_json::to_value(terms::status(&terms::log_path())).unwrap(),
-        "terms-sign" => match terms::sign(&terms::log_path(), &params, meow_core::VERSION) {
-            Ok(r) => json!({"ok": true, "record": r}),
-            Err(e) => json!({"ok": false, "error": e}),
-        },
+        "terms-status" => terms::status_response(&terms_log_for(&params)),
+        "terms-sign" => terms::sign_response(&terms_log_for(&params), &params, meow_core::VERSION),
+        "env-info" => {
+            let mut env = PYTHON_ENV.get().cloned().unwrap_or_else(|| json!({
+                "python": false, "deps": false, "fontMaps": 0,
+                "runtime": "not-ready", "reason": "Python 运行时尚未上报"
+            }));
+            if let Some(obj) = env.as_object_mut() {
+                obj.entry("ok").or_insert_with(|| json!(true));
+                obj.entry("runtime").or_insert_with(|| json!("webview"));
+                obj.entry("fontMaps").or_insert_with(|| json!(0));
+            }
+            env
+        }
+        "font-decode" => {
+            let text = params.get("text").and_then(|v| v.as_str()).unwrap_or("");
+            let map = params.get("map").cloned().unwrap_or(Value::Null);
+            let active = if map.is_null() {
+                FONT_MAP.lock().map(|g| g.clone()).unwrap_or(Value::Null)
+            } else {
+                if let Ok(mut g) = FONT_MAP.lock() { *g = map.clone(); }
+                map
+            };
+            let decoded = apply_font_map(text, &active);
+            json!({"ok": true, "text": decoded, "map": active})
+        }
         "set-language" => {
             let code = params.get("lang").and_then(|v| v.as_str()).unwrap_or("zh-CN");
             json!({"ok": true, "lang": i18n::set_lang(code)})
@@ -183,6 +228,26 @@ pub extern "C" fn meow_init(lang: *const c_char) -> *mut c_char {
     json!({"ok": true, "lang": i18n::lang(), "version": meow_core::VERSION}).to_string().leak_c_string()
 }
 
+/// 宿主启动时传入应用私有数据目录（必须在任何 terms-status / terms-sign 之前调用一次）。
+#[no_mangle]
+pub extern "C" fn meow_init_ext(lang: *const c_char, data_dir: *const c_char) -> *mut c_char {
+    if let Some(dir) = unsafe { from_c_string(data_dir) } {
+        meow_core::platform::set_user_data_dir(PathBuf::from(dir));
+    }
+    meow_init(lang)
+}
+
+/// 宿主上报 Python 环境布置结果（版本、依赖、路径、字体映射数）
+#[no_mangle]
+pub extern "C" fn meow_env_report(info_json: *const c_char) -> *mut c_char {
+    let info = unsafe { from_c_string(info_json) }
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .unwrap_or_else(|| json!({"ok": false}));
+    let accepted = info.get("ok") != Some(&json!(false));
+    if accepted { let _ = PYTHON_ENV.set(info); }
+    json!({"ok": accepted}).to_string().leak_c_string()
+}
+
 /// 本地核心能力调用；远端守护进程调用由 Swift/Kotlin 侧 HTTP 客户端完成
 #[no_mangle]
 pub extern "C" fn meow_call_json(method: *const c_char, params_json: *const c_char) -> *mut c_char {
@@ -218,6 +283,33 @@ impl LeakCString for String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn terms_ipc_uses_explicit_path_and_reports_failure() {
+        let p = std::env::temp_dir().join(format!("meow-ffi-terms-{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        let st = core_call("terms-status", json!({"termsLog": p.to_string_lossy()}));
+        assert_eq!(st["ok"], true);
+        assert_eq!(st["accepted"], false);
+        assert_eq!(st["data"]["accepted"], false);
+        let bad = core_call("terms-sign", json!({"termsLog": p.to_string_lossy(), "signature": "", "readComplete": true}));
+        assert_eq!(bad["ok"], false);
+        let ok = core_call("terms-sign", json!({"termsLog": p.to_string_lossy(), "signature": "DM", "readComplete": true}));
+        assert_eq!(ok["ok"], true);
+        let st2 = core_call("terms-status", json!({"termsLog": p.to_string_lossy()}));
+        assert_eq!(st2["accepted"], true);
+        assert_eq!(st2["data"]["accepted"], true);
+        let _ = std::fs::remove_file(&p);
+    }
+
+    #[test]
+    fn font_decode_applies_map() {
+        let r = core_call("font-decode", json!({"text": "a甲c", "map": {"甲": "正", "b": "确"}}));
+        assert_eq!(r["ok"], true);
+        assert_eq!(r["text"], "a正c");
+        let r2 = core_call("font-decode", json!({"text": "b甲"}));
+        assert_eq!(r2["text"], "确正");
+    }
+
     #[test]
     fn c_abi_roundtrip() {
         let m = CString::new("defaults").unwrap();

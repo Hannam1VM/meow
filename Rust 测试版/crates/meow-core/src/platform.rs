@@ -1,5 +1,20 @@
 //! 跨平台路径与能力探测（Windows / macOS / Linux / iOS / Android / HarmonyOS）。
 use std::path::PathBuf;
+use std::sync::OnceLock;
+
+/// 移动端由宿主传入应用私有目录（Android filesDir / iOS Documents），
+/// 避免 HOME 环境变量在沙箱里指向不可写或每次启动变化的路径。
+static USER_DATA_OVERRIDE: OnceLock<PathBuf> = OnceLock::new();
+
+pub fn set_user_data_dir(dir: impl Into<PathBuf>) -> bool {
+    let dir = dir.into();
+    if dir.as_os_str().is_empty() { return false; }
+    USER_DATA_OVERRIDE.set(dir).is_ok()
+}
+
+pub fn user_data_override() -> Option<&'static PathBuf> {
+    USER_DATA_OVERRIDE.get()
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Os { Windows, Macos, Linux, Ios, Android, HarmonyOs, Unknown }
@@ -24,6 +39,7 @@ pub fn os_name() -> &'static str {
 }
 
 pub fn user_data_dir() -> PathBuf {
+    if let Some(p) = user_data_override() { return p.clone(); }
     if let Some(p) = std::env::var_os("MEOW_USER_DATA") { return PathBuf::from(p); }
     match current_os() {
         Os::Windows => std::env::var_os("APPDATA").map(|v| PathBuf::from(v).join("meow"))
@@ -37,6 +53,7 @@ pub fn user_data_dir() -> PathBuf {
 }
 
 pub fn documents_dir() -> PathBuf {
+    if let Some(p) = user_data_override() { return p.join("Documents"); }
     if let Some(p) = std::env::var_os("MEOW_DOCUMENTS") { return PathBuf::from(p); }
     match current_os() {
         Os::Windows => home().join("Documents"),

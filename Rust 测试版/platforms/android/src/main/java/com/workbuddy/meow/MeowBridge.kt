@@ -15,11 +15,15 @@ object MeowBridge {
 
     external fun meowVersion(): String
     external fun meowInit(lang: String): String
+    external fun meowInitExt(lang: String, dataDir: String): String
+    external fun meowEnvReport(infoJson: String): String
     external fun meowCallJson(method: String, paramsJson: String): String
     external fun meowFreeString(ptr: Long)
 
     fun version(): String = meowVersion()
     fun init(lang: String = "zh-CN"): String = meowInit(lang)
+    fun init(lang: String, dataDir: String): String = meowInitExt(lang, dataDir)
+    fun envReport(info: JSONObject): String = meowEnvReport(info.toString())
 
     fun localCall(method: String, params: JSONObject = JSONObject()): JSONObject =
         JSONObject(meowCallJson(method, params.toString()))

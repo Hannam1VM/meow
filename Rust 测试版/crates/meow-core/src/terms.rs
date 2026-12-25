@@ -50,6 +50,25 @@ pub fn status(path: &Path) -> TermsStatus {
     }
 }
 
+/// 统一 IPC 响应：同时给出 ok / data / 顶层 accepted，供 WebView 与桌面壳共用。
+pub fn status_response(path: &Path) -> serde_json::Value {
+    let st = status(path);
+    serde_json::json!({
+        "ok": true,
+        "accepted": st.accepted,
+        "version": st.version,
+        "data": st,
+    })
+}
+
+/// 签署响应：原生写入失败时如实返回 ok=false，杜绝前端“假成功”导致条款反复弹出。
+pub fn sign_response(path: &Path, payload: &serde_json::Value, app_version: &str) -> serde_json::Value {
+    match sign(path, payload, app_version) {
+        Ok(rec) => serde_json::json!({"ok": true, "data": {"record": rec, "accepted": true}}),
+        Err(e) => serde_json::json!({"ok": false, "error": e, "accepted": false}),
+    }
+}
+
 pub fn terms_gate(path: &Path) -> Result<(), &'static str> {
     if terms_accepted(path) { Ok(()) } else { Err("TERMS_REQUIRED") }
 }

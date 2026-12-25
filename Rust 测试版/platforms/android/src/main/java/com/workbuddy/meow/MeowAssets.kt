@@ -6,7 +6,7 @@ import java.io.FileOutputStream
 
 /** 把 assets/docs 与 assets/embedded 一次性释放到私有目录，供 Rust 核心（meow-ffi）离线读取。 */
 object MeowAssets {
-    private const val MARKER = "meow-assets-v1.1.4-beta-2"
+    private const val MARKER = "meow-assets-v1.2-1"
 
     fun ensure(ctx: Context): File {
         val root = File(ctx.filesDir, "meow")

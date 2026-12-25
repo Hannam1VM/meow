@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>MEOW</title>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div id="app">
+  <nav class="rail" id="rail">
+    <img class="brand" src="app.png" alt="MEOW">
+    <button data-tab="home" class="on"><svg class="ic lg" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>首页</span></button>
+    <button data-tab="courses"><svg class="ic lg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 5v14M4 10h16"/></svg><span>课程</span></button>
+    <button data-tab="results"><svg class="ic lg" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 13h7M9 17h7"/></svg><span>结果</span></button>
+    <button data-tab="me"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></button>
+  </nav>
+  <div class="main-col" style="display:flex;flex-direction:column;min-width:0;flex:1;">
+    <header class="topbar">
+      <img class="brand" src="app.png" alt="MEOW">
+      <span class="brand-name">MEOW</span>
+      <span class="spacer"></span>
+      <span class="pill" id="envPill">环境检测中</span>
+      <button class="icon-btn" id="btnTheme" title="切换主题"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
+    </header>
+
+    <main id="content">
+      <!-- 首页 -->
+      <section class="page active" id="page-home">
+        <div class="pane-a">
+          <h1 class="page-title">学习通题目整理</h1>
+          <div class="hero">
+            <div class="kicker" id="heroKicker">准备就绪</div>
+            <div class="big" id="heroBig">MEOW v1.2</div>
+            <div class="sub" id="heroSub">手机独立版 · 无需电脑与 CDP</div>
+            <div class="progress"><i id="heroBar"></i></div>
+            <div class="hero-stats">
+              <div><b id="statCourses">0</b><span>课程</span></div>
+              <div><b id="statPages">0</b><span>含题页面</span></div>
+              <div><b id="statResults">0</b><span>已提取</span></div>
+            </div>
+          </div>
+          <button class="btn primary block" id="btnPrimary">扫码登录并发现课程</button>
+          <div class="quick">
+            <button class="quick-card" data-go="courses"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><b>发现课程</b><br><small>扫描含题章节</small></span></button>
+            <button class="quick-card" id="btnExtractQuick"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span><span><b>批量提取</b><br><small>离线保存 MD</small></span></button>
+            <button class="quick-card" id="btnEnvCheck"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span><b>Python 环境</b><br><small>随包预置自检</small></span></button>
+            <button class="quick-card" data-go="me"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span><b>说明文档</b><br><small>条款与手册</small></span></button>
+          </div>
+        </div>
+        <div class="pane-b">
+          <h2 class="section-title">运行状态</h2>
+          <div class="card tight" id="statusList"></div>
+          <div class="card" style="margin-top:12px">
+            <div class="section-title" style="margin:0 0 6px">最近进度</div>
+            <div class="progress"><i id="jobBar"></i></div>
+            <div class="muted" id="jobLabel" style="font-size:12px;margin-top:8px"> idle</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 课程 -->
+      <section class="page" id="page-courses">
+        <h1 class="page-title">课程与含题页面</h1>
+        <div class="pane-a">
+          <div class="chips" id="courseChips">
+            <button class="chip on" data-filter="all">全部</button>
+            <button class="chip" data-filter="quiz">章节测验</button>
+            <button class="chip" data-filter="homework">作业</button>
+            <button class="chip" data-filter="exam">考试</button>
+            <button class="chip" data-filter="knowledge">知识点</button>
+          </div>
+          <div id="courseList"></div>
+        </div>
+        <div class="pane-b">
+          <div class="card tight">
+            <div class="row"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><div class="txt"><b>选择操作</b><small id="selSummary">尚未发现课程</small></div></div>
+            <div class="row"><button class="btn secondary sm" id="btnSelectAll" style="flex:1">全选</button><button class="btn ghost sm" id="btnSelectNone" style="flex:1">清空</button></div>
+          </div>
+          <button class="btn primary block" id="btnExtractSelected">提取所选页面</button>
+          <button class="btn secondary block" id="btnDiscover">重新发现课程</button>
+        </div>
+      </section>
+
+      <!-- 结果 -->
+      <section class="page" id="page-results">
+        <h1 class="page-title">提取结果</h1>
+        <div class="pane-a"><div id="resultList"></div></div>
+        <div class="pane-b">
+          <div class="card tight">
+            <div class="row"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span><div class="txt"><b>导出与保存</b><small id="saveHint">结果同时保存在 文档/MEOW</small></div></div>
+            <div class="row"><button class="btn secondary sm" id="btnSaveBatch" style="flex:1">保存全部为 MD</button><button class="btn ghost sm" id="btnOpenDir" style="flex:1">打开目录</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 我的 -->
+      <section class="page" id="page-me">
+        <h1 class="page-title">我的与环境</h1>
+        <div class="pane-a">
+          <div class="card">
+            <div class="section-title" style="margin:0 0 8px">内置运行环境</div>
+            <div id="envDetail" class="muted" style="font-size:12px">正在检测…</div>
+            <div class="progress"><i id="envBar"></i></div>
+          </div>
+          <div class="card tight" id="docMenu">
+            <div class="row" data-doc="manual"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span><div class="txt"><b>实机操作手册</b><small>从登录到提取的完整流程</small></div><span class="chev">›</span></div>
+            <div class="row" data-doc="terms"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="txt"><b>用户条款</b><small>查看与重新签署</small></div><span class="chev">›</span></div>
+            <div class="row" data-doc="privacy"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="txt"><b>隐私与免责声明</b><small>数据仅保存在本机</small></div><span class="chev">›</span></div>
+            <div class="row" id="btnReopenTerms"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><div class="txt"><b>重新阅读并签署条款</b><small>签署记录保存在应用私有目录</small></div><span class="chev">›</span></div>
+          </div>
+        </div>
+        <div class="pane-b">
+          <div class="card tight">
+            <div class="row" id="btnRecheckEnv"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></span><div class="txt"><b>重新检测 Python 环境</b><small>校验 CPython / numpy / fontTools</small></div><span class="chev">›</span></div>
+            <div class="row" id="btnClearData"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div class="txt"><b>清空提取目录</b><small id="extractDirLabel">文档/MEOW</small></div><span class="chev">›</span></div>
+          </div>
+          <div class="muted" style="font-size:11px;text-align:center;margin-top:16px">MEOW v1.2 · Rust + WebView + Python 3.13</div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" id="tabbar">
+      <button data-tab="home" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>首页</span></button>
+      <button data-tab="courses"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 5v14M4 10h16"/></svg><span>课程</span></button>
+      <button data-tab="results"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 13h7M9 17h7"/></svg><span>结果</span></button>
+      <button data-tab="me"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- 条款签字层 -->
+<div class="sheet-mask" id="termsMask">
+  <div class="sheet">
+    <div class="sheet-head"><svg class="ic lg" viewBox="0 0 24 24" style="color:var(--primary)"><path d="M12 3l8 4v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/></svg><b>用户条款与首次使用注意事项</b></div>
+    <div class="sheet-body">
+      <div class="muted" style="font-size:12px;margin-bottom:10px">本工具仅用于个人学习与题目整理：只读页面，不填写、不提交、不绕过风控；登录态与日志仅保存在本机，不上传。请自行确认你所在课程/平台允许此类整理，并自行承担合规责任。</div>
+      <div class="terms-box">
+        <div class="bar"><span>请完整阅读用户条款</span><span id="termsPct">0%</span></div>
+        <div class="body" id="termsBody">正在加载条款…</div>
+      </div>
+      <div class="field"><label><input type="checkbox" id="termsAgree" disabled><span>我已阅读并同意用户条款与注意事项</span></label></div>
+      <div class="field"><input type="text" id="termsSign" placeholder="请输入你的签名（昵称或姓名）" disabled></div>
+      <div class="state-line" id="termsState"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn ghost" id="termsCancel">暂不使用</button><button class="btn primary" id="termsConfirm" disabled>签字并继续</button></div>
+  </div>
+</div>
+
+<!-- 通用文档 / 状态弹层 -->
+<div class="sheet-mask" id="docMask">
+  <div class="sheet">
+    <div class="sheet-head"><b id="docTitle">说明文档</b><button class="icon-btn" id="docClose"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body doc-view" id="docBody"></div>
+    <div class="sheet-foot"><button class="btn primary" id="docOk">知道了</button></div>
+  </div>
+</div>
+
+<script src="mobile.js"></script>
+</body>
+</html>

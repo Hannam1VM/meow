@@ -34,6 +34,9 @@ class MeowIpcBridge(
         ctx.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)?.let { File(it, "MEOW") }
             ?: File(assetsDir, "extract")
 
+    /** 应用私有目录内固定条款签署日志：跨重启、跨升级可稳定读取，永不因 HOME 变化而重弹。 */
+    private fun termsLogPath(): String = File(assetsDir, "meow-terms-signatures.jsonl").absolutePath
+
     /** 仅供 WebView JS 调用的入口：必须带 @JavascriptInterface，否则 Android 4.2+ 不暴露给 JS。 */
     @JavascriptInterface
     fun call(msg: String) {
@@ -258,11 +261,20 @@ class MeowIpcBridge(
                         p.put("content", arg(args, 1) as? String ?: "")
                     }
                     "set-language" -> p.put("lang", arg(args, 0) as? String ?: "zh-CN")
-                    "terms-sign" -> if (arg(args, 0) is JSONObject) {
-                        val o = arg(args, 0) as JSONObject
-                        for (k in o.keys()) p.put(k, o.get(k))
+                    "terms-status" -> p.put("termsLog", termsLogPath())
+                    "terms-sign" -> {
+                        p.put("termsLog", termsLogPath())
+                        if (arg(args, 0) is JSONObject) {
+                            val o = arg(args, 0) as JSONObject
+                            for (k in o.keys()) if (k != "termsLog") p.put(k, o.get(k))
+                        }
                     }
-                    "font-decode" -> { p.put("text", arg(args, 0) ?: ""); p.put("fonts", arg(args, 1) ?: JSONArray()) }
+                    "font-decode" -> {
+                        val text = arg(args, 0)?.toString() ?: ""
+                        val map = MeowPython.decipherFont(arg(args, 1))
+                        p.put("text", text)
+                        if (map != null) p.put("map", map)
+                    }
                     else -> {}
                 }
                 val r = core(rpc, p)
@@ -270,9 +282,17 @@ class MeowIpcBridge(
                     r.put("cdp", false)
                     r.put("runtime", "webview")
                     r.put("browser", "系统 WebView")
+                    r.put("docsDir", assetsDir.absolutePath)
+                    r.put("extractDir", extractDir.absolutePath)
                 }
                 if (rpc == "storage-info") r.put("dir", extractDir.absolutePath)
-                respond(id, jsonOf("ok" to true, "data" to r))
+                // Rust 核心已返回规范 ok/data 结构：直接透传，绝不把 ok=false 伪装成成功
+                respond(id, if (r.has("ok")) r else jsonOf("ok" to true, "data" to r))
+            }
+            "mobile-setup-status" -> respond(id, jsonOf("ok" to true, "data" to MeowPython.status()))
+            "font-decipher" -> {
+                val map = MeowPython.decipherFont(arg(args, 0))
+                respond(id, jsonOf("ok" to (map != null), "data" to (map ?: JSONObject())))
             }
             "pick-md-file", "pickMdFile", "pick-extract-dir", "pickExtractDir", "pick-update-package", "pickUpdatePackage" -> {
                 respond(id, jsonOf("ok" to true, "data" to jsonOf("ok" to false, "canceled" to true)))

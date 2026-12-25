@@ -211,3 +211,14 @@ python scripts/functional-verify.py --wait 3.0
 - [体积对比与优化](docs/体积对比与优化.md)
 - [Beta 构建与使用说明](docs/Beta-构建与使用说明.md)
 - **Android 桥接修复（v1.2 同版本修订）**：`MeowIpcBridge.call()` 补 `@JavascriptInterface` 注解，修复 Android WebView 不暴露 `window.AndroidMeow.call`、条款签字报「Android 桥接尚未就绪」的问题；重编并重签 `meow-v1.2-android-arm64.apk`。
+
+### 2026-12-25 v1.2 移动端重构（竖版/横屏双 UI · 图标 · 条款持久化 · 随包 Python 环境）
+
+> 仅增量补充，保留上文全部历史内容；后续修复继续基于 v1.2。
+
+- **独立移动端 UI（不再把桌面多栏挤进手机）**：`platforms/android/src/main/assets/mobile-ui/` 新增独立页面（`index.html` / `mobile.css` / `mobile.js` / `app.png`）。按 `mobile-ui-design` 轻量 iOS 风落 Design Tokens（绿色主色、16px 圆角、8dp 网格、48dp 触控、按压/禁用/选中/空态/加载态齐全）；**竖版**为顶栏 + 滚动内容 + 4 Tab 底部栏，**横屏**为左侧图标导航栏 + 42%/58% 双栏内容；条款签字与文档阅读改为适配手机的底部抽屉。横竖屏切换通过 `configChanges` 保持 WebView 不重建。
+- **应用图标**：补齐 `mipmap-mdpi` ~ `xxxhdpi` 五档启动器图标及 Android 8+ 自适应图标（`ic_launcher.xml` + 前景图 + `meow_icon_bg`），`AndroidManifest.xml` 绑定 `android:icon` / `android:roundIcon`，应用名统一为 `MEOW`。
+- **用户条款不再反复弹出**：根因是 Rust `user_data_dir()` 在 Android 上依赖不可靠的 `HOME`，且 `MeowIpcBridge` 把 Rust 的 `ok=false` 伪装成 `ok=true`。修复：`crates/meow-core/src/platform.rs` 新增 `set_user_data_dir`；`crates/meow-ffi` 新增 `meow_init_ext(lang, data_dir)`、`terms::status_response` / `sign_response`；`MeowIpcBridge` 透传 Rust 真实响应并把条款日志固定到应用私有目录 `files/meow/meow-terms-signatures.jsonl`；`mobile.js` 以原生签署状态为准，成功写入本机标记后才关闭弹窗。
+- **Python 环境随安装包一并布置**：通过 Chaquopy 17.2 把 **CPython 3.13 + numpy 2.6.0rc1 + fontTools** 直接内置进 APK，并随包携带 `decipher.py`、`ref_bits.npy`、`ref_chars.json`、纯 numpy/fontTools 轮廓解密器 `mobile_decipher.py` 与 6 份已校准缓存字体映射；首次启动由 `MeowPython.setup()` 在后台自动释放到 `files/meow/python/decipher/` 并校验依赖、通过 `meow_env_report` 上报给 Rust `env-info`，全程无需用户手动安装 Python 或 pip。受限网络下 Pillow 的 Android wheel 源不可达，移动端改为纯 `numpy + fontTools` 字形轮廓方案（缓存映射精确命中，未知字体走轮廓最近邻）；桌面端仍保留原 Pillow 精确解密。
+- **Rust 核心同步增强**：`meow-ffi` 新增 `env-info`、`font-decode`、`meow_env_report`；`meow-core` 支持宿主私有数据目录覆盖与规范条款 IPC 响应；JNI 补 `meow_init_ext` / `meow_env_report` 导出。
+- **回归与产物**：`cargo test -p meow-core -p meow-ffi` 25/25 PASS；`scripts/mobile-compat-check.py` 全项通过（55/55 API、32/32 文档键、7/7 JS 语法、竖版/横屏/图标/条款/Python 环境 16 项）；`scripts/sync-mobile-assets.py mismatches=0`；竖版 390×844 与横屏 844×390 实渲染截图验收通过。新签名 APK `meow-v1.2-android-arm64.apk`（46MB，arm64-v8a，v2 签名，证书 SHA-256 `98f773f5…`）sha256 `20dc9340e2485e955b3ea666262861a3adc7b9c1b4b88aaec57c59e4b7992cfb`，已覆盖上传至 `v1.2-mobile`。与上一版签名证书相同，可直接覆盖安装。

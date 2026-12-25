@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.chaquo.python")
 }
 
 android {
@@ -11,10 +12,11 @@ android {
         applicationId = "com.workbuddy.meow.beta"
         minSdk = 24
         targetSdk = 34
-        versionCode = 114
-        versionName = "1.1.4-beta"
+        versionCode = 120
+        versionName = "1.2"
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            // 发布包为 arm64 单 ABI（覆盖全部现代安卓机），避免内置 Python 运行时体积翻倍
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
@@ -60,4 +62,19 @@ android {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.core:core-ktx:1.13.1")
+}
+
+// 随 APK 内置 CPython 3.13 + 字体反混淆所需的 numpy / Pillow / fontTools，
+// 首次启动由 MeowPython 自动布置并校验，无需用户手动安装 Python 或 pip。
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        buildPython("python")
+        pip {
+            // 仅使用 PyPI（提供 cp313 Android_24 wheel），跳过本环境不可达的 chaquo 附加源
+            options("--index-url", "https://pypi.org/simple")
+            install("numpy==2.6.0rc1")
+            install("fonttools")
+        }
+    }
 }

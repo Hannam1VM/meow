@@ -11,6 +11,8 @@ ref_bits.npy
 fonts/cache/
 fonts/cx_*
 *.npy
+# 例外：移动端随包离线轮廓解密参考字模（4.2MB，构建 APK 必需）
+!Rust 测试版/platforms/android/src/main/assets/python/decipher/ref_bits.npy
 
 # 生成内容
 bin/
