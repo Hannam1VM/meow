@@ -233,18 +233,31 @@ class MeowIpcBridge(
                     val url = urls[i]
                     emit("progress", jsonOf("done" to done, "total" to total, "label" to url))
                     emit("progress-heartbeat", jsonOf("url" to url, "done" to done))
-                    page.collect(url, waitMs) { r ->
-                        val row = JSONObject(r.toString())
-                        val info = meta[url]
-                        if (info != null) {
-                            if (info.has("kind")) row.put("kind", info.get("kind"))
-                            if (info.has("title")) row.put("label", info.get("title"))
-                            if (info.has("course")) row.put("course", info.get("course"))
+                    try {
+                        page.collect(url, waitMs) { r ->
+                            try {
+                                val row = JSONObject(r.toString())
+                                val info = meta[url]
+                                if (info != null) {
+                                    if (info.has("kind")) row.put("kind", info.get("kind"))
+                                    if (info.has("title")) row.put("label", info.get("title"))
+                                    if (info.has("course")) row.put("course", info.get("course"))
+                                }
+                                row.put("mode", mode)
+                                results.put(row)
+                                done++
+                                emit("result-stream", jsonOf("ok" to row.optBoolean("ok"), "done" to done, "total" to total, "result" to row))
+                            } catch (t: Throwable) {
+                                android.util.Log.e("MeowIpc", "collect row failed: $url", t)
+                                results.put(jsonOf("ok" to false, "url" to url, "error" to (t.message ?: "单条结果异常")))
+                                done++
+                            }
+                            next(i + 1)
                         }
-                        row.put("mode", mode)
-                        results.put(row)
+                    } catch (t: Throwable) {
+                        android.util.Log.e("MeowIpc", "collect launch failed: $url", t)
+                        results.put(jsonOf("ok" to false, "url" to url, "error" to (t.message ?: "页面采集启动失败")))
                         done++
-                        emit("result-stream", jsonOf("ok" to row.optBoolean("ok"), "done" to done, "total" to total, "result" to row))
                         next(i + 1)
                     }
                 }
