@@ -114,8 +114,13 @@ def check_md_reader() -> dict:
 
 def check_webview_runtime() -> dict:
     kt = (ANDROID / "java/com/workbuddy/meow/MeowPageRuntime.kt").read_text(encoding="utf-8")
+    ipc_kt = (ANDROID / "java/com/workbuddy/meow/MeowIpcBridge.kt").read_text(encoding="utf-8")
+    mobile_ipc = (ANDROID_RES / "mobile-ipc.js").read_text(encoding="utf-8")
     swift = (IOS / "MeowPageRuntime.swift").read_text(encoding="utf-8")
     checks = {
+        # Android 4.2+ 只暴露带 @JavascriptInterface 的方法；缺失会导致条款签字报「Android 桥接尚未就绪」
+        "android_js_bridge_annotation": "@JavascriptInterface" in ipc_kt and "fun call(msg: String)" in ipc_kt,
+        "android_js_bridge_wired": "window.AndroidMeow.call" in mobile_ipc,
         "android_webview_collect": "window.__meowMobile.collect()" in kt,
         "android_page_lib_inject": "embedded/page_lib.js" in kt,
         "android_qr": "window.__meowMobile.qrImage()" in kt,
@@ -156,7 +161,7 @@ def main():
     ap.add_argument("--json", default="")
     args = ap.parse_args()
     report = {
-        "version": "1.1.4-beta-mobile-webview",
+        "version": "1.2-mobile-webview",
         "architecture": "Rust meow-ffi core + native WebView runtime (no CDP)",
         "assets": check_assets(),
         "api": check_api_coverage(),
