@@ -205,7 +205,7 @@
   }
 
   /* ---------- 登录 / 课程发现 / 提取 ---------- */
-  var loginMode = 'password';
+  var loginMode = 'password', loginSubmitting = false;
   function setLoginMode(mode) {
     loginMode = mode;
     $$('#loginTabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
@@ -227,10 +227,12 @@
     });
   }
   function closeLogin() {
+    loginSubmitting = false;
     $('#loginMask').classList.remove('open');
     native('loginClose');
   }
   function submitLogin() {
+    if (loginSubmitting) return;
     var stateEl = $('#loginState');
     if (loginMode === 'qr') {
       $('#loginMask').classList.remove('open');
@@ -254,6 +256,7 @@
       stateEl.textContent = '请输入学习通账号与密码，或直接切换到「短信验证码」登录。';
       return;
     }
+    loginSubmitting = true;
     $('#loginMask').classList.remove('open');
     $('#jobLabel').textContent = loginMode === 'code' ? '正在打开验证码登录页…' : '正在打开学习通登录页…';
     progress(25);
@@ -262,6 +265,7 @@
     return native('loginOpen', [{
       mode: loginMode, account: account, password: password, autoSubmit: loginMode === 'password'
     }]).then(function (r) {
+      loginSubmitting = false;
       if (r && r.loggedIn) {
         progress(100);
         $('#jobLabel').textContent = '登录成功，正在发现课程…';
@@ -269,11 +273,13 @@
       }
       if (r && r.cancelled) {
         $('#jobLabel').textContent = '已退出登录页，可随时重新登录';
+      } else if (r && r.active) {
+        $('#jobLabel').textContent = '登录页已打开，请在页面内完成登录';
       } else {
         $('#jobLabel').textContent = '登录未完成';
         showDoc('登录提示', '<p>' + esc((r && r.error) || '登录未完成，请重试或改用短信验证码。') + '</p>');
       }
-    });
+    }, function () { loginSubmitting = false; });
   }
   function discover() {
     $('#jobLabel').textContent = '正在发现课程与含题页面…'; progress(20);
