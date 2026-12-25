@@ -207,6 +207,21 @@ def check_mobile_ui_and_env() -> dict:
             and "page.isLoginActive()" in bridge
             and "loginSubmitting" in js
             and "onLoginHint" in main_kt,
+        "font_dynamic_decipher": (
+            "fontB64s" in (ROOT / "assets/embedded/mobile_runtime.js").read_text(encoding="utf-8")
+            and "decipherResult" in runtime_kt and "applyMapDeep" in runtime_kt
+            and "scale=0.078" in (ROOT / "assets/optional/decipher/decipher.py").read_text(encoding="utf-8")
+            and (ROOT / "assets/optional/decipher/ref_chars.json").is_file()
+            and "live-outline" in (ROOT / "crates/meow-cdp/src/frames.rs").read_text(encoding="utf-8")
+        ),
+        "doc_loader_adaptive": (
+            (UI / "doc-loader.js").is_file() and (ANDROID_RES / "ui/doc-loader.js").is_file()
+            and "prepareMarkdown" in (UI / "md-view.js").read_text(encoding="utf-8")
+            and "doc-loader.js" in html and "doc-loader.js" in (UI / "index.html").read_text(encoding="utf-8")
+            and "setCurrentDoc" in js
+        ),
+        "question_type_fallback": all(k in PAGE_LIB.read_text(encoding="utf-8")
+                                      for k in ("typeFromText", "【单选题】", "不定项选择题")),
     }
     return {"checks": checks, "ok": all(checks.values())}
 
@@ -214,6 +229,7 @@ def check_mobile_ui_and_env() -> dict:
 def check_js_syntax() -> dict:
     files = [
         ANDROID_RES / "mobile-ui/mobile.js",
+        UI / "doc-loader.js",
         ROOT / "assets/embedded/mobile_runtime.js",
         ROOT / "assets/embedded/mobile_ipc.js",
         ROOT / "assets/embedded/mobile_ipc_ios.js",
