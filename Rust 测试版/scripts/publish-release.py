@@ -140,9 +140,10 @@ def build_clean_assets(version: str) -> dict[str, list[str]]:
     import hashlib
     out = ROOT / "dist" / f"v{version}"
     out.mkdir(parents=True, exist_ok=True)
-    readme = out / "README.md"
-    if not readme.is_file():
-        readme = ROOT / "README.md"
+    readme = ROOT / "README.md"
+    out_readme = out / "README.md"
+    if readme.is_file():
+        shutil.copy2(readme, out_readme)
     pc_zip = out / f"meow-v{version}-windows-x86_64.zip"
     win = ROOT / "dist" / "windows-x64"
     with zipfile.ZipFile(pc_zip, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -152,6 +153,12 @@ def build_clean_assets(version: str) -> dict[str, list[str]]:
                 zf.write(p, name)
         if readme.is_file():
             zf.write(readme, "README.md")
+        # 通用动态字体解密器与参考字模：PC 端随包布置，脱离本机原版工程目录
+        decipher = ROOT / "assets" / "optional" / "decipher"
+        for name in ("decipher.py", "ref_chars.json", "ref_bits.npy"):
+            p = decipher / name
+            if p.is_file():
+                zf.write(p, "decipher/" + name)
     mobile_apk = out / f"meow-v{version}-android-arm64.apk"
     src_apk = ROOT / "dist" / "android" / "MeowBeta-release.apk"
     if src_apk.is_file():
