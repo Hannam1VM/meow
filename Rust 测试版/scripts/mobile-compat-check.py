@@ -201,6 +201,12 @@ def check_mobile_ui_and_env() -> dict:
         "isolated_login_webview": "private val loginWeb: WebView" in runtime_kt
             and "showLoginPage(web: WebView)" in main_kt
             and "loginWeb.loadUrl(url)" in runtime_kt,
+        "login_no_twitch": all(k in runtime_kt for k in (
+            "cancelLoginTasks()", "loginPollTask", "loginReadyTask", "loginInjectedUrl",
+            "autoSubmitAttempted", "isLoginActive()", "loginByPhoneAndPwd"))
+            and "page.isLoginActive()" in bridge
+            and "loginSubmitting" in js
+            and "onLoginHint" in main_kt,
     }
     return {"checks": checks, "ok": all(checks.values())}
 
