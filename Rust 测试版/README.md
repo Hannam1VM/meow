@@ -259,3 +259,13 @@ python scripts/functional-verify.py --wait 3.0
   - 自动提交严格**只尝试一次**（`autoSubmitAttempted`），提交前先检查验证码 / 滑块 / 报错元素，命中即停手并提示「已填入账密 · 请完成页面验证后点登录」；登录页重载达到 4 次自动停止填入并提示手动登录，顶部栏通过 `LoginHost.onLoginHint` 实时反馈状态。
   - `login()` 增加防重入（登录已在进行则复用当前等待，不重复 `loadUrl` / `addView`）；`MeowIpcBridge` 的 `login-open` 增加 `page.isLoginActive()` 守卫；`mobile.js` 的 `submitLogin()` 增加 `loginSubmitting` 防连点。
 - **回归**：`scripts/mobile-compat-check.py` 全项通过（新增 `login_no_twitch` 检查）；Gradle `assembleRelease` 编译通过；`apksigner verify` 通过，证书 SHA-256 `98f773f5…` 与上一版一致，可直接覆盖安装。新包 `dist/v1.2/meow-v1.2-android-arm64.apk`（47,609,256 bytes）sha256 `93609061d58e936f59fa0b999f937d786a175da19dc91dd8bab1c71943a57d12`。
+
+### 2026-12-25 v1.2 通用动态解码 · 题型识别 · 自适应文档加载（真机反馈）
+
+> 仅增量补充，保留上文全部历史内容；基于真机「题目乱码仍识别不了、文档内引用路径是电脑的、登录仍有问题」反馈修复。
+
+- **通用动态字体解码（PC / 移动端统一，不再套用别人的固定缓存表）**：每个人的学习通加密字体映射随机，旧版 `decipher_result` 先按覆盖率挑缓存 `map.json`，即使缓存来自别人的字体也会因「覆盖率高、看似通顺」被误判为成功（如「以关哪种展无方人最出利者者户验证志程中的漏洞？」）。现统一 PC 与移动端为同一套纯 `numpy + fontTools` 轮廓栅格化最近邻解密器（`assets/optional/decipher/decipher.py` 与 `platforms/android/src/main/assets/python/decipher/mobile_decipher.py` 同源），用 6 份真实加密字体 + 校准映射网格搜索标定参数 `scale=0.078 / center=400`（旧值 `0.095 / 380` 仅 41% 准确，标定后 6 份字体 267 个字形 **100% 准确**）；动态结果压倒性优先，缓存仅在字体无法解析时兜底，且只回写动态解密得到的映射。PC 端随包附带 `decipher/decipher.py`、`ref_chars.json`、`ref_bits.npy`，不再依赖本机原版工程目录；移动端 `mobile_runtime.js` 新增 `fontB64s()` 扫描当前页与同源 iframe 的 `@font-face`，`MeowPageRuntime` 后台线程调用内置 Python 动态解密后就地改写采集结果，`@font-face` 抓取也不再限于 `cxsecret`。
+- **题型分类与选项兜底**：`assets/embedded/page_lib.js` 新增 `typeFromText()`，DOM 缺 `typename` 时从题干 `【单选题】/【多选题】/【判断题】/【不定项选择题】` 等标记补齐 `typename` 与 `type`（不再把带【单选题】的题目归为「填空/简答」）；`optionsOf()` 增加按行解析 `A./B./C./D.` 选项兜底，并避免题干与选项重复拼接。
+- **自适应文档加载模块**：新增 `ui/doc-loader.js`（PC / Android / iOS 共用，128 个 UI 文件逐字节一致），`ui/md-view.js` 渲染前统一调用 `prepareMarkdown()`：`.md` 内链按 32 键文档映射转换为阅读器跳转（`data-doc`），图片与资源按平台解析（移动端 `file:///android_asset/docs/docs/...`，PC 端保留内联 data URI 或本地服务路径），修复移动端点击文档内链报 `file:///android_asset/mobile-ui/13-… ERR_FILE_NOT_FOUND`。
+- **移动端登录态与稳定性**：登录态改为以 Android `CookieManager` 多域并集为准（`UID` / `p_auth_token` / `cx_p_token`），不再因 WebView 停在 `about:blank` 或跨域导致 `document.cookie` 为空而误报未登录；提取单条结果增加异常隔离，避免单个页面异常中断整批任务。
+- **回归与产物**：`cargo test -p meow-core -p meow-ffi` 25/25 PASS；`scripts/mobile-compat-check.py` 全项通过（新增 `font_dynamic_decipher`、`doc_loader_adaptive`、`question_type_fallback`），`scripts/compat-check.py` 与 Node 模拟移动端文档渲染通过；PC 端 `meow-daemon.exe` / `MEOW-Beta.exe` / `meow_ffi.dll` 重编并随包附带通用解密器；Android APK 47,630,993 bytes，sha256 `c54c6782177d080290bc1935b1490986cf2c0f1ae90fef1d84eb613c9fab5dfa`，同证书 `98f773f5…` 可直接覆盖安装。
