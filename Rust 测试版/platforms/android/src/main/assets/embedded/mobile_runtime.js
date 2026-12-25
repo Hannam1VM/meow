@@ -48,7 +48,7 @@ window.__meowMobile = (function () {
     var info = qrState();
     var cookies = document.cookie || '';
     return {
-      loggedIn: info.loggedIn && (/UID|_uid|vc3/i.test(cookies) || /i\.chaoxing\.com|mooc/i.test(location.href)),
+      loggedIn: info.loggedIn && /UID=|p_auth_token=|cx_p_token=/i.test(cookies),
       url: location.href,
       title: document.title || '',
       pageType: window.__meowPageLib ? window.__meowPageLib.detectPageType() : 'unknown',
@@ -118,10 +118,59 @@ window.__meowMobile = (function () {
     return window.__meowToMarkdown ? window.__meowToMarkdown(result, opts || {}) : '';
   }
 
+  /** 扫描当前页与同源 iframe 的 @font-face 内嵌 / 远程加密字体，返回 base64 数组供动态解密。 */
+  async function fontB64s() {
+    const out = [];
+    const re = /base64,\s*(AAEAAA[A-Za-z0-9+/=\s]*?)(?:['")]|;|\s*$)/gi;
+    async function scanDoc(doc, base) {
+      if (!doc) return;
+      let all = '';
+      doc.querySelectorAll('style').forEach((s) => { all += '\n' + (s.textContent || ''); });
+      try {
+        for (const sh of doc.styleSheets) {
+          let rs; try { rs = sh.cssRules; } catch (_) { continue; }
+          for (const ru of rs) { try { all += '\n' + (ru.cssText || ''); } catch (_) {} }
+        }
+      } catch (_) {}
+      let m;
+      re.lastIndex = 0;
+      while ((m = re.exec(all))) {
+        const b64 = m[1].replace(/\s+/g, '');
+        if (b64.length > 3000 && !out.includes(b64)) out.push(b64);
+      }
+      const urls = [];
+      for (const block of (all.match(/@font-face\s*\{[^}]*\}/gi) || [])) {
+        const u = block.match(/url\(['"]?([^'")]+)['"]?\)/i);
+        if (u && !urls.includes(u[1])) urls.push(u[1]);
+      }
+      for (const u of urls.slice(0, 4)) {
+        try {
+          const r = await fetch(new URL(u, base || location.href).href, { credentials: 'include' });
+          if (!r.ok) continue;
+          const buf = await r.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let s = '';
+          for (let i = 0; i < bytes.length; i += 0x8000) {
+            s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          }
+          const b64 = btoa(s);
+          if (b64.length > 3000 && !out.includes(b64)) out.push(b64);
+        } catch (_) {}
+      }
+    }
+    await scanDoc(document, location.href);
+    const frames = document.querySelectorAll('iframe,frame');
+    for (let i = 0; i < frames.length && out.length < 4; i++) {
+      try { await scanDoc(frames[i].contentDocument, frames[i].src || location.href); } catch (_) {}
+    }
+    return out.slice(0, 4);
+  }
+
   function hasLib() { return !!window.__meowPageLib; }
 
   return {
     qrState: qrState, qrImage: qrImage, refreshQr: refreshQr, status: status,
-    scanPayloads: scanPayloads, collect: collect, toMarkdown: toMarkdown, hasLib: hasLib
+    scanPayloads: scanPayloads, collect: collect, toMarkdown: toMarkdown,
+    fontB64s: fontB64s, hasLib: hasLib
   };
 })();
