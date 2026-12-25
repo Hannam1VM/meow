@@ -77,7 +77,9 @@ impl FontDecipher {
     pub fn decipher_with_python(&self, payload: &Value, timeout_ms: u64) -> Option<Value> {
         let py_script = self.decipher_py.as_ref()?;
         let dir = py_script.parent()?;
-        if !py_script.is_file() || !dir.join("ref_bits.npy").is_file() { return None; }
+        if !py_script.is_file() || !dir.join("ref_bits.npy").is_file() || !dir.join("ref_chars.json").is_file() {
+            return None;
+        }
         let py = find_python()?;
         let mut child = Command::new(&py).arg(py_script)
             .env("PYTHONIOENCODING", "utf-8")
@@ -150,8 +152,10 @@ pub fn deploy_decipher_assets() -> Option<PathBuf> {
     std::fs::create_dir_all(&dest).ok()?;
     let candidates = [
         PathBuf::from("assets/optional/decipher"),
+        PathBuf::from("decipher"),
         PathBuf::from("ui/resources/decipher"),
         PathBuf::from("resources/decipher"),
+        std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("decipher"))).unwrap_or_default(),
         PathBuf::from("C:/Users/17778/Desktop/meow/源码工程/chaoxing-desktop/resources/decipher"),
     ];
     let mut src = None;
@@ -160,7 +164,10 @@ pub fn deploy_decipher_assets() -> Option<PathBuf> {
     for name in ["decipher.py", "ref_chars.json", "ref_bits.npy"] {
         let s = src.join(name);
         let d = dest.join(name);
-        if s.is_file() && !d.is_file() { std::fs::copy(&s, &d).ok()?; }
+        // decipher.py 必须覆盖旧版本：旧版依赖 Pillow 且缓存优先，新版为通用动态轮廓解密
+        if s.is_file() && (name == "decipher.py" || !d.is_file()) {
+            std::fs::copy(&s, &d).ok()?;
+        }
     }
     Some(dest.join("decipher.py"))
 }
