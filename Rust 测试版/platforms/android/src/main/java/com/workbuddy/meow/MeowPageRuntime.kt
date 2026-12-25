@@ -24,6 +24,7 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
     interface LoginHost {
         fun showLoginPage(web: WebView)
         fun hideLoginPage(web: WebView)
+        fun onLoginHint(text: String) {}
     }
 
     val web: WebView = WebView(ctx.applicationContext)
@@ -42,6 +43,14 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
     private var loginPassword = ""
     private var loginAutoSubmit = false
     private var loginMode = "password"
+    /** 登录页防抖：所有延时任务只保留最新一条，避免页面反复重载时叠加成"抽搐"。 */
+    private var loginReadyTask: Runnable? = null
+    private var loginPollTask: Runnable? = null
+    private var loginTimeoutTask: Runnable? = null
+    private var loginSubmitTask: Runnable? = null
+    private var loginPageLoads = 0
+    private var loginInjectedUrl = ""
+    private var autoSubmitAttempted = false
 
     inner class MeowEval {
         @JavascriptInterface
@@ -100,7 +109,13 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
                 if (url.isNullOrEmpty()) return
                 val p = phase
                 if (p == "login" && pending != null) {
-                    handler.postDelayed({ onLoginPageReady() }, 900L)
+                    loginPageLoads++
+                    // 取消上一次尚未执行的注入回调，只保留最新一次，杜绝重载时重复填表/提交
+                    loginReadyTask?.let { handler.removeCallbacks(it) }
+                    loginReadyTask = Runnable {
+                        loginReadyTask = null
+                        onLoginPageReady()
+                    }.also { handler.postDelayed(it, 900L) }
                 }
             }
 
@@ -157,7 +172,23 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
         return v
     }
 
+    /** 登录态结束或切换时清理全部残留定时器，避免旧轮询/自动提交继续打扰新任务。 */
+    private fun cancelLoginTasks() {
+        for (task in listOf(loginReadyTask, loginPollTask, loginTimeoutTask, loginSubmitTask)) {
+            task?.let { handler.removeCallbacks(it) }
+        }
+        loginReadyTask = null
+        loginPollTask = null
+        loginTimeoutTask = null
+        loginSubmitTask = null
+    }
+
+    /** 供 IPC 层判断：登录页已打开且正在等待，防止重复 loadUrl 造成闪烁。 */
+    fun isLoginActive(): Boolean =
+        Looper.myLooper() == Looper.getMainLooper() && phase == "login" && pending != null
+
     private fun finish(data: JSONObject) {
+        cancelLoginTasks()
         phase = "idle"
         val cb = pending
         pending = null
@@ -255,12 +286,19 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
     /** 打开可见的学习通登录页：支持账密预填、短信验证码与滑块验证，登录后自动回收。 */
     fun login(mode: String, account: String, password: String, autoSubmit: Boolean,
               cb: (JSONObject) -> Unit) = onUi {
+        // 登录已在进行时直接复用当前等待，绝不重复 loadUrl / addView（抽搐主因之一）
+        if (phase == "login" && pending != null) return@onUi
+        cancelLoginTasks()
         pending = cb
         phase = "login"
         loginMode = if (mode == "code") "code" else "password"
         loginAccount = account
         loginPassword = password
         loginAutoSubmit = autoSubmit && loginMode == "password"
+        loginPageLoads = 0
+        loginInjectedUrl = ""
+        autoSubmitAttempted = false
+        loginHost?.onLoginHint("学习通登录 · 账密 / 验证码")
         loginHost?.showLoginPage(loginWeb)
         val url = if (loginMode == "code") {
             "https://passport2.chaoxing.com/mlogin?quick=0&loginType=2&forbidotherlogin=0" +
@@ -269,16 +307,29 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             "https://passport2.chaoxing.com/login"
         }
         loginWeb.loadUrl(url)
-        handler.postDelayed({
+        loginTimeoutTask = Runnable {
+            loginTimeoutTask = null
             if (phase == "login" && pending != null) {
                 loginHost?.hideLoginPage(loginWeb)
                 finish(jsonOf("ok" to false, "error" to "登录等待超时，请检查网络或账号后重试"))
             }
-        }, 180000L)
+        }.also { handler.postDelayed(it, 180000L) }
     }
 
     private fun onLoginPageReady() = onUi {
-        if (phase != "login") return@onUi
+        if (phase != "login" || pending == null) return@onUi
+        val currentUrl = loginWeb.url.orEmpty()
+        // 同一 URL 只注入一次；页面反复重载时不再重复填表 / 提交
+        if (currentUrl == loginInjectedUrl && currentUrl.isNotEmpty()) {
+            pollLogin()
+            return@onUi
+        }
+        loginInjectedUrl = currentUrl
+        if (loginPageLoads >= 4) {
+            loginHost?.onLoginHint("页面多次重载，已停止自动填入，请手动登录")
+            pollLogin()
+            return@onUi
+        }
         val a = JSONObject.quote(loginAccount)
         val p = JSONObject.quote(loginPassword)
         val js = "(function(){try{" +
@@ -291,22 +342,41 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             "if(pw&&p){pw.value=p;pw.dispatchEvent(new Event('input',{bubbles:true}));}" +
             "}catch(e){}})();"
         loginWeb.evaluateJavascript(js, null)
-        if (loginAutoSubmit) {
-            handler.postDelayed({
-                if (phase == "login") {
-                    loginWeb.evaluateJavascript("(function(){try{" +
-                        "if(window.hasAgreePolicy&&!window.hasAgreePolicy(null))return;" +
-                        "if(typeof window.loginByPhoneAndPwd==='function')window.loginByPhoneAndPwd();" +
-                        "else{var b=document.querySelector('.btn-big-blue');if(b)b.click();}" +
-                        "}catch(e){}})();", null)
+        // 自动提交严格只尝试一次，且遇到验证码 / 滑块 / 报错时直接让位给用户手动完成
+        if (loginAutoSubmit && !autoSubmitAttempted && loginPageLoads <= 2) {
+            autoSubmitAttempted = true
+            loginSubmitTask = Runnable {
+                loginSubmitTask = null
+                if (phase != "login" || pending == null) return@Runnable
+                val submitJs = "(function(){try{" +
+                    "var blockers=['#verifyCode','.captcha','.slide-verify','.geetest_panel'," +
+                    "'.nc_wrapper','.J-loginError','.error-tip','.prompt-info .error'];" +
+                    "for(var i=0;i<blockers.length;i++){" +
+                    "var e=document.querySelector(blockers[i]);" +
+                    "if(e&&e.offsetParent!==null)return 'verify';}" +
+                    "var ph=document.querySelector('#phone'),pw=document.querySelector('#pwd');" +
+                    "if(!ph||!pw||!ph.value||!pw.value)return 'empty';" +
+                    "if(window.hasAgreePolicy&&!window.hasAgreePolicy(null))return 'policy';" +
+                    "if(typeof window.loginByPhoneAndPwd==='function')window.loginByPhoneAndPwd();" +
+                    "else{var b=document.querySelector('.btn-big-blue');if(b)b.click();else return 'nobtn';}" +
+                    "return 'submit';}catch(e){return 'error:'+e;}})();"
+                loginWeb.evaluateJavascript(submitJs) { result ->
+                    val tag = result?.trim('"').orEmpty()
+                    if (phase == "login" && (tag == "verify" || tag == "policy")) {
+                        loginHost?.onLoginHint("已填入账密 · 请完成页面验证后点登录")
+                    }
                 }
-            }, 800L)
+            }.also { handler.postDelayed(it, 800L) }
+        } else if (loginAutoSubmit && autoSubmitAttempted) {
+            loginHost?.onLoginHint("已填入账密 · 请核对并点击登录（必要时完成滑块验证）")
         }
         pollLogin()
     }
 
+    /** 单例轮询：启动前先移除旧轮询链，登录页停留再久也不会叠加定时器。 */
     private fun pollLogin(): Unit = onUi {
         if (phase != "login" || pending == null) return@onUi
+        loginPollTask?.let { handler.removeCallbacks(it) }
         val url = loginWeb.url.orEmpty()
         val cm = CookieManager.getInstance()
         val ck = cm.getCookie(".chaoxing.com").orEmpty() + ";" + cm.getCookie("i.chaoxing.com").orEmpty()
@@ -318,11 +388,15 @@ class MeowPageRuntime(private val ctx: Context, private val loginHost: LoginHost
             loginHost?.hideLoginPage(loginWeb)
             finish(jsonOf("ok" to true, "loggedIn" to true, "url" to url, "mode" to loginMode))
         } else {
-            handler.postDelayed({ pollLogin() }, 1200L)
+            loginPollTask = Runnable {
+                loginPollTask = null
+                pollLogin()
+            }.also { handler.postDelayed(it, 1200L) }
         }
     }
 
     fun hideLogin() = onUi {
+        cancelLoginTasks()
         loginHost?.hideLoginPage(loginWeb)
         if (phase == "login") {
             finish(jsonOf("ok" to true, "cancelled" to true, "loggedIn" to false))
