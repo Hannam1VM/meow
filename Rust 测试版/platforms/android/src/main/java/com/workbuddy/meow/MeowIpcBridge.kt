@@ -108,6 +108,10 @@ class MeowIpcBridge(
                 page.qrFetch(force) { respond(id, it) }
             }
             "login-open", "loginOpen" -> {
+                if (page.isLoginActive()) {
+                    respond(id, jsonOf("ok" to true, "active" to true, "loggedIn" to false))
+                    return
+                }
                 val opt = arg(args, 0) as? JSONObject ?: JSONObject()
                 val saved = savedCredentials()
                 val mode = opt.optString("mode", "password")
