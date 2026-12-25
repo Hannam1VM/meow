@@ -1,0 +1,17 @@
+[package]
+name = "meow-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MEOW 守护进程：原版 56 个 IPC 全量映射 + 局域网/移动端 HTTP/SSE 桥接"
+
+[dependencies]
+meow-core.workspace = true
+meow-cdp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[[bin]]
+name = "meow-daemon"
+path = "src/main.rs"

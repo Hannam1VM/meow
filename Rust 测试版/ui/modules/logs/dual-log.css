@@ -1,0 +1,11 @@
+/* MEOW · 双日志并排：左提取日志、右反脚本监测日志（logs-agent） */
+.logpanel .logsplit{display:grid;grid-template-columns:1fr 1fr;min-height:0;flex:1;}
+.logpanel .logcol{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--hairline-soft);}
+.logpanel .logcol:last-child{border-right:none;}
+.logpanel .logcol > .logcap{display:flex;align-items:center;gap:6px;padding:3px 10px;font-size:10.5px;color:var(--mute);background:var(--canvas);border-bottom:1px solid var(--hairline-soft);flex:none;}
+.logpanel .logcol > .logcap b{color:var(--ink);font-weight:600;}
+.logpanel .logcol > .logcap .spacer{flex:1;}
+.logpanel .logcol > .logcap .mini-dot{width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 5px var(--sel);}
+.logpanel .logcol .log{height:146px;flex:none;}
+.logpanel.collapsed .logsplit{display:none;}
+@media(max-width:760px){.logpanel .logsplit{grid-template-columns:1fr;}.logpanel .logcol{border-right:none;border-bottom:1px solid var(--hairline-soft);}}

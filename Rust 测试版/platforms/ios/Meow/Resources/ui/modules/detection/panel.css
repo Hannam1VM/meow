@@ -1,0 +1,121 @@
+/* ============================================================
+ * MEOW · 侦测运行板块样式（panel.css）v2 · 自适应 + 留白呼吸
+ * 依赖：modules/assets/theme/tokens.css + animations/{motion,rose}.css
+ * Agent 归属：aesthetic-agent / detection-agent（布局与交互）
+ *
+ * 自适应策略（双保险，Electron 28 均支持）：
+ *   1) flex-wrap 兜底：窄栏自动把玫瑰图/读数折成两行，永不挤压遮挡
+ *   2) 容器查询细化：按 detBody 实际宽度调字号、列数、留白
+ * 所有尺寸弹性化；固定下限防止过度缩小。
+ * ============================================================ */
+
+/* 上下分栏：项目树（上） / 侦测板块（下） */
+.tree-pane { min-height: 0; min-width: 0; }
+#treeTop { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 110px; overflow: hidden; }
+#treeTop .pane-head { flex: none; }
+#tree { flex: 1 1 auto; min-height: 0; overflow: auto; }
+
+/* 横向拖拽条（独立于主程序 .splitter） */
+#detSplit {
+  flex: none; height: 7px; cursor: row-resize; position: relative; z-index: 5;
+  background: transparent; transition: background .12s;
+}
+#detSplit::after { content: ''; position: absolute; left: 12%; right: 12%; top: 3px; height: 1px; background: var(--det-line); opacity: .7; }
+#detSplit:hover, #detSplit.drag { background: var(--det-sel); }
+#detSplit::before { content: ''; position: absolute; left: 50%; top: 2px; width: 30px; height: 4px; margin-left: -15px; border-radius: 3px; background: var(--det-line); opacity: .55; }
+#detSplit.hidden { display: none; }
+
+/* 侦测板块容器：下限保护 + 弹性高度 */
+#detPane {
+  flex: none; height: 340px; min-height: 150px; max-height: 78%;
+  display: flex; flex-direction: column;
+  background: var(--det-canvas); border-top: 1px solid var(--det-line); overflow: hidden;
+}
+#detPane .pane-head { flex: none; gap: 6px; padding: 0 12px 0 13px; min-height: 34px; }
+#detPane .pane-head .det-badge { font: 10px var(--det-monofont); color: var(--det-primary); letter-spacing: .5px; white-space: nowrap; }
+#detPane .pane-head > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 主体：容器查询上下文 + 留白呼吸 */
+#detBody {
+  flex: 1 1 auto; min-height: 0; overflow: auto;
+  padding: 18px 16px 20px;                 /* 留白：比 v1 增大 ~50% */
+  container-type: inline-size;
+  container-name: detbody;
+  scrollbar-width: thin;
+}
+
+/* 头部按钮 */
+.det-hbtn { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 6px; background: transparent; color: var(--det-mute); cursor: pointer; padding: 0; }
+.det-hbtn:hover { background: var(--det-sel); color: var(--det-primary-soft); }
+.det-hbtn svg { width: 14px; height: 14px; }
+
+/* ── 玫瑰图 + 读数：flex-wrap 自适应（窄栏折行，宽栏并排）── */
+.det-rose-layout { display: flex; flex-wrap: wrap; gap: 16px 18px; align-items: center; justify-content: center; }
+
+/* 玫瑰图宿主：正方形、弹性缩放，最小/最大下限防失真 */
+.det-rose-host {
+  flex: 1 1 168px;
+  width: auto; height: auto;
+  min-width: 132px; max-width: 236px;
+  aspect-ratio: 1 / 1;                       /* 自适应正方形 */
+  min-height: 132px;
+}
+
+/* 读数区：永不挤压（min-width:0 + 断行） */
+.det-readout { flex: 2 1 168px; min-width: 0; overflow-wrap: anywhere; }
+
+/* 判定大字（文本滚动动画由 motion.css 提供） */
+.det-verdict { font-size: clamp(18px, 5cqi, 24px); font-weight: 800; letter-spacing: 1px; line-height: 1.15; }
+.det-verdict.ok { color: var(--det-primary); }
+.det-verdict.mid { color: var(--yellow, #ffc66d); }
+.det-verdict.bad { color: var(--red, #e5534b); }
+.det-score { font: 10.5px/1.5 var(--det-monofont); color: var(--det-mute); margin-top: 3px; }
+.det-bar { height: 6px; border-radius: 4px; background: var(--det-canvas-soft); border: 1px solid var(--det-line); overflow: hidden; margin: 9px 0 12px; }
+.det-bar > i { display: block; height: 100%; border-radius: 4px; transition: width .5s var(--det-ease-enter), background .35s ease; }
+
+/* 键值读数网格：窄栏 2 列、宽栏 3 列 */
+.det-kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.det-kv > div { background: var(--det-canvas-soft); border: 1px solid var(--det-line); border-radius: 7px; padding: 6px 7px; min-width: 0; }
+.det-kv span { display: block; font-size: 9px; color: var(--det-mute); }
+.det-kv b { display: block; font: 12px var(--det-monofont); color: var(--det-ink); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+
+/* 预设条：居中、留白、可换行 */
+.det-presets { display: flex; gap: 7px; margin: 16px 0 12px; flex-wrap: wrap; justify-content: center; }
+.det-presets button { flex: 1 1 52px; max-width: 78px; min-width: 48px; padding: 6px 6px; font-size: 10.5px; cursor: pointer;
+  background: var(--det-canvas-soft); color: var(--det-mute); border: 1px solid var(--det-line); border-radius: 7px;
+  transition: transform .22s var(--det-ease-spring), border-color .2s, color .2s; }
+.det-presets button:hover { transform: translateY(-2px); border-color: var(--det-primary-deep); color: var(--det-primary-soft); }
+.det-presets button.act { border-color: var(--det-primary); color: var(--det-primary); background: var(--det-sel); }
+
+/* 链性质说明 */
+.det-chain { font: 10px/1.65 var(--det-monofont); color: var(--det-mute); border-top: 1px dashed var(--det-line); padding-top: 9px; overflow-wrap: anywhere; }
+.det-hint { font-size: 10px; color: var(--det-mute); margin: 9px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* ── 容器查询：按 detBody 实际宽度细化（窄栏更克制）── */
+@container detbody (max-width: 320px) {
+  .det-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .det-rose-host { min-width: 120px; max-width: 190px; }
+  .det-presets button { max-width: none; }
+  #detBody { padding: 14px 12px 16px; }
+}
+@container detbody (max-width: 240px) {
+  .det-rose-host { max-width: 150px; }
+  .det-chain, .det-hint { font-size: 9.5px; }
+}
+
+/* ── 参数语义速查 + 使用手册（面板下方留白区）── */
+.det-manual { margin-top: 14px; border-top: 1px dashed var(--det-line); padding-top: 11px; }
+.det-manual-h { font-size: 11px; font-weight: 700; color: var(--det-primary-soft); letter-spacing: .3px; margin-bottom: 8px; }
+.det-param-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.det-param-legend .pl-item { display: flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid var(--det-line);
+  border-radius: 6px; background: var(--det-canvas-soft); cursor: help; min-width: 0; }
+.det-param-legend .pl-key { font: 700 11px var(--det-monofont); color: var(--det-primary); white-space: nowrap; }
+.det-param-legend .pl-name { font-size: 9.5px; color: var(--det-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.det-manual-body { font: 10px/1.7 var(--det-monofont); color: var(--det-mute); margin-top: 9px; overflow-wrap: anywhere; }
+.det-manual-body b { color: var(--det-ink); }
+@container detbody (max-width: 320px) { .det-param-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 折叠态 */
+#detPane.collapsed { height: 34px !important; min-height: 34px !important; }
+#detPane.collapsed #detBody { display: none; }

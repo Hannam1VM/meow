@@ -1,0 +1,45 @@
+# XcodeGen 配置（Mac 上执行：brew install xcodegen && xcodegen generate -s platforms/ios/project.yml）
+# 生成 platforms/ios/MeowBeta.xcodeproj 后即可用 Xcode 打开或用 scripts/build-ios.sh 打包 IPA。
+name: MeowBeta
+options:
+  bundleIdPrefix: com.workbuddy
+  xcodeVersion: "15.0"
+settings:
+  SWIFT_VERSION: 5.9
+  IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  CLANG_ENABLE_MODULES: YES
+  SWIFT_OBJC_BRIDGING_HEADER: ""
+targets:
+  MeowBeta:
+    type: application
+    platform: iOS
+    sources:
+      - path: .
+        includes:
+          - "*.swift"
+      - path: Meow/Resources
+        type: folder
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: MEOW Beta
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: com.workbuddy.meow.beta
+        CFBundleShortVersionString: 1.1.4
+        CFBundleVersion: "114"
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: 用于连接同一局域网中的 MEOW 桌面守护进程
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.workbuddy.meow.beta
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(MEOW_DEVELOPMENT_TEAM)
+        ENABLE_BITCODE: NO
+        SWIFT_VERSION: 5.9
+    dependencies:
+      - framework: ../../dist/MeowFFI.xcframework
+        embed: true

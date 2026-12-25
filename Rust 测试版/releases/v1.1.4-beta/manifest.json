@@ -1,0 +1,68 @@
+{
+  "version": "1.1.4-beta",
+  "built_at": "2026-12-25T10:33:39+08:00",
+  "built_on": "Windows",
+  "original_baseline": "v1.1.4-alpha",
+  "similarity": {
+    "aesthetic_assets": 100.0,
+    "ui_fidelity": 98.48,
+    "architecture": 100.0,
+    "functional_pass": "14/14"
+  },
+  "artifacts": {
+    "windows": [
+      {
+        "name": "MEOW-Beta.exe",
+        "size": 4750336,
+        "sha256": "72da6ed47f70b57335d2632084f5422741c368c9c71b417c756029148d324730",
+        "built_on": "Windows"
+      },
+      {
+        "name": "meow-daemon.exe",
+        "size": 1497088,
+        "sha256": "9dcccfc376237268671909117c747fcf6d00e4815ea8acb656d203e6566ddb90",
+        "built_on": "Windows"
+      },
+      {
+        "name": "meow_ffi.dll",
+        "size": 1422848,
+        "sha256": "ead6ee3bf0dc620bd19c3942a96ac463cb273931107c9862a29fc8bd1472b1f7",
+        "built_on": "Windows"
+      },
+      {
+        "name": "WebView2Loader.dll",
+        "size": 160880,
+        "sha256": "86545b66cdb0603bc26b626fb9ad610cb6e71f28d468f5ea66df23b03dda96d5",
+        "built_on": "Windows"
+      }
+    ],
+    "macos": [],
+    "linux": [],
+    "android": [
+      {
+        "name": "MeowBeta-debug.apk",
+        "size": 10515388,
+        "sha256": "0c3d051bc2b4108efd02d0d2ae5bc650b9059d9a6b8c34a2f4b21ea224269c67",
+        "built_on": "Windows"
+      },
+      {
+        "name": "MeowBeta-release.apk",
+        "size": 9754706,
+        "sha256": "1aaba8f7453087f9ffb57a38d15c27c1eb3231fb338ec996b2c6ae45714ad463",
+        "built_on": "Windows"
+      }
+    ],
+    "ios": []
+  },
+  "compatibility_checklist": [
+    "条款闸门：首次启动签署 v1.1，未签署时提取/启动浏览器返回 TERMS_REQUIRED",
+    "登录态：未到达学习通页面不误报已登录；扫码后显示已登录",
+    "窗口控制：最小化 / 最大化 / 还原 / 关闭退出确认（桌面端）",
+    "MD 阅读器：预览 / 编辑 / 保存、KaTeX 公式与文档索引",
+    "反检测面板：史莱姆动画、玫瑰图 v16、像素猫与日志面板",
+    "提取链路：启动系统浏览器 → 发现课程 → 提取 → 保存到提取文件夹",
+    "存储与设置：语言切换、主题跟随、提取目录、登录态清除",
+    "卸载 / 下载 / 更新：卸载面板、打开目录、下载官方依赖、更新包应用",
+    "移动端：局域网浏览器打开守护进程 17800 控制台 + 8 位配对码"
+  ]
+}

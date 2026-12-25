@@ -1,0 +1,11 @@
+[package]
+name = "meow-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MEOW 核心域：配置、八语、7/6 延宕模型、条款、存储、分类、Markdown、协议"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+regex-lite.workspace = true

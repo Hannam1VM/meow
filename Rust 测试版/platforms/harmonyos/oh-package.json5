@@ -1,0 +1,8 @@
+{
+  "name": "libmeow_ohos.so",
+  "version": "1.1.4-beta",
+  "description": "MEOW HarmonyOS Native 模块（ohos-rs / napi-ohos）",
+  "main": "index.d.ts",
+  "author": "WorkBuddy",
+  "license": "ISC"
+}

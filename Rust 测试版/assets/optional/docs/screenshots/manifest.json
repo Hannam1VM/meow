@@ -1,0 +1,95 @@
+{
+  "_note": "截图采集于 v1.1.0-beta 时期，UA 保留采集当时的真实值；当前产品版本见 package.json（v1.2.1）。",
+  "capturedAt": "2026-12-21T02:26:43.383Z",
+  "cdp": "http://127.0.0.1:9333",
+  "page": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) meow/1.1.0-beta Chrome/120.0.6099.291 Electron/28.3.3 Safari/537.36",
+    "size": [
+      1320,
+      860
+    ],
+    "lang": "ok"
+  },
+  "screenshots": [
+    {
+      "code": "zh-CN",
+      "name": "简体中文",
+      "file": "ui-zh-CN.png",
+      "title": "MD 阅读器",
+      "open": "打开文件",
+      "hero": "MEOW · 学习通提取器",
+      "tag": "MD READER · 只读阅读",
+      "heroAnim": true
+    },
+    {
+      "code": "zh-TW",
+      "name": "繁體中文",
+      "file": "ui-zh-TW.png",
+      "title": "MD 閱讀器",
+      "open": "開啟檔案",
+      "hero": "MEOW · 學習通擷取器",
+      "tag": "MD READER · 唯讀閱讀",
+      "heroAnim": true
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "file": "ui-en.png",
+      "title": "MD Reader",
+      "open": "Open file",
+      "hero": "MEOW · Chaoxing Extractor",
+      "tag": "MD READER · READ ONLY",
+      "heroAnim": true
+    },
+    {
+      "code": "ja",
+      "name": "日本語",
+      "file": "ui-ja.png",
+      "title": "MD リーダー",
+      "open": "ファイルを開く",
+      "hero": "MEOW · 学習通抽出ツール",
+      "tag": "MD リーダー · 読み取り専用",
+      "heroAnim": true
+    },
+    {
+      "code": "ko",
+      "name": "한국어",
+      "file": "ui-ko.png",
+      "title": "MD 리더",
+      "open": "파일 열기",
+      "hero": "MEOW · 차오싱 추출기",
+      "tag": "MD 리더 · 읽기 전용",
+      "heroAnim": true
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "file": "ui-fr.png",
+      "title": "Lecteur MD",
+      "open": "Ouvrir un fichier",
+      "hero": "MEOW · Extracteur Chaoxing",
+      "tag": "LECTEUR MD · LECTURE SEULE",
+      "heroAnim": true
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "file": "ui-de.png",
+      "title": "MD-Leser",
+      "open": "Datei öffnen",
+      "hero": "MEOW · Chaoxing-Extraktor",
+      "tag": "MD-LESER · NUR LESE",
+      "heroAnim": true
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "file": "ui-es.png",
+      "title": "Lector MD",
+      "open": "Abrir archivo",
+      "hero": "MEOW · Extractor de Chaoxing",
+      "tag": "LECTOR MD · SOLO LECTURA",
+      "heroAnim": true
+    }
+  ]
+}

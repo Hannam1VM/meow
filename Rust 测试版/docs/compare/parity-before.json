@@ -1,0 +1,99 @@
+{
+  "standard": "v1.1.4-beta 相似度验收（三维度均 ≥ 98%）",
+  "original": "C:\\Users\\17778\\Desktop\\meow\\源码工程\\chaoxing-desktop",
+  "beta": "C:\\Users\\17778\\WorkBuddy\\spaces\\2026_12_20_20-26-46\\Rust 测试版",
+  "aesthetic_assets": {
+    "score": 100.0,
+    "passed": true,
+    "byte_identical_files": 127,
+    "total_ui_files": 127,
+    "byte_score": 100.0,
+    "html_refs_ok": "33/33",
+    "aesthetic_groups": {
+      "主题 token": {
+        "ok": 2,
+        "total": 2
+      },
+      "像素猫与玫瑰动画": {
+        "ok": 6,
+        "total": 6
+      },
+      "图标": {
+        "ok": 2,
+        "total": 2
+      },
+      "品牌图标": {
+        "ok": 3,
+        "total": 3
+      },
+      "公式排版": {
+        "ok": 2,
+        "total": 2
+      },
+      "多语言": {
+        "ok": 7,
+        "total": 7
+      },
+      "加密字体映射": {
+        "ok": 16,
+        "total": 16
+      }
+    },
+    "embedded_in_binary": true,
+    "diffs": []
+  },
+  "ui_fidelity": {
+    "score": 100.0,
+    "passed": true,
+    "html_identical": true,
+    "static_assets_score": 100.0,
+    "dom_mutation_free": true,
+    "runtime_diag_hook": true,
+    "runtime_diag": null,
+    "visual": null
+  },
+  "architecture": {
+    "score": 99.26,
+    "passed": true,
+    "checkpoints": {
+      "preload 方法覆盖": "54/54",
+      "ipcMain 通道覆盖": "55/55",
+      "事件通道覆盖": "5/5",
+      "窗口配置": "6/6",
+      "CDP 启动参数": "7/7",
+      "算法与配置": "7/8"
+    },
+    "window": {
+      "title": true,
+      "default_w_h": true,
+      "min_w_h": true,
+      "background_101010": true,
+      "frameless_custom_winbtns": true,
+      "icon": true
+    },
+    "cdp_args": {
+      "--remote-allow-origins=*": true,
+      "--no-first-run": true,
+      "--no-default-browser-check": true,
+      "--disable-features=msEdgeFirstRunExperience": true,
+      "--headless=new": true,
+      "--disable-gpu": true,
+      "https://i.chaoxing.com": true
+    },
+    "algorithms": {
+      "配置 defaults.json": true,
+      "延宕模型 delay-model.js": true,
+      "反检测 anti-script-detector.js": true,
+      "时序马尔可夫 markov-temporal.js": true,
+      "i18n.js": true,
+      "条款闸门": true,
+      "Python 字体解密": true,
+      "IPC 选项透传 (extract opts)": false
+    },
+    "missing_preload": [],
+    "missing_ipc": [],
+    "missing_events": []
+  },
+  "overall_passed": true,
+  "minimum_score": 99.26
+}

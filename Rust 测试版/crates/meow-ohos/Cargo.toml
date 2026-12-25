@@ -1,0 +1,21 @@
+[package]
+name = "meow-ohos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HarmonyOS (OpenHarmony) ArkTS Native 模块，基于 ohos-rs / napi-ohos"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+meow-core.workspace = true
+serde_json.workspace = true
+
+# 仅在 HarmonyOS NDK 目标下启用 napi-ohos（宿主构建不受影响）
+[target.'cfg(target_os = "ohos")'.dependencies]
+napi-ohos = "1.0"
+napi-derive-ohos = "1.0"
+
+[target.'cfg(target_os = "ohos")'.build-dependencies]
+napi-build-ohos = "1.0"

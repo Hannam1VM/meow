@@ -1,0 +1,98 @@
+{
+  "version": "1.1.4-beta",
+  "host_platform": "Windows",
+  "python": "3.13.14",
+  "assets": {
+    "total": 127,
+    "expected": 127,
+    "ok": true,
+    "byte_matches": 127,
+    "diffs": []
+  },
+  "ipc": {
+    "shim_methods_detected": 76,
+    "protocol_methods_detected": 59,
+    "ok": true
+  },
+  "platform": {
+    "name": "Windows",
+    "arch": "AMD64",
+    "checks": [
+      {
+        "name": "MEOW-Beta.exe",
+        "ok": true,
+        "detail": "系统 WebView2 Runtime 壳"
+      },
+      {
+        "name": "meow-daemon.exe",
+        "ok": true,
+        "detail": "守护进程 / CDP 核心"
+      },
+      {
+        "name": "WebView2Loader.dll",
+        "ok": true,
+        "detail": "WebView2 加载器"
+      },
+      {
+        "name": "WebView2 Runtime",
+        "ok": true,
+        "detail": "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application"
+      },
+      {
+        "name": "NSIS 安装程序",
+        "ok": true,
+        "detail": "installer/windows-meow-beta.nsi"
+      }
+    ],
+    "passed": true
+  },
+  "daemon": null,
+  "functional_checklist": [
+    {
+      "id": "terms",
+      "item": "用户条款 v1.1 闸门：未签署时 launch-edge / extract 返回 TERMS_REQUIRED",
+      "status": "PENDING"
+    },
+    {
+      "id": "login",
+      "item": "登录态：未到达学习通页面不误报已登录；扫码后显示已登录",
+      "status": "PENDING"
+    },
+    {
+      "id": "window",
+      "item": "窗口控制：最小化 / 最大化 / 还原 / 关闭退出确认（桌面端）",
+      "status": "PENDING"
+    },
+    {
+      "id": "markdown",
+      "item": "MD 阅读器：预览 / 编辑 / 保存、KaTeX 公式与文档索引",
+      "status": "PENDING"
+    },
+    {
+      "id": "detection",
+      "item": "反检测面板：史莱姆动画、玫瑰图 v16、像素猫与双日志",
+      "status": "PENDING"
+    },
+    {
+      "id": "extract",
+      "item": "提取链路：启动系统浏览器 → 发现课程 → 提取 → 保存到提取文件夹",
+      "status": "PENDING"
+    },
+    {
+      "id": "storage",
+      "item": "存储与设置：八语、主题、提取目录、登录态清除",
+      "status": "PENDING"
+    },
+    {
+      "id": "uninstall",
+      "item": "卸载 / 下载 / 更新：卸载面板、打开目录、下载官方依赖、更新包应用",
+      "status": "PENDING"
+    },
+    {
+      "id": "mobile",
+      "item": "移动端：局域网浏览器打开守护进程 17800 控制台 + 8 位配对码",
+      "status": "PENDING"
+    }
+  ],
+  "static_passed": true
+}

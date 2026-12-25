@@ -1,0 +1,187 @@
+<p align="right">
+简体中文 | [繁體中文] | [English] | [日本語] | [한국어] | [Français] | [Deutsch] | [Español]
+</p>
+
+<p align="center"><a href="https://github.com/Hannam1VM/meow"><img src="app.png" alt="MEOW" width="300" /></a></p>
+
+<p align="center">新一代学习通题目与答案提取工具<br>只读页面，批量提取，不贴链接、不填写、不提交</p>
+
+<div align="center">
+
+项目主页：[GitHub](https://github.com/Hannam1VM/meow) | 安装说明：[多语言文档](docs/01-安装说明.md) | 实机操作手册：[图解](docs/功能说明/18-实机操作手册.md) | 功能总览：[分类分模块](docs/功能说明/00-功能总览.md) | 说明索引：[文档入口](docs/说明索引.md) | 用户条款：[使用前必读](docs/用户条款.md) | 安全审查：[报告](docs/安全审查报告.md) | 版本说明：[v1.1.4 alpha](docs/版本说明.md) | 算法说明：[7/6 定理与论文图表](docs/算法说明.md)
+
+</div>
+
+<div align="center">
+
+[![version](https://img.shields.io/badge/version-1.1.4--alpha-blue)](https://github.com/Hannam1VM/meow/releases/tag/v1.1.4-alpha)
+[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-green)](https://github.com/Hannam1VM/meow/releases)
+[![electron](https://img.shields.io/badge/Electron-28.3.3-teal)](https://www.electronjs.org/)
+[![i18n](https://img.shields.io/badge/i18n-8%20languages-purple)](#优势)
+[![license](https://img.shields.io/badge/license-ISC-orange)](LICENSE)
+
+</div>
+
+## 优势
+
+1. **只读提取:** 仅读取页面已有的题目与答案，不填写、不提交、不绕过任何风控。
+2. **免贴链接:** 自动扫描章节例题、作业与考试，无需逐个手动粘贴网址。
+3. **答案可靠:** 客观题采用双答案交叉校验，正确答案、我的答案、得分与解析一并导出。
+4. **乱码还原:** 内置字体反混淆，动态字体自动解密；换终端缺依赖时回退到缓存映射，照常运行。
+5. **八语界面:** 简体中文、繁體中文、English、日本語、한국어、Français、Deutsch、Español，界面与运行日志同步切换。
+6. **后台静默:** 标签在后台打开提取，不打断你正在做的事，完成时有桌面通知。
+7. **增量更新:** 选择更新包即可覆盖程序文件，无需重新下载完整安装包。
+8. **结果归位:** 按课程例题 / 作业 / 考试分类写入独立「提取文件夹」（默认 `文档/MEOW-提取`，可在设置自定义），不覆盖程序与源码。
+9. **模型驱动延宕:** 统一预测模型按角色/系统参数采样 CDP 操作延宕，总体时间严格控制在基线的 7/6 内；[算法说明](docs/算法说明.md)附论文格式图表与严谨性论证。
+
+## 首次使用须知（重要）
+
+第一次启动会显示**用户条款与注意事项**，弹窗内嵌完整条款：先滚动到末尾读完，才解锁勾选 / 签名 / 签字；主进程二次校验，签署记录（时间、版本、签名、语言、已读完标记）只写入本机 `meow-terms-signatures.jsonl`，不上传。请在使用前完整阅读：
+
+- [用户条款](docs/用户条款.md) — 许可范围、使用限制、用户责任
+- [隐私与免责声明](docs/隐私与免责声明.md) — 本机数据处理、Cookie 安全、无遥测
+- [软件企划](docs/软件企划.md) / [需求分析](docs/需求分析.md) — 产品边界与需求追踪
+- [安全审查报告](docs/安全审查报告.md) — 企业开源式审查流程、发现项与修复状态
+
+## 使用文档（分类 · 分模块）
+
+- [功能总览](docs/功能说明/00-功能总览.md) — 按 A–G 分类列出全部功能与入口
+- [实机操作手册（图解）](docs/功能说明/18-实机操作手册.md) — 深色 / 浅色 / 向导 / 文档菜单实机截图 + 逐步讲解
+- [参数语义手册](docs/功能说明/07-参数语义手册.md) — CV/H/Pij/CUSUM/β/η/ε/σ 各自含义与调参目的
+- [面板拖出与停靠](docs/功能说明/13-面板拖出与停靠.md) — 四个面板 + 六类对话框双向拖出归还
+- [模块联动关系](docs/功能说明/17-模块联动关系.md) — 与事件模块的连接与端到端检查
+
+> 全部 19 份功能文档见 `docs/功能说明/`，软件内「左下角说明文档 → 功能说明」菜单同步可打开。
+> 参与迭代与热修复见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [开发规范 · 轻量 Git Flow](docs/开发规范-GitFlow.md)（双长期分支、feature/hotfix、tag 代替 release 分支）。
+
+MEOW 只做本地只读整理：不填写、不提交、不绕过风控；请自行确认课程/平台允许此类整理，并只从可信来源获取更新包。
+
+## 当前版本：v1.1.4 alpha（热修复发布）
+
+`v1.1.4 alpha` 修复了内置文档公式与徽章图片显示乱码：离线集成 KaTeX，`$$...$$` / `$...$` 数学公式现在正常排版渲染（不再出现 `$$`、`\frac` 等原始 LaTeX）；同时修复 `[![徽章](...)](#锚点)` 被拆成 `[` 与 `](...)` 的问题，并放行主进程内联的 `data:image/*` 图片。覆盖全部 15 篇内置文档、180 个公式与 23 张图片。
+
+`v1.1.3 beta` 修复了桌面与安装包图标仍为 Electron 默认图标的问题：通过 `afterPack` 钩子调用 `rcedit` 把 README 中的美少女头像 `app.ico` 真正嵌入 `MEOW.exe`、安装包与便携版；同时把「已实时保存」日志改为显示真实提取文件夹路径，清理全部遗留 `bin/` 文案。
+
+`v1.1.2 beta` 修复了打包版三处关键回归：登录态不再写入只读 `app.asar`（改存 `%APPDATA%\meow\.cx-auth.json` 并自动迁移旧文件）、首次扫码二维码所属后台标签保持存活、首次启动 Edge 默认无头静默并等待登录页就绪；条款升级 v1.1，需重新阅读并签署后启用核心功能。
+
+`v1.1.1 beta` 为上一轮**热修复发布**：延续 v1.1 安装包线，并已集成 v1.2.0 / v1.2.1 的全部功能与修复。
+
+- 功能基线：v1.2.0 全局三原则（统一停止 / 最小等待 / 静默后台）、课程发现三步向导、玫瑰图 v16（黑瞳白高光）、三只像素猫进度条、六类对话框可拖出、独立「提取文件夹」。
+- v1.2.1 修复：课程发现 IPC（`M()` 修正）、按钮绑定、文件夹递归去重；详见文末更新日志。
+- 版本历史：v1.1.0 alpha（先锋版）/ v1.1.0 beta / v1.0.0 beta 的 Release 页仍在仓库 Releases 中。
+- 随附文档：[README.md](README.md) · [说明索引](docs/说明索引.md) · [版本说明](docs/版本说明.md) · [参数说明](docs/参数说明.md) · [审美说明](docs/审美UI设计.md)。
+
+> 当前 tag 为本地标签，未推送远端；需要远端 Release 或安装包时，由维护者按 [Git Flow 规范](docs/开发规范-GitFlow.md) 推送 tag 后创建。也可直接按源码运行 `npm start`。
+
+## 快速安装
+
+支持 `Windows x64` 与 `Linux x64`。v1.1.1 beta 提供**两种下载**：`Setup` 安装包与 `点击即用` 单文件 EXE。若系统安全策略拦截快捷方式创建，请下载 `点击即用` EXE，复制到桌面后双击即可，无需创建任何快捷方式。历史安装包： [Releases](https://github.com/Hannam1VM/meow/releases/tag/v1.1.0-beta) 中最近一次发布的 v1.1.0 beta：
+
+- Windows x64：[MEOW-v1.1.0-beta-Setup-x64.exe](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Setup-x64.exe)
+- Linux x64：[MEOW-v1.1.0-beta-Linux-x64.tar.gz](https://github.com/Hannam1VM/meow/releases/download/v1.1.0-beta/MEOW-v1.1.0-beta-Linux-x64.tar.gz)
+
+
+Windows 双击运行安装包，按向导安装（可选目录，自动创建桌面与开始菜单快捷方式）。
+
+Linux 解压后直接运行：
+
+```shell
+tar -xzf MEOW-v1.1.0-beta-Linux-x64.tar.gz
+cd meow-linux-x64 && chmod +x meow && ./meow
+```
+
+macOS / iOS / Android 暂不提供原生安装包，原因见[版本说明](docs/版本说明.md)。更详细的引导见[安装说明](docs/01-安装说明.md)。
+
+## 界面与交互
+
+![MEOW 图标](app.png)
+
+- PyCharm 风格深色 IDE 布局：项目树、阅读编辑器、运行日志三栏可拖拽调整。
+- 运行配置下拉菜单与三角形执行按钮，鼠标悬停显示当前配置提示，F10 一键运行。
+- 启动加载页、软件内自绘退出确认弹窗，统一绿白像素猫视觉。
+- 等待挡位滑块（low / mid / high，9000ms 居中），支持键盘直接输入毫秒。
+- 面板可拖出为独立窗口，毛玻璃质感，可随时停靠回主窗口。
+- 主题三档：深色 / 浅色 / 跟随系统。
+
+## 功能一览
+
+- 课程例题 / 作业 / 考试三类扫描，结果按类别实时写入独立「提取文件夹」（默认 `文档/MEOW-提取`）。
+- 完形填空逐空列出选项单词；填空题、问答题、判断题均支持。
+- Markdown 阅读编辑器：预览、编辑、保存；桌面拖拽 `.md` 直接打开。
+- 环境与部署页：自检 Edge、调试端口、Python、解密依赖与字体缓存，可手动指定浏览器路径。
+- 解密环境降级：依赖不全时直接使用缓存映射，不中断提取。
+- 卸载页：打开软件目录 / 结果目录 / 卸载程序，安全清除登录态与设置。
+
+## 仓库结构
+
+| 路径 | 类别 | 说明 |
+| --- | --- | --- |
+| `main.js` / `preload.js` | 入口 | Electron 窗口、IPC、安全桥接（根目录为运行时入口，不移动） |
+| `core.js` / `delay-model.js` | 核心 | CDP 接管 Edge、扫描提取、延宕模型；字体解密器在 `resources/decipher/` |
+| `index.html` / `i18n.js` / `main-i18n.js` | 界面 | IDE 风格 UI、八语言界面与日志 |
+| `md-render.js` / `md-view.js` | 渲染 | 结果生成与 Markdown 阅读 |
+| `modules/` | 业务模块 | auth / catalog / detection / font / rose / shared / i18n / logs / assets，按业务高聚合 |
+| `config/` | 配置 | 默认配置、语言清单、更新参数 |
+| `resources/decipher/` | 运行时资源 | decipher.py、ref_chars.json、字体样本映射（不入库样本） |
+| `fonts/` | 运行时资源 | 字体缓存与映射（运行时生成，部分入库） |
+| `scripts/` | 开发脚本 | 构建 / 截图 / 图表生成脚本，不含运行时代码 |
+| `tests/` | 验证 | verify-*.js 端到端脚本；`tests/results/` 存放验证产物 |
+| `docs/` | 文档 | 功能说明、实机手册、用户条款、安全审查、开发规范 |
+| `releases/` | 安装包 | Windows 与 Linux 安装包（只在 Release 分发） |
+| `splash.html` / `app.png` / `app.ico` | 资源 | 启动页与图标 |
+
+## 分支说明（轻量 Git Flow）
+
+- `main` —— 稳定版（等同 master），始终可运行、可打包；发布用 tag（当前 `v1.1.1-beta`）记录，不建 release 分支。
+- `develop` —— 集成分支，新功能从 `main`/`develop` 汇入，日常迭代基于它。
+- `feature/*` —— 从 `develop` 拉出、合回 `develop`；`hotfix/*` —— 从 `main` 拉出、同时合回 `main` 与 `develop`。
+- 历史分支 `config/settings`、`feature/i18n`、`feature/md-reader` 仅供追溯。完整规范见 [docs/开发规范-GitFlow.md](docs/开发规范-GitFlow.md)。
+
+## 技术栈
+
+MEOW 构建在 Electron 之上，用 Playwright CDP 接管本地 Edge，字体反混淆由 Python 脚本配合字体样本完成。界面视觉参考 Lucian UX/UI Prompt 的深色电光绿风格，图标为绿底白猫耳的像素风设计。
+
+## 心路历程
+
+    最开始只是想给自己省点事：学习通的题目一页页翻、答案一段段抄，太慢。于是有了最初那个"左边贴链接、右边出结果"的小程序。后来发现手动贴链接依旧累，就让它自己去扫章节、作业和考试；再后来，页面里藏起来的第二个标签页、iframe、弹窗，一个个冒出来，只能逐个啃。
+
+    最棘手的是乱码。题目里的字被自定义字体替换过，复制出来是一串看不懂的符号。为了还原它，翻字体文件、比对字形、写解密脚本，几经反复才做到换一台终端也能靠缓存映射解开。那一阵子经常盯着十六进制发呆，解出第一个字的时候，比写完整个界面还高兴。
+
+    界面也改了很多版。从朴素的两个输入框，到 PyCharm 风格的深色 IDE，再到绿白像素猫、启动页、退出弹窗、浮动面板和多语言。每一处细节——按钮是否居中、图标是否被裁切、滑块有没有上下箭头——都反复调过。它不是一开始就长这样，而是被一次次"这里不太对"磨出来的。
+
+    最后把它打包成 Windows 和 Linux 安装包，建了仓库、分好分支，传到了 GitHub 私有仓库。回头看，这更像是一个把"麻烦"慢慢拆成"可解"的过程：遇到一个问题，解决它，再顺手把下一个也解决掉。代码留下了，那些纠结和小心思也留在了提交记录里。
+
+    如果你也是被题目淹没的人，希望它能帮你省下一点时间。
+
+## Star 历史
+
+<a href="https://www.star-history.com/?repos=Hannam1VM%2Fmeow&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Hannam1VM/meow&type=date&legend=top-left" />
+ </picture>
+</a>
+
+---
+
+## v1.2.0 更新（全局三原则 + 向导化 + 活体 v15）
+
+- **全局三原则**：统一停止信号（暂停键对旧扫描 / 课程发现 / 批量提取一致生效）、最小等待（≤700ms 心跳 + 已生成即展示）、静默后台标签。实现于 `modules/shared/{job-control,meow-runtime,background-page}.js`。
+- **课程发现向导**：三步合并为「发现并选科目 → 选内容 → 提取」，搜索进度条、课程过滤、扁平列表（去掉无意义分组）、提取后自动关闭；右上角统一登录 + 开始/继续 + 暂停，状态监测移入反脚本模块。
+- **玫瑰图 v15**：黄环眼 + 双蚊香圈晕眩、拖拽后匀速回正正面（1.9 rad/s）、点击上下跳跳；保留心跳/呼吸/液泡/追光/眼神跟随。
+- **像素猫进度条**：绿 / 白 / 黑三只黄瞳像素猫，不同速率蹦跳直到提取完成（`modules/assets/animations/pixel-cats.js`）。
+- **对话框可拖出**：扫码 / 课程向导 / 字体调试 / 设置 / 环境 / 卸载均可拖出为独立子窗口（`modules/shared/dialog-detach.js`）。
+- **存储规范**：产品写入独立「提取文件夹」（首次安装指向 `文档/MEOW-提取`，可在设置自定义），不再写入 `bin/`；说明文档拆为 README / 参数说明 / 审美说明，界面左下「说明」按钮打开并可读可拖出。
+- **减少冗余**：按钮触发器统一到单一运行时，去掉重复的启动 Edge 前台抢占；所有等待遵守最小等待原则。
+
+详细参数见 `docs/参数说明.md`，视觉见 `审美UI设计.md`，模块边界见 `MODULE_MAP.md`。
+
+---
+
+## v1.2.1 修复
+
+- **课程发现失败修复**：`main.js` 心跳调用误用未定义的 `T()`（应为 `M()`），导致 `discover-courses` / `plan-extraction` / `extract` 三个 IPC 在 try 块外抛 `ReferenceError: T is not defined`；已全部改为 `M()`。真实登录态下课程发现验证成功（29 门课程，11s）。
+- **课程发现按钮绑定**：工具栏「课程与题目发现」按钮与空态绿色文件夹按钮此前未挂到 `CatalogPanel.open()`，现已统一绑定；「使用说明」与「说明文档」入口合并为单一文档菜单。
+- **文件夹递归去重**：`catalog-discovery.js` 增加全局 `visitedFolders` 去重与上限，修复同层文件夹被反复递归（"大一下/大一下/…"）导致的超时。
+- **玫瑰图 v16**：按反馈把黄环眼改回「黑色瞳孔 + 白高光」，保留眼神跟随/双蚊香圈晕眩/眨眼/匀速回正/点击跳跃。

@@ -1,0 +1,15 @@
+[package]
+name = "meow-cdp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "轻量 CDP 客户端：复用系统浏览器，内嵌原版 pageLib，延宕注入与 Cookie 持久化"
+
+[dependencies]
+meow-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex-lite.workspace = true
+tokio.workspace = true
+tokio-tungstenite = { version = "0.24", default-features = false, features = ["connect"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }

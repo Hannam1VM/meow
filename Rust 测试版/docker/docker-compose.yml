@@ -1,0 +1,37 @@
+# MEOW Beta · Linux / Android 容器化构建
+# 用法（在 Rust 测试版 目录下）：
+#   docker compose -f docker/docker-compose.yml run --rm linux
+#   docker compose -f docker/docker-compose.yml run --rm android
+# 或一键输出成品：
+#   bash scripts/build-docker.sh linux
+#   bash scripts/build-docker.sh android
+services:
+  linux:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: linux
+    volumes:
+      - ..:/work
+      - meow-cargo-cache:/usr/local/cargo
+      - meow-linux-target:/work/target
+    environment:
+      CARGO_TARGET_DIR: /work/target
+
+  android:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: android
+    volumes:
+      - ..:/work
+      - meow-cargo-cache:/usr/local/cargo
+      - meow-android-target:/work/target
+    environment:
+      CARGO_TARGET_DIR: /work/target
+      ANDROID_NDK_HOME: /opt/android-ndk
+
+volumes:
+  meow-cargo-cache:
+  meow-linux-target:
+  meow-android-target:

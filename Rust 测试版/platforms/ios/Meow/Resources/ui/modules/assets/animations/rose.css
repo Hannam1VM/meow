@@ -1,0 +1,58 @@
+/* ============================================================
+ * MEOW · 活体史莱姆玫瑰图动画资产（可独立更新）
+ * Agent 归属：aesthetic-agent
+ * 说明：v6 玫瑰图为 WebGL raymarching 双层软体（内核+胶质），形变/追光/
+ *       心跳由 JS 逐帧驱动；本文件负责宿主容器的呼吸光晕、拖拽反馈与降级。
+ *       光晕周期与软体心跳 T=1.08s / 呼吸 4.2s 呼应，营造「活体」统一感。
+ * ============================================================ */
+
+/* 宿主容器：柔和呼吸光晕（双层软体柔光外扩） */
+.det-rose-host {
+  position: relative;
+  isolation: isolate;
+}
+.det-rose-host::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,185,129,.11), transparent 68%);
+  filter: blur(6px);
+  z-index: -1;
+  animation: det-clay-breathe 4.2s ease-in-out infinite;   /* 慢呼吸 */
+  pointer-events: none;
+}
+.det-rose-host::after {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,217,146,.14), transparent 70%);
+  filter: blur(8px);
+  z-index: -1;
+  animation: det-core-pulse 1.08s cubic-bezier(.2,.7,.3,1) infinite;  /* 心跳双峰 */
+  pointer-events: none;
+}
+@keyframes det-clay-breathe {
+  0%, 100% { opacity: .55; transform: scale(.94); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+/* 与 shader 心音波形一致：收缩「咚」+ 舒张「嗒」双峰 */
+@keyframes det-core-pulse {
+  0%       { opacity: .45; transform: scale(.97); }
+  13%      { opacity: 1;   transform: scale(1.05); }
+  32%      { opacity: .62; transform: scale(1.00); }
+  38%      { opacity: .85; transform: scale(1.02); }
+  55%,100% { opacity: .45; transform: scale(.97); }
+}
+
+/* Canvas 控件：拖拽时轻微放大、光标反馈 */
+.det-rose-canvas { cursor: grab; border-radius: 12px; transition: transform .25s var(--det-ease-spring); }
+.det-rose-canvas:active, .det-rose-canvas.det-rose-dragging { cursor: grabbing; transform: scale(1.02); }
+.det-rose-canvas:focus-visible { outline: 1px solid var(--det-primary); outline-offset: 2px; }
+
+/* 无障碍降级：尊重系统减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .det-rose-host::before, .det-rose-host::after { animation: none !important; }
+  .det-rose-canvas { transition: none !important; }
+}

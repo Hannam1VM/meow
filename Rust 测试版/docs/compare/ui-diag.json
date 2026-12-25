@@ -1,0 +1,10 @@
+{
+  "api": true,
+  "bodyLen": 1218,
+  "href": "http://127.0.0.1:17801/ui/index.html",
+  "links": 9,
+  "ready": "complete",
+  "scripts": 29,
+  "title": "MEOW · 学习通提取器",
+  "version": "MEOW-UI-READY"
+}

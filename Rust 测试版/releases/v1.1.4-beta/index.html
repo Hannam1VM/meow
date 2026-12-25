@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEOW 1.1.4-beta · 多系统测试包下载</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#2a3b32;--green:#22c55e;--text:#e6edf3;--muted:#8b9c90}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+header{max-width:1120px;margin:0 auto 24px;border-bottom:1px solid var(--border);padding-bottom:16px}
+h1{color:var(--green);margin:0 0 6px;font-size:26px}.sub{color:var(--muted);margin:0}
+.grid{max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px}
+.card.active{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+h2{margin:0 0 4px;font-size:19px}.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+ul{margin:0;padding-left:18px}li{margin:8px 0}.dl{color:var(--green);font-weight:700;text-decoration:none;word-break:break-all}
+.dl:hover{text-decoration:underline}.meta{display:block;color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:13px}code{background:#0b0f14;padding:2px 5px;border-radius:4px}
+footer{max-width:1120px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px;color:var(--muted);font-size:13px}
+footer h3{color:var(--text);margin:0 0 6px;font-size:15px}
+</style></head><body>
+<header><h1>MEOW 1.1.4-beta · 多系统测试包</h1>
+<p class="sub">只读页面批量提取 · 不填写、不提交、不绕过风控 · 发布时间 2026-12-25T10:33:39+08:00</p></header>
+<div class="grid"><section class="card" data-platform="windows"><h2>⊞ Windows</h2><p class="hint">Windows 10/11 x64 · 需系统 WebView2 Runtime</p><ul><li><a class="dl" href="MEOW-Beta.exe" download>MEOW-Beta.exe</a><span class="meta">4.5 MB · <code>72da6ed47f70b573…</code></span></li><li><a class="dl" href="meow-daemon.exe" download>meow-daemon.exe</a><span class="meta">1.4 MB · <code>9dcccfc376237268…</code></span></li><li><a class="dl" href="meow_ffi.dll" download>meow_ffi.dll</a><span class="meta">1.4 MB · <code>ead6ee3bf0dc620b…</code></span></li><li><a class="dl" href="WebView2Loader.dll" download>WebView2Loader.dll</a><span class="meta">157.1 KB · <code>86545b66cdb0603b…</code></span></li></ul></section><section class="card" data-platform="macos"><h2>◈ macOS</h2><p class="hint">macOS 11+ arm64/x64 · 首次打开需右键 → 打开</p><ul><li class="empty">尚未上传该平台包（可先在电脑端运行守护进程，用浏览器打开 <code>http://&lt;电脑IP&gt;:17800/</code> 测试功能）</li></ul></section><section class="card" data-platform="linux"><h2>⌘ Linux</h2><p class="hint">Ubuntu/Debian x64 · 需 WebKitGTK 4.1</p><ul><li class="empty">尚未上传该平台包（可先在电脑端运行守护进程，用浏览器打开 <code>http://&lt;电脑IP&gt;:17800/</code> 测试功能）</li></ul></section><section class="card" data-platform="android"><h2>▣ Android</h2><p class="hint">Android 7.0+ 独立版 · WebView 原生注入，无需电脑/CDP</p><ul><li><a class="dl" href="MeowBeta-debug.apk" download>MeowBeta-debug.apk</a><span class="meta">10.0 MB · <code>0c3d051bc2b4108e…</code></span></li><li><a class="dl" href="MeowBeta-release.apk" download>MeowBeta-release.apk</a><span class="meta">9.3 MB · <code>1aaba8f7453087f9…</code></span></li></ul></section><section class="card" data-platform="ios"><h2>▤ iOS</h2><p class="hint">iOS 15+ 独立版 · WKWebView 原生注入，无需电脑/CDP</p><ul><li class="empty">尚未上传该平台包（可先在电脑端运行守护进程，用浏览器打开 <code>http://&lt;电脑IP&gt;:17800/</code> 测试功能）</li></ul></section></div>
+<footer>
+<h3>跨系统兼容性检查清单（在各系统下载测试后逐项核对）</h3><ol><li>条款闸门：首次启动签署 v1.1，未签署时提取/启动浏览器返回 TERMS_REQUIRED</li><li>登录态：未到达学习通页面不误报已登录；扫码后显示已登录</li><li>窗口控制：最小化 / 最大化 / 还原 / 关闭退出确认（桌面端）</li><li>MD 阅读器：预览 / 编辑 / 保存、KaTeX 公式与文档索引</li><li>反检测面板：史莱姆动画、玫瑰图 v16、像素猫与日志面板</li><li>提取链路：启动系统浏览器 → 发现课程 → 提取 → 保存到提取文件夹</li><li>存储与设置：语言切换、主题跟随、提取目录、登录态清除</li><li>卸载 / 下载 / 更新：卸载面板、打开目录、下载官方依赖、更新包应用</li><li>移动端：局域网浏览器打开守护进程 17800 控制台 + 8 位配对码</li></ol>
+<p>校验：每个文件均附 SHA-256，下载后可用 <code>sha256sum</code> 或 <code>Get-FileHash</code> 核对。
+移动端不直接跑 CDP，需连接运行 MEOW 守护进程的电脑（局域网 / Tailscale）。</p>
+</footer>
+<script>
+var ua=navigator.userAgent.toLowerCase(),plat='';
+if(/windows/.test(ua))plat='windows';else if(/mac os|macintosh/.test(ua))plat='macos';
+else if(/android/.test(ua))plat='android';else if(/iphone|ipad|ipod/.test(ua))plat='ios';
+else if(/linux/.test(ua))plat='linux';
+if(plat){var c=document.querySelector('[data-platform="'+plat+'"]');if(c){c.classList.add('active');c.scrollIntoView({behavior:'smooth',block:'center'})}}
+</script></body></html>

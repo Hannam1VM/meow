@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- MEOW 侦测模块图标资产（线性风格，stroke=currentColor，24x24）
+       Agent 归属：aesthetic-agent。用法：<svg class="ic"><use href=".../sprite.svg#det-shield"/></svg>
+       但因 file:// 下 <use> 跨文件受限，实际以 icons.js 内联 symbol 字符串注入。本文件为资产源与文档。 -->
+  <symbol id="det-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="det-rose" viewBox="0 0 24 24"><path d="M12 12L12 3M12 12L20 7M12 12L20 17M12 12L12 21M12 12L4 17M12 12L4 7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 4.5l6.5 4v7L12 19.5 5.5 15.5v-7z"/></symbol>
+  <symbol id="det-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="det-sweep" viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h16M4 21h8"/></symbol>
+  <symbol id="det-drag" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+  <symbol id="det-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.3 5.6M4 17v-5h5"/></symbol>
+  <symbol id="det-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="det-ok" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></symbol>
+  <symbol id="det-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 9v5M12 17h.01"/></symbol>
+</svg>

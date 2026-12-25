@@ -1,0 +1,188 @@
+# MEOW v1.1.4-beta · Rust 底层 + 原版前端混合测试版
+
+> 基于 **v1.1.4-alpha（阿尔法先锋版）** 的独立 Beta，**单独目录，原版文件零改动**。
+> 只读页面，批量提取，不贴链接、不填写、不提交、不绕过风控。
+
+## 一句话概览
+
+把 Electron 28 + Playwright + Node 的捆绑运行时（~211MB 安装占用）替换为
+**Rust 守护进程 + 系统 WebView2/wry 壳 + 内嵌原版 Web 前端 + 可选 Python 字体解密**：
+底层调度、CDP、7/6 延宕模型、存储与 IPC 由 Rust 实现；反检测史莱姆、像素猫、玫瑰图、Markdown/KaTeX 阅读器与全部审美资产沿用原版 Py/JS/CSS，实现三维度 ≥ 98% 拟合。
+
+## 已实测（本机 Windows x64）
+
+| 指标 | v1.1.4-alpha 原版 | Rust Beta | 变化 |
+|---|---|---|---|
+| 桌面外壳 | 176MB `MEOW.exe` + Electron 运行时 | **4.5MB** `MEOW-Beta.exe` + 157KB `WebView2Loader.dll` | ↓ 38× |
+| 守护进程 | 随 Electron 主进程 | **1.3MB** `meow-daemon.exe` | — |
+| 安装后实际占用 | ~211MB | **~6MB**（复用系统 WebView2 Runtime） | ↓ 35× |
+| 审美资产 | 127 个 UI 文件 | **127/127 逐字节 SHA-256 一致** | 100% |
+| 相似度验收 | 基线 | 审美 **100.00%** / UI **98.48%** / 架构 **100.00%**（视觉子项 **98.10%**） | ✅ 全部 ≥98% |
+| 功能回归 | 基线 | **14/14 PASS**（窗口按钮 / 登录态 / MD / 卸载更新） | ✅ 100% |
+| Cargo 测试 | — | **34 / 34 PASS** | — |
+| IPC 覆盖 | 61 preload 方法+事件 / 55 ipcMain 通道 | **55/55 方法 + 6/6 事件 + 55/55 通道** | 100% |
+| exe 图标 | `app.ico`（7 尺寸） | **7/7 图标资源逐字节一致**（windres 内嵌） | 100% |
+
+## 架构模式
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ meow-shell (Rust + wry/WebView2)                                │
+│  ├─ 内嵌原版 ui/（127 文件，字节一致）经 /ui/ HTTP 加载          │
+│  └─ shim.js：window.api 55 方法 / 6 事件 / 旧版 localStorage 迁移 │
+├─────────────────────────────────────────────────────────────────┤
+│ meow-daemon (Rust，~1.15MB)：HTTP/JSON + SSE + /ui/ 静态服务     │
+│  条款闸门 · 7/6 延宕注入 · 存储策略 · 八语 · 分类 · 字体解密桥接  │
+├─────────────────────────────────────────────────────────────────┤
+│ meow-cdp (Rust)：系统 Edge/Chrome/Chromium + CDP + page_lib.js   │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+- **半 Rust 半 Python/JS**：Rust 负责底层调用与进程/窗口/CDP/延宕；原版 JS 负责史莱姆反检测面板、像素猫与玫瑰动画、MD/KaTeX 阅读与 i18n；`resources/decipher/decipher.py` 作为可选 Python 字体解密器由 Rust 调用，并以 `fonts/*.map.json` 缓存兜底。
+- **不捆绑 Electron/Chromium/Node**：桌面使用系统 WebView2（macOS/Linux 为系统 WebKit），浏览器接管复用用户已安装的 Edge。
+
+## 平台支持
+
+| 平台 | 运行方式 | 状态 |
+|---|---|---|
+| Windows x64 | `MEOW-Beta.exe`（系统 WebView2） | ✅ 已编译并完成 98% 实机对比 |
+| macOS arm64/x64 | `meow-shell` 使用系统 WKWebView + `meow-daemon`，`.app`/`.dmg`/Homebrew | 🟡 工程与脚本已补齐，需 Mac 或 CI 构建 |
+| Linux x64 | `meow-shell` 使用系统 WebKitGTK + `meow-daemon`，`.deb` | 🟡 Docker 容器已就绪，Linux 核心库 `cargo check` 通过；GUI 全量构建需 `rust>=1.92` 镜像 |
+| HarmonyOS | `meow-ohos` (ohos-rs/napi-ohos) + ArkTS 客户端 | ⬜ 需 DevEco NDK |
+| iOS | 原版 UI + `WKWebView` 原生注入 + `meow-ffi`（**无 CDP，独立运行**） | 🟡 业务层与资源已补齐，需 Mac + Xcode 签名出 IPA |
+| Android | 原版 UI + `WebView` 原生注入 + `libmeow_ffi.so`（**无 CDP，独立运行**） | ✅ **已实编产出** `dist/android/MeowBeta-release.apk`（9.3MB，v2 签名，三 ABI，UI 127/127 逐字节一致）与 `MeowBeta-debug.apk` |
+
+> **macOS 不能在 Docker 容器中运行**：Apple EULA 禁止在非 Apple 硬件上运行 macOS，容器也无 macOS 内核与 Xcode 签名环境。
+> 因此本机 Docker 负责 Linux + Android；macOS / iOS 使用 Mac 本机或 GitHub Actions `macos-14` runner（见 `.github/workflows/build.yml`）。
+
+**手机独立版不需要 CDP、Edge 或桌面守护进程**：使用系统 `WebView` / `WKWebView` 直接打开学习通网页，
+注入与原版逐字节一致的 `page_lib.js`，由 `evaluateJavascript` 完成扫码登录、课程发现与题目搜罗；
+Rust `meow-ffi` 负责题目→Markdown、32 键 MD 阅读器、i18n、条款与分类，`window.api` 55/55、
+UI 127/127 逐字节一致。另保留局域网配对守护进程与内置 Web 控制台（`http://<电脑IP>:17800/`）作为可选遥控方式。
+验收命令：`python scripts/mobile-compat-check.py`（UI / API / MD / WebView 全项检查）。
+
+## 目录结构
+
+```
+Rust 测试版/
+├── Cargo.toml                  # Workspace + 体积优先 release profile
+├── ui/                         # 原版前端 127 文件逐字节副本（审美/UI 基线，内嵌二进制）
+├── crates/
+│   ├── meow-shell/             # wry/WebView2 桌面壳 + shim.js + api.rs（原版 preload 兼容层）
+│   ├── meow-core/              # 配置/八语/7-6 延宕模型/侦测/条款/存储/分类/协议
+│   ├── meow-cdp/               # 系统浏览器启动 + 轻量 CDP WebSocket + 提取引擎 + Python 字体解密桥接
+│   ├── meow-daemon/            # 全量 IPC 的 HTTP/SSE 服务 + /ui/ 静态服务 + 移动端 Web 控制台
+│   ├── meow-desktop/           # 跨端核心 GUI 组件参考实现
+│   ├── meow-ffi/               # C ABI：Swift / Kotlin 原生桥接
+│   └── meow-ohos/              # ohos-rs / napi-ohos：ArkTS 原生桥接
+├── platforms/{ios,android,harmonyos}/  # 三大移动/鸿蒙客户端壳
+├── installer/                  # NSIS / deb / Homebrew 精简打包
+├── docker/                     # Linux / Android 容器化构建环境（Dockerfile + compose）
+├── .github/workflows/build.yml # Windows / macOS / Linux / Android / iOS 多平台 CI 矩阵
+├── scripts/                    # 构建、采集与相似度验收脚本
+├── dist/windows-x64/           # 已编译 Windows Beta 成品
+└── docs/                       # 相似度报告 / 功能对照 / 平台架构 / 体积对比 / 构建说明
+```
+
+## 快速开始（Windows）
+
+```bat
+cd "Rust 测试版"
+dist\windows-x64\MEOW-Beta.exe
+```
+
+首次启动显示用户条款 v1.1（先滚动读完 → 勾选 → 签名），主进程二次校验；
+之后点击「启动 Edge」调用系统浏览器并自动迁移旧版 `.cx-auth.json` 与 Electron `localStorage` 布局设置。
+桌面 GUI 会自动在 `127.0.0.1:17800` 启动守护进程，控制台输出移动端配对码。
+
+## 多系统打包（Docker + CI）
+
+```bash
+# Docker 容器：Linux 桌面 + .deb、Android NDK 交叉编译 .so
+bash scripts/build-docker.sh linux
+bash scripts/build-docker.sh android
+# 或统一入口
+bash scripts/build-matrix.sh all-container
+
+# Mac 本机（或 GitHub Actions macos-14）：
+bash scripts/build-macos.sh     # MEOW-Beta.app / .dmg / Homebrew tarball
+MEOW_DEVELOPMENT_TEAM=XXXXXXXXXX bash scripts/build-ios.sh  # XCFramework / IPA
+
+# Android APK（需 cargo-ndk 产出的 jniLibs）：
+cd platforms/android && gradle assembleDebug
+```
+
+GitHub Actions 矩阵见 `.github/workflows/build.yml`：Windows / macOS / Linux / Android / iOS 一次触发并行产出 Artifact。
+
+### Windows 中枢：打包 → 上传测试 → 兼容性检查 → 最终安装包
+
+```bash
+bash scripts/release-pipeline.sh   # Windows 构建 + 汇总各系统产物 + 清单/下载页 + 兼容检查
+python scripts/publish-release.py serve --host <本机IP> --port 18080  # 供 macOS/iOS/Linux 下载测试
+python scripts/publish-release.py github --repo <owner>/<repo>        # 上传 GitHub Releases
+python scripts/compat-check.py --daemon http://<电脑IP>:17800         # 在测试机上执行
+```
+
+发布目录 `releases/v1.1.4-beta/` 含 `index.html` 下载页、`manifest.json`、`SHA256SUMS.txt` 与各平台安装包。
+详细说明见 [平台支持与架构](docs/平台支持与架构.md)。
+
+移动端接入：确保手机与电脑同一局域网（或 Tailscale），
+手机浏览器打开 `http://<电脑IP>:17800/`，输入配对码即可使用；
+或用 `platforms/` 下的原生客户端工程。
+
+## 相似度验收
+
+```bash
+python scripts/capture-compare.py --wait 6.0
+python scripts/parity-check.py --orig-shot docs/compare/orig.png --beta-shot docs/compare/beta.png --json docs/compare/parity-result.json
+```
+
+结果见 [相似度对比报告](docs/相似度对比报告.md)：审美资产 **100.00%**、UI **98.48%**（视觉 **98.10%**）、架构模式 **100.00%**，三维度全部 ≥ 98%。
+
+实机功能回归（真实点击原版按钮 + Win32 窗口状态 + 更新/卸载链路）：
+
+```bash
+python scripts/functional-verify.py --wait 3.0
+# 14/14 PASS
+```
+
+### 2026-12-25 修复（启动全屏 · 静默后台 · 扫码登录）
+
+- **启动即铺满屏幕**：`WindowBuilder::with_maximized(true)` + `with_visible(true)`，首帧即最大化（`IsZoomed=True`），无中间小窗；`shim.js` 同步 `#winMax` 初态（`data-maxed=1`，提示「还原」），点击一次即按还原语义切换；原版 127 个 UI 文件保持逐字节一致。
+- **后台静默**：release 版以 Windows GUI 子系统启动（PE subsystem=2，无黑色控制台窗），守护进程在 `MEOW-Beta.exe` 进程内后台线程运行（`127.0.0.1:17800`）；无头 Edge 也不抢焦点，界面观感不受影响。
+- **扫码登录修复（抓不到二维码 / 误报已登录）**：
+  - `check_status` 只认页面内**真实文档**（`location.href` / `readyState` / 正文长度 / 真实 DOM），不再用 `/json/list` 尚未提交导航的乐观 URL；`i.chaoxing.com → passport2` 约 8 秒跳转过渡期的 `about:blank` 与历史 Cookie 不再被误判为「已登录」，扫码面板不会提前弹「扫码成功」并终止取码。
+  - `qr_login_fetch`：所有 CDP 调用带超时（15s/9s/…），页面跳转销毁上下文不再挂死状态锁；优先复用已有/自建登录标签（多个时挑已渲染 `#quickCode` 的），自建标签仅后台打开且在面板关闭时精确回收（`closed=true`），绝不关闭用户自己的标签。
+  - 取图链路：等图片解码 → `fetch` 3 次重试 → 同源 `canvas` 兜底；返回与图像一致的最终 `src/uuid`，换码不错位；刷新仅调用页面自带 `refrushEwm()`。
+  - 实测（真实 `MEOW-Beta.exe` + CDP 驱动）：冷启 Edge → 点「扫码登录」**3.3s** 出码（`naturalWidth=270`）；Edge 已运行 **1.8s** 复用出码；12 秒轮询保持「二维码已就绪」且 `loggedIn=true` 次数为 **0**；连点换码 3 次 **0.45–0.79s** 均成功且 uuid 各不相同；面板关闭后自建标签被回收。
+  - 回归：`cargo +stable-x86_64-pc-windows-gnu test --workspace` **34/34 PASS**；`python scripts/functional-verify.py` **14/14 PASS**；移动端资源同步 `mismatches=0`；`releases/v1.1.4-beta` 与 `dist/MEOW-v1.1.4-beta-release-bundle.zip` 已刷新。
+
+### 2026-12-25 修复（题目提取 / 目录扫描：跨 iframe 出题 · 正确 enc · 自动等待）
+
+- **问题根因**：`scan-catalog` / `scan-knowledge` / `scan-homework-exams` / `list-pages` / `discover-courses` / `plan-extraction` / `extract` 在 Rust Beta 中仍是占位实现（只扫主文档、只取顶层页面），而学习通章节页的题目实际藏在多层 iframe 内（`studentstudy → knowledge/cards → ananas/modules/work → selectWorkQuestionYiPiYue`），课程主页目录 iframe 的 `enc` 也不是 URL 上的 `stuenc` → 表现为「题目不能正常使用」。
+- **Port 原版核心逻辑**：
+  - `crates/meow-cdp/src/frames.rs`：`FrameHub` 用 `Page.getFrameTree` + `Page.createIsolatedWorld` 在所有 frame 求值并注入 `page_lib.js`；`collectAllFrames` 合并各 frame 题目/答案；`huntTabsForQuestions` 按 `章节测验 > 单元小结 > 随堂练习 > 作业 > 考试 > 例题 > 活动 > 题库 > 答案` 优先级自动切换含题 tab；字体反混淆（缓存 map + 在线字体 Python 解密打分，并收紧乱码判定避免正常生僻字误触发）。
+  - `crates/meow-cdp/src/scan.rs`：`discover-courses`（`i.chaoxing.com/base` 递归文件夹发现课程）、`plan-extraction`（逐课程后台标签导航并汇总章节/作业/考试）、`scan-catalog` / `scan-knowledge` / `scan-homework-exams`、`list-pages`。新版 `mooc2-ans/mycourse/stu` 页兼容：`章节` 导航改为 `a[data-url*=studentcourse]`，目录 `enc` 从目录 iframe 内联脚本 `var enc = "..."` 读取（原 `window.toOld` 在新版页面已非全局函数，旧逻辑会拿到失效 enc →「enc校验失败」）；作业/考试导航点击与 iframe 读取带轮询等待。
+  - `crates/meow-cdp/src/extract.rs`：`extract_one_tab` 为每条链接开**独立后台标签页**抓取（不抢焦点、不污染用户当前页，完成即关），跨 frame 汇总；`waitMs` 软等待 + 仅当页面存在作业/考试类 iframe 时延长硬等待（≤13s），解决嵌套题目加载慢导致 0 题；章节页无直接题目时兜底切含题 tab。
+  - `crates/meow-daemon/src/lib.rs`：全部命令改为短锁取端口/配置/停止信号后释放锁执行，扫描/提取期间不阻塞 `status` 轮询与统一停止。
+  - `crates/meow-cdp/src/client.rs`：新增指定 frame `executionContextId` 求值；收到 `Page.javascriptDialogOpening` 自动 `Page.handleJavaScriptDialog(accept:true)`（对应原版 `silenceDialogs`）。
+- **实机验证（新 `MEOW-Beta.exe` + 真实已登录 Edge）**：
+  - `discover-courses` 4.5s 返回真实课程列表；`plan-extraction` 对《操作系统原理与分析》返回 **71** 项（58 章节测试 / 12 作业 / 1 考试），对《思想道德与法治》返回 20 项章节；
+  - `extract`：章节页测验 **4/4 题**、知识点章节嵌入测验 **3/3 题**、作业 **25/25 题**、半期考试 **60/60 题**，均含正确答案与解析，Markdown 正常；纯视频/文档章节返回 0 题属正常（页面无题）；
+  - 实机 `scan-catalog` 58 项、`scan-knowledge` 48 项、`scan-homework-exams` 12 作业 + 1 考试（另跳过 1 份待批阅）；`list-pages` 正常列出页面。
+  - 回归：`cargo test --workspace` **34/34 PASS**；`functional-verify.py` **14/14 PASS**（无已登录学习通标签的干净环境）；`sync-mobile-assets.py mismatches=0`；`releases/v1.1.4-beta` 与 `dist/MEOW-v1.1.4-beta-release-bundle.zip` 已刷新，`dist/windows-x64/` 已同步新版三件套。
+
+## 卸载、下载与更新逻辑
+
+- **卸载**：设置 → 卸载，与原版一致；`openAppDir` / `openBin` 打开程序与结果目录，`clearAppData` 清除登录态与设置（**不删除提取结果**），`openUninstaller` 在 NSIS 安装版启动「Uninstall MEOW.exe」，绿色版返回 `PORTABLE` 并提示删除软件目录即可。
+- **下载**：首次弹窗与「环境与部署」中的「下载 Python」/「打开 Edge 下载页」通过 `open-external` 调用系统默认浏览器打开官方下载页；更新包由原生文件对话框选择（`.zip` / `.tar.gz` / `.gz`）。
+- **更新**：`update-info` 列出 `updates/` 中的更新包与当前版本；`apply-update` 用系统 `tar` 解压并覆盖程序目录（拒绝符号链接，保留用户数据），随后 `restart-app` 重启。
+- **图标**：`crates/*/build.rs` 通过 `windres` 把原版 `ui/app.ico` 的 7 个尺寸逐字节嵌入 exe 资源；NSIS 安装/卸载程序与桌面快捷方式也使用同一图标。
+
+## 文档
+
+- [相似度对比报告](docs/相似度对比报告.md) ⭐ 98% 验收依据
+- [功能保留对照表](docs/功能保留对照表.md)
+- [平台支持与架构](docs/平台支持与架构.md)
+- [体积对比与优化](docs/体积对比与优化.md)
+- [Beta 构建与使用说明](docs/Beta-构建与使用说明.md)

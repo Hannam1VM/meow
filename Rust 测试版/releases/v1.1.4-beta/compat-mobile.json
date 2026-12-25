@@ -1,0 +1,42 @@
+{
+  "version": "1.1.4-beta-mobile-webview",
+  "architecture": "Rust meow-ffi core + native WebView runtime (no CDP)",
+  "assets": {
+    "ui_count": 127,
+    "byte_matches": 127,
+    "diffs": [],
+    "ok": true
+  },
+  "api": {
+    "shim_methods": 55,
+    "android_covered": 55,
+    "ios_covered": 55,
+    "android_missing": [],
+    "ios_missing": [],
+    "ok": true
+  },
+  "md_reader": {
+    "doc_keys": 32,
+    "missing": [],
+    "ok": true
+  },
+  "webview": {
+    "checks": {
+      "android_webview_collect": true,
+      "android_page_lib_inject": true,
+      "android_qr": true,
+      "android_no_cdp": true,
+      "ios_wkwebview_collect": true,
+      "ios_page_lib_inject": true,
+      "ios_qr": true,
+      "ios_no_cdp": true
+    },
+    "ok": true
+  },
+  "js": {
+    "checked": 6,
+    "bad": [],
+    "ok": true
+  },
+  "ok": true
+}

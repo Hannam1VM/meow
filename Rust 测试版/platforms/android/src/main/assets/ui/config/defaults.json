@@ -1,0 +1,32 @@
+{
+  "theme": "dark",
+  "lang": "zh-CN",
+  "font": "m",
+  "wait": 9000,
+  "onlyAnswer": true,
+  "notify": true,
+  "dialog": "accept",
+  "cdpDelay": {
+    "enabled": true,
+    "role": "中等生",
+    "seed": 20261221,
+    "expectedOps": 30,
+    "_doc": "统一预测模型驱动的 CDP 随机参数延宕注入。enabled=true 时按 7/6 定理注入延宕（总量<=T0/6，实际总体时间<=7/6*T0），心跳节拍切片。详见 算法说明.md。"
+  },
+  "waitLevels": { "low": 3000, "mid": 9000, "high": 30000 },
+  "languages": [
+    { "code": "zh-CN", "name": "简体中文", "installer": "zh_CN" },
+    { "code": "zh-TW", "name": "繁體中文", "installer": "zh_TW" },
+    { "code": "en", "name": "English", "installer": "en_US" },
+    { "code": "ja", "name": "日本語", "installer": "ja_JP" },
+    { "code": "ko", "name": "한국어", "installer": "ko_KR" },
+    { "code": "fr", "name": "Français", "installer": "fr_FR" },
+    { "code": "de", "name": "Deutsch", "installer": "de_DE" },
+    { "code": "es", "name": "Español", "installer": "es_ES" }
+  ],
+  "update": {
+    "dir": "updates",
+    "formats": ["zip", "tar.gz"],
+    "manifest": "manifest.json"
+  }
+}

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""移动端独立版兼容性检查：UI 零改动、MD 阅读器、window.api 覆盖、WebView 执行链。
+
+用法：python scripts/mobile-compat-check.py [--json out.json]
+"""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ORIG = Path("C:/Users/17778/Desktop/meow/源码工程/chaoxing-desktop")
+UI = ROOT / "ui"
+SHIM = ROOT / "crates" / "meow-shell" / "src" / "shim.js"
+PAGE_LIB = ROOT / "assets" / "embedded" / "page_lib.js"
+ANDROID = ROOT / "platforms" / "android" / "src" / "main"
+IOS = ROOT / "platforms" / "ios"
+ANDROID_RES = ANDROID / "assets"
+IOS_RES = IOS / "Meow" / "Resources"
+
+# shim.js 的 window.api 方法 → Rust 守护进程 IPC 名（与 api.rs 一致）
+SHIM_TO_RPC = {
+    "launchEdge": "launch-edge", "setEdgeVisible": "set-edge-visible", "qrFetch": "qr-login-fetch",
+    "releaseQrTab": "qr-login-release", "authFileInfo": "auth-file-info",
+    "discoverCourses": "discover-courses", "planExtraction": "plan-extraction",
+    "fontInspect": "font-inspect", "fontDecode": "font-decode",
+    "feedbackList": "feedback-list", "feedbackSave": "feedback-save",
+    "termsStatus": "terms-status", "termsSign": "terms-sign", "saveAuth": "save-auth",
+    "restoreAuth": "restore-auth", "status": "status", "extract": "extract",
+    "listPages": "list-pages", "scanCatalog": "scan-catalog", "scanKnowledge": "scan-knowledge",
+    "scanHomeworkExams": "scan-homework-exams", "extractOpen": "extract-open",
+    "saveFile": "save-file", "saveBatch": "save-batch", "saveToBin": "save-to-bin",
+    "openBin": "open-bin", "openExternal": "open-external", "notify": "notify",
+    "minimize": "window-minimize", "maximize": "window-maximize",
+    "requestClose": "window-request-close", "setTitleBarTheme": "set-titlebar-theme",
+    "setLanguage": "set-language", "envInfo": "env-info", "storageInfo": "storage-info",
+    "pickExtractDir": "pick-extract-dir", "setExtractDir": "set-extract-dir",
+    "pickBrowser": "pick-browser", "setBrowserPath": "set-browser-path",
+    "deployDecipher": "deploy-decipher", "openAppDir": "open-app-dir",
+    "clearAppData": "clear-app-data", "openUninstaller": "open-uninstaller",
+    "cancelExtraction": "cancel-extraction", "jobStatus": "job-status",
+    "confirmQuit": "confirm-quit", "readMdFile": "read-md-file", "openDoc": "open-doc",
+    "pickMdFile": "pick-md-file", "writeMdFile": "write-md-file",
+    "updateInfo": "update-info", "pickUpdatePackage": "pick-update-package",
+    "applyUpdate": "apply-update", "restartApp": "restart-app", "openUpdateDir": "open-update-dir",
+}
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def check_assets() -> dict:
+    ui_files = [p for p in sorted(UI.rglob("*")) if p.is_file()]
+    res = {"ui_count": len(ui_files), "byte_matches": 0, "diffs": []}
+    for p in ui_files:
+        rel = p.relative_to(UI)
+        h = sha(p)
+        ok = True
+        for base in (ANDROID_RES, IOS_RES):
+            q = base / "ui" / rel
+            if not q.is_file() or sha(q) != h:
+                ok = False
+        if ORIG.joinpath("ui", rel).is_file() and sha(ORIG / "ui" / rel) != h:
+            ok = False
+        if ok:
+            res["byte_matches"] += 1
+        else:
+            res["diffs"].append(rel.as_posix())
+    for name, src in [("shim.js", SHIM), ("page_lib.js", PAGE_LIB), ("mobile_runtime.js", ROOT / "assets/embedded/mobile_runtime.js")]:
+        for base in (ANDROID_RES, IOS_RES):
+            q = base / "embedded" / name
+            if not q.is_file() or sha(src) != sha(q):
+                res["diffs"].append(f"{base.name}/{name}")
+    res["ok"] = res["byte_matches"] == len(ui_files) and not res["diffs"]
+    return res
+
+
+def check_api_coverage() -> dict:
+    shim_txt = SHIM.read_text(encoding="utf-8")
+    block = re.search(r"var METHODS = \[(.*?)\];", shim_txt, re.S).group(1)
+    methods = re.findall(r"'([a-zA-Z0-9-]+)'", block)
+    kt = (ANDROID / "java/com/workbuddy/meow/MeowIpcBridge.kt").read_text(encoding="utf-8")
+    swift = (IOS / "MeowIpcBridge.swift").read_text(encoding="utf-8")
+    missing_kt, missing_swift = [], []
+    for m in methods:
+        rpc = SHIM_TO_RPC.get(m, m)
+        if f'"{rpc}"' not in kt and m not in kt:
+            missing_kt.append(m)
+        if f'"{rpc}"' not in swift and f'case "{m}"' not in swift:
+            missing_swift.append(m)
+    return {
+        "shim_methods": len(methods),
+        "android_covered": len(methods) - len(missing_kt),
+        "ios_covered": len(methods) - len(missing_swift),
+        "android_missing": missing_kt,
+        "ios_missing": missing_swift,
+        "ok": not missing_kt and not missing_swift,
+    }
+
+
+def check_md_reader() -> dict:
+    rust = (ROOT / "crates/meow-ffi/src/lib.rs").read_text(encoding="utf-8")
+    keys = re.findall(r'\("([a-zA-Z]+)", "(docs/[^"]+|README\.md)"\)', rust)
+    missing = []
+    for key, rel in keys:
+        for base in (ANDROID_RES, IOS_RES):
+            if not (base / "docs" / rel).is_file():
+                missing.append(f"{base.name}:{key}->{rel}")
+    return {"doc_keys": len(keys), "missing": missing, "ok": len(keys) == 32 and not missing}
+
+
+def check_webview_runtime() -> dict:
+    kt = (ANDROID / "java/com/workbuddy/meow/MeowPageRuntime.kt").read_text(encoding="utf-8")
+    swift = (IOS / "MeowPageRuntime.swift").read_text(encoding="utf-8")
+    checks = {
+        "android_webview_collect": "window.__meowMobile.collect()" in kt,
+        "android_page_lib_inject": "embedded/page_lib.js" in kt,
+        "android_qr": "window.__meowMobile.qrImage()" in kt,
+        "android_no_cdp": "9222" not in kt and "CdpClient" not in kt,
+        "ios_wkwebview_collect": "window.__meowMobile.collect()" in swift,
+        "ios_page_lib_inject": "embedded/page_lib.js" in swift,
+        "ios_qr": "window.__meowMobile.qrImage()" in swift,
+        "ios_no_cdp": "9222" not in swift and "CdpClient" not in swift,
+    }
+    return {"checks": checks, "ok": all(checks.values())}
+
+
+def check_js_syntax() -> dict:
+    files = [
+        ROOT / "assets/embedded/mobile_runtime.js",
+        ROOT / "assets/embedded/mobile_ipc.js",
+        ROOT / "assets/embedded/mobile_ipc_ios.js",
+        ANDROID_RES / "embedded/mobile_payload_classes.js",
+        ANDROID_RES / "embedded/mobile_to_markdown.js",
+        ANDROID_RES / "embedded/shim.js",
+    ]
+    bad = []
+    for f in files:
+        if not f.is_file():
+            bad.append(str(f))
+            continue
+        try:
+            r = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True)
+            if r.returncode != 0:
+                bad.append(f"{f.name}: {r.stderr.strip()[:200]}")
+        except FileNotFoundError:
+            return {"skipped": True, "ok": True, "note": "node 不可用，跳过 JS 语法检查"}
+    return {"checked": len(files), "bad": bad, "ok": not bad}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", default="")
+    args = ap.parse_args()
+    report = {
+        "version": "1.1.4-beta-mobile-webview",
+        "architecture": "Rust meow-ffi core + native WebView runtime (no CDP)",
+        "assets": check_assets(),
+        "api": check_api_coverage(),
+        "md_reader": check_md_reader(),
+        "webview": check_webview_runtime(),
+        "js": check_js_syntax(),
+    }
+    report["ok"] = all(v["ok"] for k, v in report.items() if isinstance(v, dict) and "ok" in v)
+    if args.json:
+        Path(args.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    raise SystemExit(0 if report["ok"] else 1)
+
+
+if __name__ == "__main__":
+    main()

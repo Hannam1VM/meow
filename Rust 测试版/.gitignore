@@ -1,0 +1,9 @@
+target/
+dist/
+*.log
+platforms/android/build/
+platforms/android/.gradle/
+platforms/android/.cxx/
+platforms/android/jniLibs/*/*.so
+platforms/ios/build/
+*.jks

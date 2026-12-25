@@ -1,0 +1,9 @@
+Package: meow-beta
+Version: 1.1.4~beta
+Section: education
+Priority: optional
+Architecture: amd64
+Maintainer: WorkBuddy <meow@workbuddy.cn>
+Description: MEOW Beta - 只读页面学习通题目提取器（Rust 原生版）
+ 基于 v1.1.4-alpha 全功能移植，复用系统浏览器，无需 Electron/Chromium/Node。
+ 只读页面，不填写、不提交、不绕过风控。
