@@ -48,10 +48,13 @@ class MeowIpcBridge(
             if (method == "window-drag" || method == "ui-diag") return
             return
         }
-        try {
-            dispatch(id, method, args)
-        } catch (e: Exception) {
-            respond(id, jsonOf("ok" to false, "error" to (e.message ?: "未知错误")))
+        // 关键：@JavascriptInterface 在 JavaBridge 线程执行，所有 WebView 方法必须在主线程调用
+        handler.post {
+            try {
+                dispatch(id, method, args)
+            } catch (e: Exception) {
+                respond(id, jsonOf("ok" to false, "error" to (e.message ?: "未知错误")))
+            }
         }
     }
 

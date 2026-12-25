@@ -167,6 +167,15 @@ def check_mobile_ui_and_env() -> dict:
         "rust_env_info": '"env-info"' in ffi and '"font-decode"' in ffi,
         "ui_files_present": all((ui_dir / f).is_file() for f in ("index.html", "mobile.css", "mobile.js", "app.png")),
         "terms_sheet": "termsStatus" in js and "termsSign" in js and "termsMask" in html,
+        "webview_main_thread": "handler.post" in bridge and "dispatch(id, method, args)" in bridge
+            and "private fun onUi" in (ANDROID / "java/com/workbuddy/meow/MeowPageRuntime.kt").read_text(encoding="utf-8"),
+        "detect_slime_panel": all(k in html for k in ("detPane", "detRose", "detVerdict", "panel.css", "rose.css",
+            "rose-chart.js", "detection/panel.js", "data-tab=\"detect\""))
+            and "DetPanel.init" in js,
+        "md_reader_ui": all(k in html for k in ("readerMask", "readerNav", "readerContent", "md-view.js", "btnOpenReader"))
+            and "window.__mdview.render" in js and "openReader" in js,
+        "five_tabs": html.count('data-tab="detect"') == 2 and "repeat(5, 1fr)" in (ui_dir / "mobile.css").read_text(encoding="utf-8"),
+        "readme_doc_asset": (ANDROID / "java/com/workbuddy/meow/MeowAssets.kt").read_text(encoding="utf-8").find("docs/README.md") >= 0,
     }
     return {"checks": checks, "ok": all(checks.values())}
 

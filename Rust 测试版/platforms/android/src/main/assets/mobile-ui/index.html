@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>MEOW</title>
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="../ui/modules/assets/animations/rose.css">
+<link rel="stylesheet" href="../ui/modules/detection/panel.css">
 </head>
 <body>
 <div id="app">
@@ -12,6 +14,7 @@
     <img class="brand" src="app.png" alt="MEOW">
     <button data-tab="home" class="on"><svg class="ic lg" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>首页</span></button>
     <button data-tab="courses"><svg class="ic lg" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 5v14M4 10h16"/></svg><span>课程</span></button>
+    <button data-tab="detect"><svg class="ic lg" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span>侦测</span></button>
     <button data-tab="results"><svg class="ic lg" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 13h7M9 17h7"/></svg><span>结果</span></button>
     <button data-tab="me"><svg class="ic lg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></button>
   </nav>
@@ -44,8 +47,10 @@
           <div class="quick">
             <button class="quick-card" data-go="courses"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span><b>发现课程</b><br><small>扫描含题章节</small></span></button>
             <button class="quick-card" id="btnExtractQuick"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span><span><b>批量提取</b><br><small>离线保存 MD</small></span></button>
+            <button class="quick-card" data-go="detect"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>反检测史莱姆</b><br><small>行为自检面板</small></span></button>
             <button class="quick-card" id="btnEnvCheck"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span><b>Python 环境</b><br><small>随包预置自检</small></span></button>
-            <button class="quick-card" data-go="me"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span><b>说明文档</b><br><small>条款与手册</small></span></button>
+            <button class="quick-card" id="btnOpenReader"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span><b>说明文档</b><br><small>MD 阅读器 · 32 篇</small></span></button>
+            <button class="quick-card" data-go="me"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><span><b>我的与环境</b><br><small>条款与私有目录</small></span></button>
           </div>
         </div>
         <div class="pane-b">
@@ -82,6 +87,52 @@
         </div>
       </section>
 
+      <!-- 反检测史莱姆 / 行为自检（原版 DetPanel + RoseChart 全量移植） -->
+      <section class="page" id="page-detect">
+        <h1 class="page-title">反检测史莱姆</h1>
+        <div class="pane-a">
+          <div id="detPane">
+            <div class="pane-head">
+              <svg class="ic sm" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span data-i18n="det.title">反脚本侦测 · 行为自检</span>
+              <span class="det-badge" data-i18n="det.badge">CDP MODEL</span>
+              <span class="spacer"></span>
+              <button class="det-hbtn det-liquid" id="detRun" data-i18n-tip="det.run.tip"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+            </div>
+            <div id="detBody">
+              <div class="det-rose-layout">
+                <div class="det-rose-host" id="detRose"></div>
+                <div class="det-readout">
+                  <div class="det-verdict" id="detVerdict" data-i18n="det.verdict.dash">—</div>
+                  <div class="det-score" id="detScore" data-i18n="det.score.hint">拖动玫瑰图顶点调整参数</div>
+                  <div class="det-bar"><i id="detScoreBar"></i></div>
+                  <div class="det-kv" id="detKv"></div>
+                </div>
+              </div>
+              <div class="det-presets" id="detPresets">
+                <button data-preset="human" class="act" data-i18n="det.preset.human">自然</button>
+                <button data-preset="best" data-i18n="det.preset.best">最佳</button>
+                <button data-preset="worst" data-i18n="det.preset.worst">最坏</button>
+                <button data-preset="random" data-i18n="det.preset.random">随机</button>
+                <button data-preset="reset" data-i18n="det.preset.reset">复位</button>
+              </div>
+              <div class="det-chain" id="detChain"></div>
+              <p class="det-hint" data-i18n="det.hint">拖空白旋转软体 · 在表面上下「捏」参数（无圆点，直接摸胶质）· 移动追光。软体会自主呼吸搏动，8 个控制点覆盖 CV、熵、转移集中度、CUSUM 与 β/η/ε/σ，松手即重算。</p>
+            </div>
+          </div>
+        </div>
+        <div class="pane-b">
+          <div class="card">
+            <div class="section-title" style="margin:0 0 8px">参数使用手册</div>
+            <div class="det-param-legend" id="detParamLegend"></div>
+            <div class="muted" style="font-size:12px;margin-top:10px" data-i18n="det.manual.body">以己之矛攻己之盾：把行为玫瑰图的 8 个参数映射到时序模型与反脚本侦测器，检验提取节奏是否会被自身监测逻辑判定为异常。</div>
+          </div>
+          <div class="card tight">
+            <div class="row" id="btnDetectHelp"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span><div class="txt"><b>查看侦测参数手册</b><small>原版 8 参数语义与玫瑰图公式</small></div><span class="chev">›</span></div>
+          </div>
+        </div>
+      </section>
+
       <!-- 结果 -->
       <section class="page" id="page-results">
         <h1 class="page-title">提取结果</h1>
@@ -107,6 +158,7 @@
             <div class="row" data-doc="manual"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span><div class="txt"><b>实机操作手册</b><small>从登录到提取的完整流程</small></div><span class="chev">›</span></div>
             <div class="row" data-doc="terms"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="txt"><b>用户条款</b><small>查看与重新签署</small></div><span class="chev">›</span></div>
             <div class="row" data-doc="privacy"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div class="txt"><b>隐私与免责声明</b><small>数据仅保存在本机</small></div><span class="chev">›</span></div>
+            <div class="row" data-doc="index"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><div class="txt"><b>说明文档目录（MD 阅读器）</b><small>全部 32 篇离线文档 · 可搜索</small></div><span class="chev">›</span></div>
             <div class="row" id="btnReopenTerms"><span class="ic-box"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><div class="txt"><b>重新阅读并签署条款</b><small>签署记录保存在应用私有目录</small></div><span class="chev">›</span></div>
           </div>
         </div>
@@ -123,6 +175,7 @@
     <nav class="tabbar" id="tabbar">
       <button data-tab="home" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>首页</span></button>
       <button data-tab="courses"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 5v14M4 10h16"/></svg><span>课程</span></button>
+      <button data-tab="detect"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span>侦测</span></button>
       <button data-tab="results"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 13h7M9 17h7"/></svg><span>结果</span></button>
       <button data-tab="me"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>我的</span></button>
     </nav>
@@ -147,7 +200,7 @@
   </div>
 </div>
 
-<!-- 通用文档 / 状态弹层 -->
+<!-- 通用提示弹层 -->
 <div class="sheet-mask" id="docMask">
   <div class="sheet">
     <div class="sheet-head"><b id="docTitle">说明文档</b><button class="icon-btn" id="docClose"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -156,6 +209,37 @@
   </div>
 </div>
 
+<!-- 说明文档 · MD 阅读器（全屏抽屉：目录 + 搜索 + Markdown 渲染） -->
+<div class="sheet-mask" id="readerMask">
+  <div class="sheet reader-sheet">
+    <div class="sheet-head">
+      <button class="icon-btn" id="readerBack"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <b id="readerTitle">说明文档</b>
+      <button class="icon-btn" id="readerClose"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="reader-toolbar">
+      <input type="search" id="readerSearch" placeholder="搜索 32 篇离线文档…" autocomplete="off">
+    </div>
+    <div class="reader-nav" id="readerNav"></div>
+    <div class="reader-content doc-view" id="readerContent">正在加载文档…</div>
+    <div class="sheet-foot"><button class="btn ghost" id="readerIndex">文档目录</button><button class="btn primary" id="readerDone">完成阅读</button></div>
+  </div>
+</div>
+
+<!-- 原版模块语言包 + 反检测史莱姆核心 + MD 阅读器渲染器（与桌面版逐字节同源） -->
+<script src="../ui/i18n.js"></script>
+<script src="../ui/modules/i18n/detection.i18n.js"></script>
+<script src="../ui/modules/i18n/rose.i18n.js"></script>
+<script>/* CommonJS → window 桥接：逐模块读回后重置 module，避免残留污染后续 UMD */ var module = { exports: {} };</script>
+<script src="../ui/modules/detection/delay-model.js"></script>
+<script>window.DelayModel = module.exports; module = { exports: {} };</script>
+<script src="../ui/modules/detection/markov-temporal.js"></script>
+<script>window.MarkovTemporal = module.exports; module = { exports: {} };</script>
+<script src="../ui/modules/detection/anti-script-detector.js"></script>
+<script>window.AntiScriptDetector = module.exports; delete window.module;</script>
+<script src="../ui/modules/rose/rose-chart.js"></script>
+<script src="../ui/modules/detection/panel.js"></script>
+<script src="../ui/md-view.js"></script>
 <script src="mobile.js"></script>
 </body>
 </html>

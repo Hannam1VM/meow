@@ -5,8 +5,23 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var state = { tab: 'home', courses: [], results: [], filter: 'all', signed: false, env: null, loggedIn: false };
+  var state = { tab: 'home', courses: [], results: [], filter: 'all', signed: false, env: null, loggedIn: false, docKey: 'index', docQuery: '' };
   var TERMS_KEY = 'meow.termsAccepted.v1.1';
+
+  /* 与 crates/meow-ffi/src/lib.rs MOBILE_DOC_MAP 逐项对应的 32 篇离线文档 */
+  var DOCS = [
+    ['index', '说明索引'], ['readme', '项目 README'], ['manual', '实机操作手册'],
+    ['terms', '用户条款'], ['privacy', '隐私与免责声明'], ['security', '安全审查报告'],
+    ['params', '参数说明'], ['module', '模块地图'], ['aesthetic', '审美 UI 设计'],
+    ['algorithm', '算法说明（7/6 定理）'], ['flow', '业务流程与字体解密'], ['rose', '玫瑰图运动公式'],
+    ['planning', '软件企划'], ['requirements', '需求分析'], ['features', '功能总览'],
+    ['featLogin', '01 扫码登录'], ['featRemember', '02 记住登录'], ['featCatalog', '03 课程发现向导'],
+    ['featExtract', '04 批量提取'], ['featConfig', '05 提取配置'], ['featDetect', '06 反脚本侦测面板'],
+    ['featParams', '07 参数语义手册'], ['featRose', '08 玫瑰图交互'], ['featReader', '09 MD 阅读器'],
+    ['featTree', '10 项目树'], ['featLogs', '11 双日志'], ['featFont', '12 字体解密与反馈'],
+    ['featDetach', '13 面板拖出与停靠'], ['featTheme', '14 主题与多语言'], ['featTerms', '15 首次使用条款'],
+    ['featSecurity', '16 安全与隐私'], ['featLinks', '17 模块联动关系']
+  ];
 
   function api(method) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -32,12 +47,44 @@
     $$('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === name); });
     var c = $('#content'); if (c) c.scrollTop = 0;
   }
+  function renderMd(md) {
+    if (window.__mdview && typeof window.__mdview.render === 'function') {
+      try { return window.__mdview.render(String(md || '')); } catch (_) {}
+    }
+    return '<div class="md">' + esc(md).replace(/\n/g, '<br>') + '</div>';
+  }
   function showDoc(title, html) {
     $('#docTitle').textContent = title;
     $('#docBody').innerHTML = html;
     $('#docMask').classList.add('open');
   }
   function closeDoc() { $('#docMask').classList.remove('open'); }
+
+  /* ---------- 说明文档 · 全屏 MD 阅读器（32 篇离线文档） ---------- */
+  function renderReaderNav() {
+    var q = String(state.docQuery || '').trim().toLowerCase();
+    var list = DOCS.filter(function (d) { return !q || d[1].toLowerCase().indexOf(q) >= 0 || d[0].toLowerCase().indexOf(q) >= 0; });
+    $('#readerNav').innerHTML = (list.length ? list : DOCS).map(function (d) {
+      return '<button data-doc="' + d[0] + '" class="' + (d[0] === state.docKey ? 'on' : '') + '">' + esc(d[1]) + '</button>';
+    }).join('');
+  }
+  function openReader(key) {
+    state.docKey = key || 'index';
+    $('#readerMask').classList.add('open');
+    $('#readerContent').innerHTML = '<p class="muted">正在加载文档…</p>';
+    $('#readerTitle').textContent = (DOCS.filter(function (d) { return d[0] === state.docKey; })[0] || ['', '说明文档'])[1];
+    renderReaderNav();
+    return api('openDoc', state.docKey).then(function (r) {
+      var md = (r && (r.viewContent || r.content)) || '';
+      if (!md) {
+        $('#readerContent').innerHTML = '<p class="muted">' + esc((r && r.error) || '文档加载失败，请检查应用资源。') + '</p>';
+        return;
+      }
+      $('#readerContent').innerHTML = renderMd(md);
+      $('#readerContent').scrollTop = 0;
+    });
+  }
+  function closeReader() { $('#readerMask').classList.remove('open'); }
 
   /* ---------- 条款：原生签署记录为准，成功才落本地标记 ---------- */
   function checkTerms() {
@@ -75,7 +122,7 @@
     $('#termsMask').classList.add('open');
     api('openDoc', 'terms').then(function (r) {
       var md = (r && (r.viewContent || r.content)) || '';
-      body.innerHTML = md ? '<div class="md">' + esc(md).replace(/\n/g, '<br>') + '</div>' : '<p>条款加载失败，请检查应用资源。</p>';
+      body.innerHTML = md ? renderMd(md) : '<p>条款加载失败，请检查应用资源。</p>';
       body.scrollTop = 0; onScroll();
     });
     confirm.onclick = function () {
@@ -290,13 +337,22 @@
     $('#btnRecheckEnv').onclick = function () { checkEnv(); showDoc('环境检测', '<p>已重新读取内置 Python 环境状态，详情见「我的」页。</p>'); };
     $('#btnClearData').onclick = function () { api('clearAppData').then(function () { showDoc('已清空', '<p>提取目录已清空。</p>'); }); };
     $('#btnReopenTerms').onclick = openTerms;
+    $('#btnOpenReader').onclick = function () { openReader('index'); };
+    $('#btnDetectHelp').onclick = function () { openReader('featDetect'); };
     $('#docMenu').onclick = function (e) {
       var row = e.target.closest('[data-doc]'); if (!row) return;
-      api('openDoc', row.dataset.doc).then(function (r) {
-        var md = (r && (r.viewContent || r.content)) || '文档加载失败';
-        showDoc((row.querySelector('.txt b') || {}).textContent || '说明文档', esc(md).replace(/\n/g, '<br>'));
-      });
+      openReader(row.dataset.doc);
     };
+    $('#readerNav').onclick = function (e) {
+      var b = e.target.closest('button[data-doc]'); if (!b) return;
+      openReader(b.dataset.doc);
+    };
+    $('#readerSearch').oninput = function (e) { state.docQuery = e.target.value; renderReaderNav(); };
+    $('#readerBack').onclick = function () { openReader('index'); };
+    $('#readerClose').onclick = closeReader;
+    $('#readerDone').onclick = closeReader;
+    $('#readerIndex').onclick = function () { openReader('index'); };
+    $('#readerMask').onclick = function (e) { if (e.target === this) closeReader(); };
     $('#docClose').onclick = closeDoc; $('#docOk').onclick = closeDoc;
     $('#docMask').onclick = function (e) { if (e.target === this) closeDoc(); };
   }
@@ -305,7 +361,9 @@
       var t = localStorage.getItem('meow.theme');
       if (t) document.documentElement.dataset.theme = t;
     } catch (_) {}
+    if (window.__i18n && window.__i18n.init) window.__i18n.init();
     bind();
+    try { if (window.DetPanel && window.DetPanel.init) window.DetPanel.init(); } catch (e) { console.error('[DetPanel]', e); }
     renderCourses(); renderResults(); renderStatus();
     checkEnv(); refreshStatus(); checkTerms();
   }

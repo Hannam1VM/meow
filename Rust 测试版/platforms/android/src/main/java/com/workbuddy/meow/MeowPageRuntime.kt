@@ -79,6 +79,11 @@ class MeowPageRuntime(private val ctx: Context) {
         web.loadUrl("about:blank")
     }
 
+    /** 所有 WebView 调用必须在主线程；即便上游从任意线程调用也安全兜底。 */
+    private fun onUi(block: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) block() else handler.post(block)
+    }
+
     private fun libs(): String {
         if (libsCache == null) {
             val files = listOf(
@@ -93,7 +98,7 @@ class MeowPageRuntime(private val ctx: Context) {
     }
 
     /** 向主框架与同源 iframe 注入同一套采集库（学习通常在 iframe 内嵌题目） */
-    private fun injectLibs() {
+    private fun injectLibs() = onUi {
         val src = JSONObject.quote(libs())
         val js = "window.eval($src);" +
             "Array.prototype.forEach.call(document.querySelectorAll('iframe,frame'),function(f){" +
@@ -102,7 +107,7 @@ class MeowPageRuntime(private val ctx: Context) {
     }
 
     /** 对返回 Promise 的页面表达式求值，并把 JSON 结果回传 Kotlin。 */
-    private fun evalPromise(expr: String, cb: (String) -> Unit) {
+    private fun evalPromise(expr: String, cb: (String) -> Unit) = onUi {
         val id = evalSeq++
         evalCallbacks[id] = cb
         val js = "Promise.resolve($expr).then(function(v){" +
@@ -163,13 +168,13 @@ class MeowPageRuntime(private val ctx: Context) {
         } catch (_: Exception) { "" }
     }
 
-    private fun readQr(force: Boolean) {
+    private fun readQr(force: Boolean) = onUi {
         evalPromise("window.__meowMobile.qrState()") { raw ->
             val st = err(raw) ?: JSONObject()
             val expired = st.optBoolean("expired", false)
             val needRefresh = force || expired || st.optString("src", "").isEmpty()
             if (needRefresh) {
-                web.evaluateJavascript("window.__meowMobile.refreshQr()", null)
+                onUi { web.evaluateJavascript("window.__meowMobile.refreshQr()", null) }
                 handler.postDelayed({ readQrImage(st) }, 1500L)
             } else {
                 readQrImage(st)
@@ -195,7 +200,7 @@ class MeowPageRuntime(private val ctx: Context) {
         }
     }
 
-    fun status(cb: (JSONObject) -> Unit) {
+    fun status(cb: (JSONObject) -> Unit) = onUi {
         pending = cb
         phase = "status"
         injectLibs()
@@ -205,7 +210,7 @@ class MeowPageRuntime(private val ctx: Context) {
         }
     }
 
-    fun qrFetch(force: Boolean, cb: (JSONObject) -> Unit) {
+    fun qrFetch(force: Boolean, cb: (JSONObject) -> Unit) = onUi {
         pending = cb
         phase = "qr"
         waitMs = 1200L
@@ -217,7 +222,7 @@ class MeowPageRuntime(private val ctx: Context) {
         }, 20000L)
     }
 
-    fun scanPayloads(cb: (JSONObject) -> Unit) {
+    fun scanPayloads(cb: (JSONObject) -> Unit) = onUi {
         pending = cb
         phase = "scan"
         val url = web.url
@@ -232,7 +237,7 @@ class MeowPageRuntime(private val ctx: Context) {
         }
     }
 
-    fun collect(url: String, wait: Long, cb: (JSONObject) -> Unit) {
+    fun collect(url: String, wait: Long, cb: (JSONObject) -> Unit) = onUi {
         stopped = false
         pending = cb
         phase = "collect"
@@ -245,7 +250,7 @@ class MeowPageRuntime(private val ctx: Context) {
         }, waitMs + 15000L)
     }
 
-    fun cancel() {
+    fun cancel() = onUi {
         stopped = true
         finish(jsonOf("ok" to true, "stopped" to true))
     }

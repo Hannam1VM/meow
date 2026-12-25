@@ -15,6 +15,9 @@ object MeowAssets {
         root.mkdirs()
         copyTree(ctx, "docs", File(root, "docs"))
         copyTree(ctx, "embedded", File(root, "embedded"))
+        // Rust MOBILE_DOC_MAP 的 readme 键指向 docsDir/README.md，补齐根级副本
+        val readme = File(root, "docs/README.md")
+        if (readme.isFile) readme.copyTo(File(root, "README.md"), overwrite = true)
         marker.writeText(MARKER)
         return root
     }

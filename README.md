@@ -238,3 +238,12 @@ v1.2 起主线改用 **Rust 守护进程（`meow-cdp` / `meow-daemon` / `meow-co
 - **Python 环境随安装包一并布置**：通过 Chaquopy 17.2 把 **CPython 3.13 + numpy 2.6.0rc1 + fontTools** 直接内置进 APK，并随包携带 `decipher.py`、`ref_bits.npy`、`ref_chars.json`、纯 numpy/fontTools 轮廓解密器 `mobile_decipher.py` 与 6 份已校准缓存字体映射；首次启动由 `MeowPython.setup()` 在后台自动释放到 `files/meow/python/decipher/` 并校验依赖、通过 `meow_env_report` 上报给 Rust `env-info`，全程无需用户手动安装 Python 或 pip。受限网络下 Pillow 的 Android wheel 源不可达，移动端改为纯 `numpy + fontTools` 字形轮廓方案（缓存映射精确命中，未知字体走轮廓最近邻）；桌面端仍保留原 Pillow 精确解密。
 - **Rust 核心同步增强**：`meow-ffi` 新增 `env-info`、`font-decode`、`meow_env_report`；`meow-core` 支持宿主私有数据目录覆盖与规范条款 IPC 响应；JNI 补 `meow_init_ext` / `meow_env_report` 导出。
 - **回归与产物**：`cargo test -p meow-core -p meow-ffi` 25/25 PASS；`scripts/mobile-compat-check.py` 全项通过（55/55 API、32/32 文档键、7/7 JS 语法、竖版/横屏/图标/条款/Python 环境 16 项）；`scripts/sync-mobile-assets.py mismatches=0`；竖版 390×844 与横屏 844×390 实渲染截图验收通过。新签名 APK `meow-v1.2-android-arm64.apk`（46MB，arm64-v8a，v2 签名，证书 SHA-256 `98f773f5…`）sha256 `20dc9340e2485e955b3ea666262861a3adc7b9c1b4b88aaec57c59e4b7992cfb`，已覆盖上传至 `v1.2-mobile`。与上一版签名证书相同，可直接覆盖安装。
+
+### 2026-12-25 v1.2 移动端补强（WebView 主线程 · 反检测史莱姆 · 说明文档 MD 阅读器）
+
+> 仅增量补充，保留上文全部历史内容；基于真机反馈修复。
+
+- **扫码登录线程错误修复**：`@JavascriptInterface` 的 `call()` 运行在 `JavaBridge` 线程，原先直接调用 `MeowPageRuntime` 的 WebView 方法会触发 `A WebView method was called on thread 'JavaBridge'`。现 `MeowIpcBridge.call()` 将全部分发 `handler.post` 到主线程，`MeowPageRuntime` 增加 `onUi()` 兜底，登录 / 扫描 / 提取 / 页面求值全部回到主线程执行。
+- **反检测史莱姆回归**：移动端新增第 5 个 Tab「侦测」，同源复用原版 `rose-chart.js`（WebGL 活体史莱姆 + 2D 降级）、`delay-model.js`、`markov-temporal.js`、`anti-script-detector.js`、`panel.js` 与对应 CSS / i18n；8 参数玫瑰图、5 组预设、判定读数与参数语义手册完整可用，首页新增「反检测史莱姆」快捷入口。
+- **说明文档 / MD 阅读器回归**：首页「说明文档」与「我的」文档入口打开全屏 MD 阅读器（`#readerMask`），接入原版 `md-view.js` 渲染标题 / 表格 / 代码块 / 引用 / 图片，内置 32 篇离线文档目录与关键词搜索；`MeowAssets.ensure` 补 `README.md` 根级副本，修复 `readme` 文档键；条款正文也改为 Markdown 渲染。
+- **回归**：`scripts/mobile-compat-check.py` 全项通过（新增主线程、史莱姆面板、MD 阅读器、5 Tab、readme 资源 5 项），浏览器竖版 390×844 与横屏 844×390 实渲染验收通过。
