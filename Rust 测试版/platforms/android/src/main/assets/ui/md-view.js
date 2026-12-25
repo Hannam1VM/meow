@@ -133,6 +133,10 @@
   }
 
   function render(md) {
+    // 自适应文档加载模块（PC / Android / iOS）：重写相对图片与 .md 内链，避免移动端 ERR_FILE_NOT_FOUND
+    if (window.__meowDocLoader && typeof window.__meowDocLoader.prepareMarkdown === 'function') {
+      md = window.__meowDocLoader.prepareMarkdown(md);
+    }
     var lines = String(md || '').split(/\r?\n/);
     var out = [], i = 0, n = lines.length;
     while (i < n) {
